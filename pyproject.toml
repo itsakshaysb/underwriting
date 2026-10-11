@@ -1,0 +1,9 @@
+[project]
+name = "underwriting"
+version = "0.1.0"
+description = "CAR and EAR underwriting workbench"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
