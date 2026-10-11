@@ -70,6 +70,10 @@ def test_create_car_case(tmp_path: Path):
     assert f'id="case-id">{case_id}</span>' in page
     assert 'id="policy-type">CAR</span>' in page
     assert 'id="case-status">DRAFT</span>' in page
+    created = page.split('id="created-at">', 1)[1].split("</span>", 1)[0]
+    updated = page.split('id="updated-at">', 1)[1].split("</span>", 1)[0]
+    assert created == updated
+    assert created.endswith("+00:00")
     server.shutdown()
 
 
@@ -105,6 +109,8 @@ def test_upload_associates_one_document(tmp_path: Path):
     assert case.documents[0].document_type.value == "RFQ"
     assert case.documents[0].status.value == "UPLOADED"
     assert (tmp_path / case.documents[0].file_reference).read_bytes() == PDF
+    uploaded = case.documents[0].uploaded_at.isoformat(timespec="seconds")
+    assert f'class="uploaded-at">{uploaded}</span>' in page
     server.shutdown()
 
 

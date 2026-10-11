@@ -1,16 +1,36 @@
 # Underwriting
 
-Local workbench for Contractor's All Risks and Erection All Risks cases.
+Local workbench for Contractor’s All Risks (CAR) and Erection All Risks (EAR) submissions.
 
-Sprint 1 stores a case and its documents for the life of the process. Sprint 2 reads supported uploads into a structured risk record with evidence. It does not price a risk, score a submission, or call a model.
+The purpose is an evidence-backed underwriting workflow. Sprint 1 is the foundation: open a case, choose CAR or EAR, and keep the submission documents with that case. It does not price a risk or make an underwriting decision.
 
-## Setup
+## Architecture
+
+```text
+Documents
+    ↓
+Case (this foundation)
+    ↓
+Document intelligence (separate module, already started)
+    ↓
+Structured risk
+    ↓
+CAR / EAR classification, exposure, tariff, add-ons, agents (not built)
+```
+
+A case holds `case_id`, `policy_type`, `status`, `created_at`, `updated_at`, and its documents. Each document holds `document_id`, `filename`, `document_type`, `file_reference`, `uploaded_at`, and `status`. CAR and EAR are separate policy types. Another product can be added on `PolicyType` later without replacing the case flow.
+
+The case lives in process memory. Files are written under `data/`. Stopping the process drops the case list. Those files are not loaded again on the next start.
+
+Tariff wording stays in the supplied documents under `master-files/`. Their contents are not rewritten here, and the application does not invent rates, excesses, limits, discounts, or loadings.
+
+## Install
 
 ```bash
 python3 -m pip install -e ".[dev]"
 ```
 
-Runtime libraries are pypdf, openpyxl, and python-docx. No API key is required. `UNDERWRITING_LLM_API_KEY` is ignored. This sprint does not send documents to a language model.
+Python 3.11 or newer is required. Pytest is the test runner. The document-reading libraries are pypdf, openpyxl, and python-docx. No API key is required.
 
 ## Run
 
@@ -20,34 +40,9 @@ python3 -m underwriting
 
 Open http://127.0.0.1:8765.
 
-1. Create a case as CAR or EAR.
+1. Create a case and select CAR or EAR.
 2. Upload a PDF, DOC, DOCX, or XLSX and choose a document type.
-3. Open the case and choose Analyze documents.
-
-The case, the files, and the analysis stay available until you stop the process. They are not reloaded from `data/` on the next start.
-
-## What analysis shows
-
-- A parsing summary for each document, including PDF page numbers and pages where no text was found.
-- Sheet names and cell references for XLSX, and paragraph or table references for DOCX.
-- A structured risk record. Each field is extracted, not provided, conflicting, or needing review.
-- The evidence behind a value. Conflicting amounts stay side by side. The screen does not pick one.
-- The manually chosen document type. If the text looks like a different type, the difference is flagged and the manual type stays.
-
-Dates written as `01/04/2026` are read as day, month, year. `2026-04-01` is also accepted. A percentage such as `10%` is stored as 10 percent, not as 0.10. Contract value and sum insured are separate fields.
-
-## Supported formats and limits
-
-| Upload | Analysis |
-| --- | --- |
-| PDF | Text on each page. Encrypted PDFs fail. Pages with no text are marked missing. OCR is not used. |
-| XLSX | Sheet names, cell values, and label/value tables. Formulas are kept as formulas and are not calculated. Macros are not executed. |
-| DOCX | Paragraphs, headings, and tables. Page numbers are not invented. |
-| DOC | Stored only. Legacy Word files are reported as unsupported for parsing. |
-
-Uploads are limited to 20 MB. Workbooks and documents also have page, sheet, cell, and uncompressed-size limits. A file that fails to parse is reported on the case. Other documents on that case are still analyzed.
-
-Heuristic confidence is a rank from the label match. It is not a probability.
+3. Open the case. It shows the case id, policy, status, created time, updated time, and each document.
 
 ## Tests
 
@@ -55,16 +50,37 @@ Heuristic confidence is a rank from the label match. It is not a probability.
 python3 -m pytest -q
 ```
 
+## Sprint 1 scope
+
+Sprint 1 includes:
+
+- project structure and this README
+- case creation with a unique case id
+- manual CAR or EAR selection
+- upload of one or more documents and a manually chosen document type
+- case and document details for the life of the process
+- tests for creation, policy selection, document association, and case ids
+
+Sprint 1 does not include retrieval indexes, embeddings, tariff calculation, add-on recommendations, machine-learning classification, language-model agents, or an underwriting decision.
+
+Document reading was added only after a later request. Choose Analyze documents on a case to parse supported PDF, XLSX, and DOCX files into structured fields with evidence. Legacy DOC files are stored and reported as unsupported for parsing. That step does not call a language model and does not calculate a premium.
+
+## Future components
+
+These are not built:
+
+- automatic CAR/EAR classification
+- exposure analysis
+- tariff engine
+- add-on engine
+- risk and referral assessment
+- selective underwriting agents
+- underwriting chair and final recommendation
+
 ## Tariff source files
 
-The authoritative tariff documents live in `master-files/`.
+- `master-files/CAR.DOC` is the CAR tariff, a legacy Word document.
+- `master-files/EAR.DOC` is the EAR tariff, titled All India Tariff, a legacy Word document.
+- `master-files/EAR CAR Addons EQ Rate.xlsx` is the add-on and earthquake rate workbook.
 
-- `CAR.DOC` is the CAR tariff. It is a legacy Word document, 61 pages.
-- `EAR.DOC` is the EAR tariff, titled All India Tariff. It is a legacy Word document, 98 pages.
-- `EAR CAR Addons EQ Rate.xlsx` is the add-on and earthquake rate workbook.
-
-These files can be stored on a case. Sprint 2 does not parse the legacy DOC tariffs and does not calculate a premium from the workbook.
-
-## Not in this sprint
-
-Tariff and premium calculation, add-on selection, exposure scoring, machine-learning classifiers, retrieval indexes, and underwriting recommendations are later work.
+These files can be stored on a case. They are not parsed into rates.

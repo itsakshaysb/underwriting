@@ -131,6 +131,7 @@ def case_page(case, analysis=None) -> str:
         f'<span class="filename">{html.escape(document.filename)}</span> '
         f'<span class="document-type">{document.document_type.value}</span> '
         f'<span class="file-reference">{html.escape(document.file_reference)}</span> '
+        f'<span class="uploaded-at">{_timestamp(document.uploaded_at)}</span> '
         f'<span class="document-status">{document.status.value}</span>'
         "</li>"
         for document in case.documents
@@ -142,6 +143,8 @@ def case_page(case, analysis=None) -> str:
 <p>Case <span id="case-id">{html.escape(case.case_id)}</span></p>
 <p>Policy <span id="policy-type">{case.policy_type.value}</span></p>
 <p>Status <span id="case-status">{case.status.value}</span></p>
+<p>Created <span id="created-at">{_timestamp(case.created_at)}</span></p>
+<p>Updated <span id="updated-at">{_timestamp(case.updated_at)}</span></p>
 <h2>Documents</h2>
 <ul id="documents">{documents}</ul>
 <form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
@@ -158,6 +161,10 @@ def case_page(case, analysis=None) -> str:
 </body>
 </html>
 """
+
+
+def _timestamp(value) -> str:
+    return html.escape(value.isoformat(timespec="seconds"))
 
 
 def _case_id(path: str) -> str | None:
