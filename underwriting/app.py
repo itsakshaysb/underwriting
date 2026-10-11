@@ -154,18 +154,27 @@ def parse_multipart(content_type: str, body: bytes) -> list[tuple[str, str | Non
     marker = content_type.split("boundary=", 1)
     if len(marker) != 2:
         raise RejectedUpload("expected multipart form")
-    boundary = marker[1].split(";", 1)[0].strip().strip('"').encode("utf-8")
-    chunks = body.split(b"--" + boundary)
+    raw = marker[1].split(";", 1)[0].strip().strip('"')
+    if not raw:
+        raise RejectedUpload("expected multipart form")
+    delimiter = b"--" + raw.encode("utf-8")
+    if not body.startswith(delimiter):
+        raise RejectedUpload("expected multipart form")
+    rest = body[len(delimiter) :]
     parsed: list[tuple[str, str | None, bytes]] = []
-    for chunk in chunks:
-        if chunk in (b"", b"--", b"--\r\n") or chunk.startswith(b"--"):
-            continue
-        chunk = chunk.strip(b"\r\n")
-        if b"\r\n\r\n" not in chunk:
-            continue
-        head, data = chunk.split(b"\r\n\r\n", 1)
-        if data.endswith(b"\r\n"):
-            data = data[:-2]
+    while rest:
+        if rest.startswith(b"--"):
+            break
+        if not rest.startswith(b"\r\n") or b"\r\n\r\n" not in rest:
+            raise RejectedUpload("expected multipart form")
+        rest = rest[2:]
+        head, rest = rest.split(b"\r\n\r\n", 1)
+        closing = b"\r\n" + delimiter
+        index = rest.find(closing)
+        if index < 0:
+            raise RejectedUpload("expected multipart form")
+        data = rest[:index]
+        rest = rest[index + len(closing) :]
         disposition = ""
         for line in head.decode("utf-8", "replace").split("\r\n"):
             if line.lower().startswith("content-disposition:"):

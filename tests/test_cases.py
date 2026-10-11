@@ -178,3 +178,157 @@ def test_home_lists_saved_case(tmp_path: Path):
     assert status == 200
     assert f'href="/cases/{case_id}">{case_id}</a> CAR' in page
     server.shutdown()
+
+
+DOCUMENT_TYPES = (
+    "RFQ",
+    "PROPOSAL",
+    "BOQ",
+    "SCHEDULE",
+    "RISK_INSPECTION",
+    "ENGINEERING_REPORT",
+    "CONTRACT",
+    "EQUIPMENT_LIST",
+    "OTHER",
+)
+DOC = b"\xd0\xcf\x11\xe0 synthetic-doc"
+
+
+def test_document_is_associated_with_the_selected_case(tmp_path: Path):
+    server, store = _start(tmp_path)
+    car_id = _create(server, "CAR")
+    ear_id = _create(server, "EAR")
+    status, _location, _body = _upload(server, car_id, "slip.pdf", "RFQ", PDF)
+    assert status == 303
+    _status, _location, car_page = _request(server, "GET", f"/cases/{car_id}")
+    _status, _location, ear_page = _request(server, "GET", f"/cases/{ear_id}")
+    assert "slip.pdf" in car_page
+    assert "RFQ" in car_page
+    assert "slip.pdf" not in ear_page
+    car = store.get_case(car_id)
+    assert store.get_case(ear_id).documents == []
+    assert len(car.documents) == 1
+    assert car.documents[0].file_reference.startswith(f"{car_id}/")
+    assert (tmp_path / car.documents[0].file_reference).read_bytes() == PDF
+    server.shutdown()
+
+
+def test_each_document_type_can_be_selected(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    for index, document_type in enumerate(DOCUMENT_TYPES):
+        status, _location, _body = _upload(
+            server, case_id, f"file-{index}.pdf", document_type, PDF
+        )
+        assert status == 303
+    case = store.get_case(case_id)
+    assert [item.document_type.value for item in case.documents] == list(DOCUMENT_TYPES)
+    _status, _location, page = _request(server, "GET", f"/cases/{case_id}")
+    for document_type in DOCUMENT_TYPES:
+        assert document_type in page
+    server.shutdown()
+
+
+def test_document_ids_are_unique(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "EAR")
+    _upload(server, case_id, "one.pdf", "PROPOSAL", PDF)
+    _upload(server, case_id, "two.pdf", "SCHEDULE", PDF)
+    documents = store.get_case(case_id).documents
+    assert documents[0].document_id != documents[1].document_id
+    assert documents[0].document_id != case_id
+    assert len(documents[0].document_id) == 32
+    server.shutdown()
+
+
+def test_upload_keeps_file_bytes(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    payload = PDF + b"\r\n\r\n"
+    status, _location, _body = _upload(server, case_id, "slip.pdf", "RFQ", payload)
+    assert status == 303
+    document = store.get_case(case_id).documents[0]
+    assert (tmp_path / document.file_reference).read_bytes() == payload
+    server.shutdown()
+
+
+def test_invalid_files_are_rejected(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    rejected = (
+        ("notes.txt", b"hello"),
+        ("photo.png", b"\x89PNG\r\n"),
+        ("empty.pdf", b""),
+        ("fake.pdf", b"not a pdf"),
+        ("fake.xlsx", PDF),
+        ("fake.doc", PDF),
+    )
+    for filename, data in rejected:
+        status, _location, body = _upload(server, case_id, filename, "OTHER", data)
+        assert status == 400
+        assert body == "file must be a PDF, DOC, DOCX, or XLSX with a document type"
+    assert store.get_case(case_id).documents == []
+    assert list(tmp_path.rglob("*")) == []
+    server.shutdown()
+
+
+def test_invalid_document_type_is_rejected(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "EAR")
+    status, _location, body = _upload(server, case_id, "slip.pdf", "TARIFF", PDF)
+    assert status == 400
+    assert "document type" in body
+    assert store.get_case(case_id).documents == []
+    server.shutdown()
+
+
+def test_legacy_doc_upload_is_stored(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "EAR")
+    status, _location, _body = _upload(server, case_id, "tariff.doc", "OTHER", DOC)
+    assert status == 303
+    document = store.get_case(case_id).documents[0]
+    assert document.filename == "tariff.doc"
+    assert (tmp_path / document.file_reference).read_bytes() == DOC
+    server.shutdown()
+
+
+def test_upload_uses_the_file_base_name(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    status, _location, _body = _upload(server, case_id, "../../slip.pdf", "CONTRACT", PDF)
+    assert status == 303
+    document = store.get_case(case_id).documents[0]
+    assert document.filename == "slip.pdf"
+    assert ".." not in document.file_reference
+    assert (tmp_path / document.file_reference).read_bytes() == PDF
+    server.shutdown()
+
+
+def test_case_stays_draft_and_records_timestamps(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    created = store.get_case(case_id)
+    assert created.status.value == "DRAFT"
+    assert created.created_at == created.updated_at
+    assert created.created_at.tzinfo is not None
+    _upload(server, case_id, "slip.pdf", "ENGINEERING_REPORT", PDF)
+    saved = store.get_case(case_id)
+    assert saved.status.value == "DRAFT"
+    assert saved.updated_at >= created.created_at
+    assert saved.documents[0].uploaded_at == saved.updated_at
+    assert saved.documents[0].status.value == "UPLOADED"
+    server.shutdown()
+
+
+def test_session_store_does_not_reload_from_disk(tmp_path: Path):
+    server, store = _start(tmp_path)
+    case_id = _create(server, "CAR")
+    _upload(server, case_id, "slip.pdf", "EQUIPMENT_LIST", PDF)
+    assert len(store.get_case(case_id).documents) == 1
+    status, _location, page = _request(server, "GET", f"/cases/{case_id}")
+    assert status == 200
+    assert "slip.pdf" in page
+    fresh = CaseStore(tmp_path)
+    assert fresh.list_cases() == []
+    server.shutdown()
