@@ -1,8 +1,19 @@
 [project]
 name = "underwriting"
-version = "0.1.0"
+version = "0.2.0"
 description = "CAR and EAR underwriting workbench"
 requires-python = ">=3.11"
+dependencies = [
+    "pypdf>=5.1",
+    "openpyxl>=3.1",
+    "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["underwriting*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

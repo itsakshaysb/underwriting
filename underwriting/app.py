@@ -2,8 +2,9 @@ import html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from underwriting.document_intelligence.report import analysis_html
 from underwriting.models import USER_POLICY_TYPES, DocumentType, PolicyType
-from underwriting.store import CaseNotFound, CaseStore, RejectedUpload
+from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload
 
 
 def serve(store: CaseStore, host: str, port: int) -> ThreadingHTTPServer:
@@ -27,7 +28,7 @@ def _handler(store: CaseStore):
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
-                self._send(200, case_page(case))
+                self._send(200, case_page(case, store.get_analysis(case_id)))
                 return
             self._send(404, "not found")
 
@@ -56,8 +57,19 @@ def _handler(store: CaseStore):
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
+                except FileTooLarge as error:
+                    self._send(400, str(error))
+                    return
                 except (ValueError, RejectedUpload, KeyError):
                     self._send(400, "file must be a PDF, DOC, DOCX, or XLSX with a document type")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/analysis":
+                try:
+                    store.analyze(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
@@ -109,7 +121,7 @@ def home_page(store: CaseStore) -> str:
 """
 
 
-def case_page(case) -> str:
+def case_page(case, analysis=None) -> str:
     types = "\n".join(
         f'<option value="{item.value}">{item.value}</option>' for item in DocumentType
     )
@@ -137,6 +149,11 @@ def case_page(case) -> str:
 <label>File <input type="file" name="file" required></label>
 <button type="submit">Upload document</button>
 </form>
+<h2>Document analysis</h2>
+<form method="post" action="/cases/{html.escape(case.case_id)}/analysis">
+<button type="submit">Analyze documents</button>
+</form>
+{analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
 <p><a href="/">All cases</a></p>
 </body>
 </html>

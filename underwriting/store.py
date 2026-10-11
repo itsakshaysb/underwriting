@@ -1,7 +1,11 @@
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from underwriting.document_intelligence.ingestion import build_analysis
+from underwriting.document_intelligence.limits import MAX_UPLOAD_BYTES
+from underwriting.document_intelligence.models import CaseAnalysis
 from underwriting.models import (
     USER_POLICY_TYPES,
     Case,
@@ -28,24 +32,32 @@ class RejectedUpload(ValueError):
     pass
 
 
+class FileTooLarge(RejectedUpload):
+    pass
+
+
 class CaseStore:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, max_upload_bytes: int = MAX_UPLOAD_BYTES) -> None:
         self.root = root
+        self.max_upload_bytes = max_upload_bytes
         self._cases: dict[str, Case] = {}
+        self._analyses: dict[str, CaseAnalysis] = {}
+        self._lock = threading.RLock()
 
     def create_case(self, policy_type: PolicyType) -> Case:
         if policy_type not in USER_POLICY_TYPES:
             raise RejectedUpload("policy type must be CAR or EAR")
-        now = datetime.now(timezone.utc)
-        case = Case(
-            case_id=self._new_id(),
-            policy_type=policy_type,
-            status=CaseStatus.DRAFT,
-            created_at=now,
-            updated_at=now,
-        )
-        self._cases[case.case_id] = case
-        return case
+        with self._lock:
+            now = datetime.now(timezone.utc)
+            case = Case(
+                case_id=self._new_id(),
+                policy_type=policy_type,
+                status=CaseStatus.DRAFT,
+                created_at=now,
+                updated_at=now,
+            )
+            self._cases[case.case_id] = case
+            return case
 
     def add_document(
         self,
@@ -54,33 +66,51 @@ class CaseStore:
         document_type: DocumentType,
         data: bytes,
     ) -> Document:
-        case = self.get_case(case_id)
-        safe_name = accepted_filename(filename, data)
-        document_id = self._new_id()
-        relative = f"{case.case_id}/{document_id}/{safe_name}"
-        target = self.root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        document = Document(
-            document_id=document_id,
-            filename=safe_name,
-            document_type=document_type,
-            file_reference=relative,
-            uploaded_at=datetime.now(timezone.utc),
-            status=DocumentStatus.UPLOADED,
-        )
-        case.documents.append(document)
-        case.updated_at = document.uploaded_at
-        return document
+        with self._lock:
+            case = self.get_case(case_id)
+            safe_name = accepted_filename(filename, data)
+            if len(data) > self.max_upload_bytes:
+                raise FileTooLarge(f"file exceeds the {_limit_label(self.max_upload_bytes)} upload limit")
+            document_id = self._new_id()
+            relative = f"{case.case_id}/{document_id}/{safe_name}"
+            target = self.root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            document = Document(
+                document_id=document_id,
+                filename=safe_name,
+                document_type=document_type,
+                file_reference=relative,
+                uploaded_at=datetime.now(timezone.utc),
+                status=DocumentStatus.UPLOADED,
+            )
+            case.documents.append(document)
+            case.updated_at = document.uploaded_at
+            self._analyses.pop(case_id, None)
+            return document
 
     def get_case(self, case_id: str) -> Case:
-        try:
-            return self._cases[case_id]
-        except KeyError as error:
-            raise CaseNotFound(case_id) from error
+        with self._lock:
+            try:
+                return self._cases[case_id]
+            except KeyError as error:
+                raise CaseNotFound(case_id) from error
 
     def list_cases(self) -> list[Case]:
-        return sorted(self._cases.values(), key=lambda case: case.created_at)
+        with self._lock:
+            return sorted(self._cases.values(), key=lambda case: case.created_at)
+
+    def get_analysis(self, case_id: str) -> CaseAnalysis | None:
+        with self._lock:
+            self.get_case(case_id)
+            return self._analyses.get(case_id)
+
+    def analyze(self, case_id: str) -> CaseAnalysis:
+        with self._lock:
+            case = self.get_case(case_id)
+            analysis = build_analysis(case, self.root)
+            self._analyses[case_id] = analysis
+            return analysis
 
     def _new_id(self) -> str:
         case_id = uuid.uuid4().hex
@@ -91,6 +121,12 @@ class CaseStore:
         ):
             case_id = uuid.uuid4().hex
         return case_id
+
+
+def _limit_label(size: int) -> str:
+    if size % (1024 * 1024) == 0:
+        return f"{size // (1024 * 1024)} MB"
+    return f"{size} bytes"
 
 
 def accepted_filename(filename: str, data: bytes) -> str:
