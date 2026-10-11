@@ -57,7 +57,7 @@ def _handler(store: CaseStore):
                     self._send(404, "case not found")
                     return
                 except (ValueError, RejectedUpload, KeyError):
-                    self._send(400, "file must be a PDF, XLSX, or DOCX with a document type")
+                    self._send(400, "file must be a PDF, DOC, DOCX, or XLSX with a document type")
                     return
                 self._redirect(f"/cases/{case_id}")
                 return

@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from underwriting.app import serve
-from underwriting.store import CaseStore
+from underwriting.store import CaseStore, accepted_filename
 
 PDF = b"%PDF-1.4 synthetic"
 XLSX = b"PK\x03\x04 synthetic-xlsx"
@@ -156,9 +156,19 @@ def test_text_file_is_rejected(tmp_path: Path):
     case_id = _create(server, "CAR")
     status, _location, body = _upload(server, case_id, "notes.txt", "OTHER", b"hello")
     assert status == 400
-    assert "PDF, XLSX, or DOCX" in body
+    assert "PDF, DOC, DOCX, or XLSX" in body
     assert store.get_case(case_id).documents == []
     server.shutdown()
+
+
+def test_master_tariff_files_pass_the_upload_gate():
+    root = Path("master-files")
+    car = (root / "CAR.DOC").read_bytes()
+    ear = (root / "EAR.DOC").read_bytes()
+    rates = (root / "EAR CAR Addons EQ Rate.xlsx").read_bytes()
+    assert accepted_filename("CAR.DOC", car) == "CAR.DOC"
+    assert accepted_filename("EAR.DOC", ear) == "EAR.DOC"
+    assert accepted_filename("EAR CAR Addons EQ Rate.xlsx", rates) == "EAR CAR Addons EQ Rate.xlsx"
 
 
 def test_home_lists_saved_case(tmp_path: Path):

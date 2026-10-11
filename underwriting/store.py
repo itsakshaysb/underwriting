@@ -16,6 +16,7 @@ _MAGIC = {
     ".pdf": b"%PDF",
     ".xlsx": b"PK",
     ".docx": b"PK",
+    ".doc": b"\xd0\xcf\x11\xe0",
 }
 
 
@@ -98,5 +99,5 @@ def accepted_filename(filename: str, data: bytes) -> str:
         raise RejectedUpload("filename is required")
     magic = _MAGIC.get(Path(name).suffix.lower())
     if magic is None or not data.startswith(magic):
-        raise RejectedUpload("file must be a PDF, XLSX, or DOCX")
+        raise RejectedUpload("file must be a PDF, DOC, DOCX, or XLSX")
     return name
