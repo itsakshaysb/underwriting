@@ -18,6 +18,16 @@ from underwriting.tariff_engine.source_resolver import resolve_source
 
 
 def evaluate_rule(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    blocked = [name for name in rule.required_inputs if name in inputs.blocked]
+    if blocked and rule.verification_status is VerificationStatus.VERIFIED:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            review_reasons=tuple(
+                f"{name} is {inputs.blocked[name]} and was not used" for name in blocked
+            ),
+        )
     if rule.verification_status is not VerificationStatus.VERIFIED:
         return _recorded(rule, inputs)
     if rule.calculation_method == "per_mille_per_annum_on_sum_insured":
@@ -38,6 +48,10 @@ def evaluate_rule(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         return _claims(rule, inputs)
     if rule.calculation_method == "tpl_limit":
         return _tpl(rule, inputs)
+    if rule.calculation_method == "cpm_attachment_threshold":
+        return _cpm(rule, inputs)
+    if rule.calculation_method == "fire_protection_excess":
+        return _fire_excess(rule, inputs)
     if rule.calculation_method == "civil_works_eligibility":
         return _civil(rule, inputs)
     if rule.calculation_method == "jurisdiction_india":
@@ -51,6 +65,7 @@ def _base(rule: Rule, status: str, formula: str, inputs: dict | None = None, **k
         policy_type=rule.policy_type,
         topic=rule.topic,
         status=status,
+        verification_status=rule.verification_status.value,
         inputs=inputs or {},
         formula=formula,
         source=resolve_source(rule),
@@ -185,8 +200,8 @@ def _percent_pair(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
 def _higher_excess(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     if inputs.sum_insured is None:
         return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=("sum_insured",))
-    if inputs.sum_insured.amount < 0:
-        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured cannot be negative",))
+    if inputs.sum_insured.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured must be greater than zero",))
     if inputs.sum_insured.currency != "INR":
         return _base(
             rule,
@@ -287,8 +302,8 @@ def _large_project(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             "not calculated",
             review_reasons=("the crore bands are stated in rupees and no exchange rate is given",),
         )
-    if inputs.sum_insured.amount <= 0 or inputs.basic_rate_per_mille < 0:
-        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured and basic rate must be positive",))
+    if inputs.sum_insured.amount <= 0 or inputs.basic_rate_per_mille <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured and basic rate must be greater than zero",))
     if inputs.sum_insured.amount <= 100 * CRORE:
         return _base(
             rule,
@@ -362,6 +377,8 @@ def _claims(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             "not calculated",
             review_reasons=("the Rs 100 crore threshold is stated in rupees and no exchange rate is given",),
         )
+    if inputs.sum_insured.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured must be greater than zero",))
     if inputs.sum_insured.amount <= 100 * CRORE:
         return _base(
             rule,
@@ -370,8 +387,8 @@ def _claims(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             inputs={"sum_insured": text(inputs.sum_insured.amount)},
             review_reasons=("extensions with sum insured at or below Rs 100 crore are not eligible for this discount or loading",),
         )
-    if inputs.claims_ratio_percent < 0 or inputs.extension_rate_per_mille < 0 or inputs.basic_rate_per_mille < 0:
-        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("rates and the claims ratio cannot be negative",))
+    if inputs.claims_ratio_percent < 0 or inputs.extension_rate_per_mille < 0 or inputs.basic_rate_per_mille <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("rates cannot be negative and the basic rate must be greater than zero",))
     adjustment = claims_band(inputs.claims_ratio_percent, (rule.discounts_or_loadings or {})["bands"])
     if adjustment is None:
         return _base(rule, "NEEDS_REVIEW", "not calculated", review_reasons=("the claims ratio is outside the stated bands",))
@@ -409,8 +426,8 @@ def _claims(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
 def _tpl(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     if inputs.sum_insured is None:
         return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=("sum_insured",))
-    if inputs.sum_insured.amount < 0:
-        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured cannot be negative",))
+    if inputs.sum_insured.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured must be greater than zero",))
     if inputs.sum_insured.currency != "INR":
         return _base(
             rule,
@@ -471,6 +488,118 @@ def _tpl(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         intermediates=intermediates,
         review_reasons=reasons,
         warnings=warnings,
+    )
+
+
+def _cpm(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    if inputs.cpm_selected is False:
+        return _base(rule, "NOT_APPLICABLE", "CPM equipment was not requested", inputs={"cpm_selected": False})
+    if inputs.sum_insured is None or inputs.cpm_sum_insured is None:
+        missing = []
+        if inputs.sum_insured is None:
+            missing.append("sum_insured")
+        if inputs.cpm_sum_insured is None:
+            missing.append("cpm_sum_insured")
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=tuple(missing))
+    if inputs.sum_insured.currency != "INR" or inputs.cpm_sum_insured.currency != "INR":
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            review_reasons=("the 5% and Rs 25 lakh threshold is stated in rupees and no exchange rate is given",),
+        )
+    if inputs.sum_insured.amount <= 0 or inputs.cpm_sum_insured.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured and CPM sum insured must be greater than zero",))
+    rates = rule.rate_or_factor or {}
+    five_percent = inputs.sum_insured.amount * D(rates["percent_of_sum_insured"])
+    cap = D(rates["cap_inr"])
+    threshold = five_percent if five_percent < cap else cap
+    shown = {
+        "sum_insured": text(inputs.sum_insured.amount),
+        "cpm_sum_insured": text(inputs.cpm_sum_insured.amount),
+        "five_percent_of_sum_insured": text(five_percent),
+        "cap": text(cap),
+        "threshold": text(threshold),
+    }
+    if inputs.cpm_sum_insured.amount > threshold:
+        return _base(
+            rule,
+            "INELIGIBLE",
+            "CPM sum insured exceeds the lower of 5% of the project sum insured and Rs 25 lakh",
+            inputs=shown,
+            limit=text(threshold),
+            currency="INR",
+            review_reasons=("the clause says this CPM sum insured should be covered under a Contractor's Plant and Machinery policy",),
+            warnings=("no CAR or EAR premium is calculated for that separate CPM policy",),
+        )
+    return _base(
+        rule,
+        "SUCCESS",
+        "threshold = min(5% × project sum insured, Rs 25 lakh); CPM sum insured does not exceed it",
+        inputs=shown,
+        limit=text(threshold),
+        currency="INR",
+        warnings=("the rate, terms and excesses are those of the Contractor's Plant and Machinery tariff, which is not this document, so no premium is calculated",),
+    )
+
+
+def _fire_excess(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    if inputs.site_unprotected is not True:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            review_reasons=(
+                "the stated fire excess applies to unprotected sites, and a yes/no fire-protection flag does not establish that the site is unprotected or that Rule 11A was met",
+            ),
+        )
+    if inputs.sum_insured is None or inputs.claim_amount is None or inputs.testing_excess is None:
+        missing = []
+        if inputs.sum_insured is None:
+            missing.append("sum_insured")
+        if inputs.claim_amount is None:
+            missing.append("claim_amount")
+        if inputs.testing_excess is None:
+            missing.append("testing_excess")
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=tuple(missing))
+    moneys = (inputs.sum_insured, inputs.claim_amount, inputs.testing_excess)
+    if any(item.currency != "INR" for item in moneys):
+        return _base(rule, "NEEDS_REVIEW", "not calculated", review_reasons=("the fire-protection excess is stated in rupees and no exchange rate is given",))
+    if inputs.sum_insured.amount <= 0 or inputs.claim_amount.amount <= 0 or inputs.testing_excess.amount < 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("sum insured and claim amount must be greater than zero",))
+    rates = rule.rate_or_factor or {}
+    band = rates["at_or_above"] if inputs.sum_insured.amount >= D(rates["threshold_inr"]) else rates["below"]
+    percent = D(band["percent"])
+    cap = D(band["cap_inr"])
+    if inputs.testing_excess.amount > cap:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "max(percent of claim, testing-period excess), then not above the stated cap",
+            inputs={"testing_excess": text(inputs.testing_excess.amount), "cap": text(cap)},
+            review_reasons=("the testing-period excess is above the stated upper limit, and the clause does not say which bound prevails",),
+        )
+    raw = inputs.claim_amount.amount * percent / Decimal(100)
+    floored = raw if raw >= inputs.testing_excess.amount else inputs.testing_excess.amount
+    excess = floored if floored <= cap else cap
+    return _base(
+        rule,
+        "SUCCESS",
+        "excess = min(max(percent × claim, testing-period excess), upper limit)",
+        inputs={
+            "sum_insured": text(inputs.sum_insured.amount),
+            "claim_amount": text(inputs.claim_amount.amount),
+            "testing_excess": text(inputs.testing_excess.amount),
+            "percent": text(percent),
+            "upper_limit": text(cap),
+        },
+        excess=text(excess),
+        currency="INR",
+        rate=text(percent),
+        rate_unit="percent_of_claim",
+        rounding="exact decimal result; the tariff states no rounding method, so the result is not rounded",
+        intermediates={"percent_of_claim": text(raw), "after_minimum": text(floored)},
+        warnings=("the permissive 2.5% premium discount for Rule 11A compliance is not applied",),
     )
 
 

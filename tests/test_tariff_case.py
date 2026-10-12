@@ -89,6 +89,7 @@ def test_tariff_page_explains_a_missing_analysis_and_rates_structured_risk(tmp_p
     assert status == 303
     status, _location, page = _request(server, "GET", location)
     assert 'id="tariff-status">PARTIAL</span>' in page
+    assert 'id="tariff-completeness">This evaluation is not a complete premium.</p>' in page
     assert 'id="rule-ear_earthquake_additional_premium"' in page
     assert "per_mille_per_annum" in page
     assert "10000.00" in page

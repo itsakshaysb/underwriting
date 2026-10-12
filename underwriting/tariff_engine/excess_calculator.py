@@ -18,8 +18,8 @@ def flat_excess(amount: Decimal, currency: str) -> dict:
 def percent_with_minimum(claim: MoneyAmount | None, percent_points: Decimal, minimum: Decimal, minimum_currency: str) -> dict:
     if claim is None:
         return {"status": "MISSING_INPUT", "missing": ["claim_amount"]}
-    if claim.amount < 0:
-        return {"status": "INVALID_INPUT", "reason": "claim amount cannot be negative"}
+    if claim.amount <= 0:
+        return {"status": "INVALID_INPUT", "reason": "claim amount must be greater than zero"}
     if claim.currency != minimum_currency:
         return {
             "status": "NEEDS_REVIEW",

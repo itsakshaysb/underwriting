@@ -91,6 +91,8 @@ These rules calculate from the tariff text. A rupee premium is returned only whe
 - Third-party liability limits. Up to Rs 10 crore sum insured, the tariff limit is Rs 1 crore. Above that, the limit is 10% of the completely erected value or Rs 10 crore, whichever is lower. The erected value is not taken from the sum insured. No third-party premium is calculated.
 - CAR extension claims adjustment for sum insured above Rs 100 crore, including the statement that the final rate is not less than 40% of the basic CAR rate. The published band’s largest discount is 20%, so that floor does not bind for this band alone.
 - CAR jurisdiction: India and civil works more than 50% of contract value. Exactly 50% is outside the tariff. EAR jurisdiction is India only. A city name is not treated as proof of India.
+- CPM attachment threshold, separately for the CAR text and the EAR text: the lower of 5% of the project sum insured and Rs 25 lakh. The Contractor’s Plant and Machinery rate book is not in these files, so no CPM premium is calculated.
+- EAR fire-protection excess for an unprotected site. Below Rs 50 crore the excess is 10% of the claim, subject to the testing-period excess, with an upper limit of Rs 2 crore. At Rs 50 crore and above it is 20% of the claim, the same minimum, and an upper limit of Rs 3 crore. The permissive 2.5% premium discount is not applied. A yes/no fire-protection answer does not establish that the site is unprotected.
 
 ### Not calculated
 
@@ -99,7 +101,8 @@ These rules calculate from the tariff text. A rupee premium is returned only whe
 - Basic CAR and EAR rate schedules. The tables did not convert into a reliable grid. Status `SOURCE_UNCLEAR`.
 - Surrounding property, debris removal, dismantling, and second-hand testing premiums. The factors or minimum rates are visible, and the basic rate or the rating base is not.
 - Maintenance and EAR extension-period per-mille rates. The amount they apply to is not stated.
-- CPM thresholds, fire-protection pricing, and the numeric marine import duty. Status `NOT_IMPLEMENTED`.
+- CAR fire protection. The located annex row does not state a project premium or excess.
+- The numeric marine import duty. Status `NOT_IMPLEMENTED`.
 - `master-files/EAR CAR Addons EQ Rate.xlsx` is not used. Add-on selection beyond these tariff clauses is Sprint 4.
 
 ### Assumptions and limitations

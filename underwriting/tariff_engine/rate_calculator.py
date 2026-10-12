@@ -62,8 +62,8 @@ def earthquake_premium(
     if missing:
         return {"status": "MISSING_INPUT", "missing": missing}
     assert sum_insured is not None
-    if sum_insured.amount < 0:
-        return {"status": "INVALID_INPUT", "reason": "sum insured cannot be negative"}
+    if sum_insured.amount <= 0:
+        return {"status": "INVALID_INPUT", "reason": "sum insured must be greater than zero"}
     if not sum_insured.currency:
         return {"status": "INVALID_INPUT", "reason": "sum insured currency is required"}
     code = zone.strip().upper()

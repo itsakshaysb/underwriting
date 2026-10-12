@@ -36,6 +36,7 @@ def evaluate(
                         policy_type=policy_type,
                         topic="unknown",
                         status="RULE_NOT_FOUND",
+                        verification_status="RULE_NOT_FOUND",
                         inputs={},
                         formula="not calculated",
                         source={},

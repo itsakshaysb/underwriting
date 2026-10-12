@@ -100,6 +100,10 @@ class EvaluationInputs:
     claims_ratio_percent: Decimal | None = None
     extension_rate_per_mille: Decimal | None = None
     subject_premium: MoneyAmount | None = None
+    cpm_sum_insured: MoneyAmount | None = None
+    cpm_selected: bool | None = None
+    testing_excess: MoneyAmount | None = None
+    site_unprotected: bool | None = None
     air_freight_selected: bool | None = None
     customs_selected: bool | None = None
     location_in_india: bool | None = None
@@ -112,6 +116,7 @@ class RuleOutcome:
     policy_type: str
     topic: str
     status: str
+    verification_status: str
     inputs: dict
     formula: str
     source: dict
@@ -132,7 +137,10 @@ class RuleOutcome:
     def as_dict(self) -> dict:
         body: dict = {
             "rule_id": self.rule_id,
+            "policy_type": self.policy_type,
+            "topic": self.topic,
             "status": self.status,
+            "verification_status": self.verification_status,
             "inputs": self.inputs,
             "formula": self.formula,
             "conditions": list(self.conditions),

@@ -7,8 +7,12 @@ def tariff_html(run: TariffRun | None) -> str:
     if run is None:
         return '<p id="tariff-state">Tariff evaluation has not been run.</p>'
     blocks = "\n".join(_rule_html(item) for item in run.results)
+    notice = ""
+    if run.calculation_status != "SUCCESS":
+        notice = '<p id="tariff-completeness">This evaluation is not a complete premium.</p>'
     return f"""<section id="tariff">
 <p>Status <span id="tariff-status">{html.escape(run.calculation_status)}</span></p>
+{notice}
 <h3>Missing inputs</h3>
 {_list("tariff-missing", run.missing_inputs)}
 <h3>Review reasons</h3>
@@ -50,6 +54,7 @@ def _rule_html(item) -> str:
     return f"""<article class="tariff-rule" id="rule-{html.escape(item.rule_id)}">
 <h4>{html.escape(item.rule_id)}</h4>
 <p>Rule status <span class="rule-status">{html.escape(item.status)}</span></p>
+<p>Verification <span class="rule-verification">{html.escape(item.verification_status)}</span></p>
 {''.join(rows)}
 <p>Inputs <span class="rule-inputs">{inputs}</span></p>
 <ul class="rule-conditions">{conditions}</ul>

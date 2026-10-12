@@ -16,6 +16,8 @@ _METHODS = {
     "tpl_limit",
     "civil_works_eligibility",
     "jurisdiction_india",
+    "cpm_attachment_threshold",
+    "fire_protection_excess",
     "recorded_only",
 }
 _STATUSES = {item.value for item in VerificationStatus}

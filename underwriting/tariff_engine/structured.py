@@ -20,6 +20,7 @@ def inputs_from_risk(risk: StructuredRisk) -> EvaluationInputs:
     inputs.earthquake_zone = _zone(risk.earthquake_zone, inputs)
     inputs.air_freight_selected, inputs.indemnity_amount = _cover(risk.air_freight, "air_freight", inputs)
     inputs.customs_selected, inputs.customs_amount = _cover(risk.customs_duty, "customs_duty", inputs)
+    inputs.cpm_selected, inputs.cpm_sum_insured = _cover(risk.cpm, "cpm", inputs)
     return inputs
 
 

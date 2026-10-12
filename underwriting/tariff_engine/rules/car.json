@@ -118,7 +118,7 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "16. ESCALATION PROVISION",
-      "excerpt": "Additional Premium is to be charged for `Escalation Provision' at the rates prescribed for CAR but on the 50% of the amount of escalation. Assume the Project Sum Insured Rs. 4 Crores Assume Escalation percentage is 10 % i.e. Rs. 40 Lakhs Additional Premium to be charged at the prescribed rate for CAR cover will be on 50 % of the Escalation Provisional cover Rs.20 Lakhs",
+      "excerpt": "Additional Premium is to be charged for `Escalation Provision' at the rates prescribed for CAR but on the 50% of the amount of escalation.",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "VERIFIED"
@@ -245,7 +245,7 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "12. DISCOUNT FOR HIGHER EXCESS & VOLUME DISCOUNT",
-      "excerpt": "Discounts for opting Higher Excesses (both for Normal and AOG/Collapse Claims at the same time) can be allowed in the CAR rate (as per Rate Schedule) as per the following Scale \u2013 2 times the minimum Excess 5 % ; 5 times 10 % ; 10 times 20 % ; 20 times 30 % ; 30 times 35% ; 40 times 40% ; 50 times 45% ; 100 times 50% ; > 100 times the minimum Excess 55%",
+      "excerpt": "Discounts for opting Higher Excesses (both for Normal and AOG/Collapse Claims at the same time) can be allowed in the CAR rate (as per Rate Schedule)",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
       "version": "Engg/Gen-4/24/2002-23, 30th December, 2002"
     },
@@ -343,8 +343,13 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "ANNEXURE \u2013 I : NORMS FOR RATING OF LARGE PROJECTS WITH SUM INSURED ABOVE Rs. 100 Crs. AND UPTO Rs.1500 Crs.",
-      "excerpt": "Compute basic rate as per EAR/SCE/CAR tariffs without application of discounts. Above 100 Crores & upto 350 Crs. 10 Above 350 Crs. & upto 700 Crs. 15 Above 700 Crs. & upto 1500 Crs. 22 \u00bd Apply Voluntary Excess Discount on the net rate arrived as in (2) above. Net discounted EAR/SCE/CAR rate shall not be less than 30% of basic rate so arrived as in (1) above.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "Compute basic rate as per EAR/SCE/CAR tariffs without application of discounts.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "Above 100 Crores & upto 350 Crs. 10",
+        "Above 700 Crs. & upto 1500 Crs. 22",
+        "upto 1500 Crs. 22 \u00bd"
+      ]
     },
     "verification_status": "VERIFIED"
   },
@@ -374,8 +379,11 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "18. ADDITIONAL RATE FOR AIR FREIGHT ONLY",
-      "excerpt": "Rate 5 % on the amount of indemnity selected Excess 5 % of the Air Freight incurred per claim",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "5 % on the amount of indemnity selected",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "5 % of the Air Freight incurred per claim"
+      ]
     },
     "verification_status": "VERIFIED"
   },
@@ -438,8 +446,12 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "14. THIRD PARTY LIABILITY COVER",
-      "excerpt": "For Policies with sum insured upto Rs. 10.0 Crores any one person, any one accident, during the entire period of CAR cover Upto Rs, 1.00 Crore. For policies with sum insured above Rs. 10.0 Crores 10 % of the completely erected value or Rs. 10.0 Crores whichever is lower.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "For Policies with sum insured upto Rs. 10.0 Crores",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "Upto Rs, 1.00 Crore",
+        "10 % of the completely erected value or Rs. 10.0 Crores whichever is lower."
+      ]
     },
     "verification_status": "VERIFIED"
   },
@@ -505,7 +517,7 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "22. CLAIMS DISCOUNTS LOADING ON CAR EXTENSION RATES",
-      "excerpt": "For all proposals having Sum Insured above Rs 100 Crores, loading/discount shall apply on extension rates. Upto 10 % 20 % discount; more than 10 % upto 30 % 15 %; more than 30 % upto 60 % 10 %; more than 60 % upto 100 % Nil; more than 100 % upto 200 % + 10 %; more than 200 % upto 300 % + 20 %; more than 300 % + 30 %. Maximum discount allowable on CAR rate is 60 % ie. The final rate after all discounts are applied should not be less than 40 % of the basic CAR rate.",
+      "excerpt": "For all proposals having Sum Insured above Rs 100 Crores, loading/discount shall apply on extension rates under CAR Tariff",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "VERIFIED"
@@ -552,7 +564,7 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "DEBRIS",
-      "excerpt": "The rate applicable for Contractor's All Risks cover is to be charged on the limit of Sum Insured fixed for Clearance and Removal of Debris.",
+      "excerpt": "The rate applicable for Contractor's All Risks cover is to be charged on the limit of Sum Insured fixed for",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "NEEDS_REVIEW",
@@ -575,11 +587,11 @@
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "RATE SCHEDULE",
-      "excerpt": "The CAR rate schedule table was not recovered as a reliable grid from the legacy Word file.",
+      "excerpt": "Premium Rates (%o)",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "SOURCE_UNCLEAR",
-    "review_reason": "The basic CAR rate table is garbled in the text conversion. No basic rate is invented from it."
+    "review_reason": "The schedule heading and rows are visible, but the columns for the minimum rate, the additional monthly rate and the two excess amounts are not aligned reliably enough to select a rate for a project."
   },
   {
     "applicability_conditions": [],
@@ -612,27 +624,37 @@
     "review_reason": "The per-mille maintenance rates are stated, but the clause does not name the amount they are applied to."
   },
   {
-    "applicability_conditions": [],
-    "required_inputs": [],
-    "rate_or_factor": null,
+    "applicability_conditions": [
+      "CPM sum insured does not exceed the lower of 5% of the project sum insured and Rs 25 lakh"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "cpm_sum_insured"
+    ],
+    "rate_or_factor": {
+      "percent_of_sum_insured": "0.05",
+      "cap_inr": "2500000"
+    },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "Within the threshold the equipment can be covered under the project policy at the Contractor's Plant and Machinery tariff. That tariff is not this document."
+    ],
     "rule_id": "car_cpm",
     "policy_type": "CAR",
     "topic": "cpm",
-    "calculation_method": "recorded_only",
+    "calculation_method": "cpm_attachment_threshold",
     "source_reference": {
       "document": "master-files/CAR.DOC",
       "page": null,
       "section": "20. CONSTRUCTION MACHINERY PLANTS AND EQUIPMENTS",
-      "excerpt": "A separate Sum Insured is to be fixed for Construction Plant, Machinery and Equipments used for projects Insured under CAR or EAR policies.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "Sum Insured of CPM equipment not exceeding 5% of EAR/SCE OR CAR Sum Insured or Rs 25 lakhs whichever is lower",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "version": "Engg/Gen-17/2002-24, 30th December, 2002"
     },
-    "verification_status": "NOT_IMPLEMENTED",
-    "review_reason": "A separate CPM sum insured is required. No CPM rate or threshold was established from this clause."
+    "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
@@ -650,11 +672,11 @@
     "source_reference": {
       "document": "master-files/CAR.DOC",
       "page": null,
-      "section": null,
-      "excerpt": "No CAR fire-protection rate or testing discount was established from the text conversion.",
+      "section": "ANNEXURE extra rates",
+      "excerpt": "Amendment in Fire fighting endorsement wording",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
-    "verification_status": "NOT_IMPLEMENTED",
-    "review_reason": "No supported CAR fire-protection calculation was identified in the converted text."
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The located CAR text is an annex row for a fire-fighting endorsement wording rated Nil in group O. It does not state a fire-protection premium or excess for a project."
   }
 ]

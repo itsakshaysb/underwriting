@@ -67,12 +67,11 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
-      "excerpt": "Zone I Rs. 1.00 per mille per annum Zone II Re. 0.50 per mille per annum Zone III Nil Zone IV Nil. These additional rates are to be charged on pro-rata basis for period shorter than one year.",
+      "excerpt": "Zone I Rs. 1.00 per mille per annum Zone II Re. 0.50 per mille per annum Zone III Nil Zone IV Nil",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
       "excerpts": [
-        "Rs. 1.00 %o per annum for Risks in Zone I and Rs. 0.50%o per mille per annum for risks in Zone II",
-        "For policy for extensions with overall period (including original policy period) in excess of 12 months, the earthquake rate should be reworked.",
-        "Earthquake cover could be granted on first loss basis with Sum Insured limits of 20% (OR 10%) of the total Sum Insured at the rates of 50 % (OR 40 %) of the tariff rate calculated on the total sum insured."
+        "These additional rates are to be charged on pro-rata basis for period shorter than one year.",
+        "the earthquake rate should be reworked."
       ]
     },
     "verification_status": "VERIFIED"
@@ -128,7 +127,7 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "19. ESCALATION PROVISION",
-      "excerpt": "The Escalation Benefit will be limited to a maximum of 50 % of the sum insured for EAR/SCE (the escalation limit shall be expressed in percentage). Additional Premium should be charged for Escalation Provision at the rates prescribed for EAR /SCE, but on the 50 % of the amount of escalation. Assume the Project Sum Insured: Rs. 4 Crores Assume Escalation percentage is 10 % i.e. Rs. 40,00,000/- Additional premium to be charged at the prescribed rate for EAR/SCE cover will be on 50 % of the Escalation Provisional Cover i.e. on Rs. 20, 00,000/-",
+      "excerpt": "the escalation limit shall be expressed in percentage",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "VERIFIED"
@@ -256,7 +255,7 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "Higher Excess",
-      "excerpt": "The scale of discounts for opting Higher Excess (both for normal and testing period at the same time) shall be as under \u2013 2 Times the minimum Excess 5 % ; 5 Times 10 % ; 10 Times 20 % ; 20 Times 30 % ; 30 times 35% ; 40 times 40% ; 50 times 45% ; 100 times 50% ; > 100 times the minimum Excess 55%",
+      "excerpt": "both for normal and testing period at the same time",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
       "version": "Engg/Gen-4/24/2002-23, 30th December, 2002"
     },
@@ -352,8 +351,14 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "ANNEXURE \u2013 I : NORMS FOR RATING OF LARGE MCE/EAR/SCE/CAR PROJECTS",
-      "excerpt": "Above 100 Crores & upto 350 Crs. 10 Above 350 Crs. & upto 700 Crs. 15 Above 700 Crs. & upto 1500 Crs. 22 \u00bd. No Volume discount should be granted for projects with Sum Insured upto Rs. 100 Crores. Net discounted EAR/SCE/CAR rate shall not be less than 30% of basic rate so arrived as in (1) above.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "Above 100 Crores & upto 350 Crs. 10",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "Above 350 Crs. & upto 700 Crs. 15",
+        "Above 700 Crs. & upto 1500 Crs. 22",
+        "No Volume discount should be granted for projects with Sum Insured upto Rs. 100 Crores.",
+        "upto 1500 Crs. 22 \u00bd"
+      ]
     },
     "verification_status": "VERIFIED"
   },
@@ -417,8 +422,11 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "23. ADDITIONAL CUSTOMS DUTY",
-      "excerpt": "The specific amount for Additional Customs Duty has to be selected by the insured at the inception of the policy and cannot be reinstated in the event of loss. Rate 2 % to be charged on the Additional Customs Duty amount selected. Excess 5 % of the Additional Custom Duty incurred, in addition to the excess amount applicable for the affected item under the policy.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "excerpt": "cannot be reinstated in the event of loss.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "2 % to be charged on the Additional Customs Duty amount selected."
+      ]
     },
     "verification_status": "VERIFIED"
   },
@@ -446,7 +454,7 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "THIRD PARTY LIABILITY COVER",
-      "excerpt": "For policies with Sum Insured upto Rs. 10 Crores Upto Rs. 1 Crore. For policies with sum insured above Rs. 10.0 Crores 10% of the completely erected value of the project or Rs.10 Crores whichever is lower.",
+      "excerpt": "completely erected value of the project or Rs.10 Crores whichever is lower",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "VERIFIED"
@@ -495,7 +503,7 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "8. ADDITIONAL RATE FOR DISMANTLING COVER",
-      "excerpt": "The Additional Rates for Dismantling Cover will be 60 % of the total SCE Rate irrespective of the period for Dismantling. The Dismantling Extra of 60 % should be applied on the total EAR/SCE Rate excluding additional Testing and Earthquake Extras.",
+      "excerpt": "60 % of the total SCE Rate irrespective of the period for Dismantling.",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "NEEDS_REVIEW",
@@ -544,11 +552,11 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "5. RATE SCHEDULE",
-      "excerpt": "The EAR/SCE rate schedule refers to columns in the tariff and was not recovered as a reliable rate grid.",
+      "excerpt": "Column No.4 of Rate Schedule- Prescribes rate for first two months of the project period",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "SOURCE_UNCLEAR",
-    "review_reason": "The basic EAR/SCE rate table was not reliably extracted. No basic rate is invented from it."
+    "review_reason": "The EAR text points at columns of the rate schedule. Those columns were not recovered as a reliable rate for a particular risk."
   },
   {
     "applicability_conditions": [],
@@ -567,7 +575,7 @@
       "document": "master-files/EAR.DOC",
       "page": null,
       "section": "Duty In Case Of Overseas Consignments",
-      "excerpt": "In such cases the Duty can be covered at full rate applicable for Marine (imports).",
+      "excerpt": "full rate applicable for Marine (imports).",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
     },
     "verification_status": "NOT_IMPLEMENTED",
@@ -597,49 +605,82 @@
     "review_reason": "Extension rates per mille are visible for stated month bands, but the clause as recovered does not name the amount the rate is applied to."
   },
   {
-    "applicability_conditions": [],
-    "required_inputs": [],
-    "rate_or_factor": null,
+    "applicability_conditions": [
+      "CPM sum insured does not exceed the lower of 5% of the project sum insured and Rs 25 lakh"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "cpm_sum_insured"
+    ],
+    "rate_or_factor": {
+      "percent_of_sum_insured": "0.05",
+      "cap_inr": "2500000"
+    },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "Within the threshold the equipment can be covered under the project policy at the Contractor's Plant and Machinery tariff. That tariff is not this document."
+    ],
     "rule_id": "ear_cpm",
     "policy_type": "EAR",
     "topic": "cpm",
-    "calculation_method": "recorded_only",
+    "calculation_method": "cpm_attachment_threshold",
     "source_reference": {
       "document": "master-files/EAR.DOC",
       "page": null,
-      "section": null,
-      "excerpt": "No separate EAR CPM rate threshold was established from the converted tariff text.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "section": "24. Construction Machinery Plants And Equipments",
+      "excerpt": "Sum Insured of CPM equipment not exceeding 5% of EAR/SCE OR CAR Sum Insured or Rs 25 lakhs whichever is lower",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "version": "Engg/Gen-17/2002-24, 30th December, 2002"
     },
-    "verification_status": "NOT_IMPLEMENTED",
-    "review_reason": "No supported CPM threshold calculation was identified for EAR."
+    "verification_status": "VERIFIED"
   },
   {
-    "applicability_conditions": [],
-    "required_inputs": [],
-    "rate_or_factor": null,
+    "applicability_conditions": [
+      "Unprotected construction or erection sites"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "claim_amount",
+      "testing_excess"
+    ],
+    "rate_or_factor": {
+      "threshold_inr": "500000000",
+      "below": {
+        "percent": "10",
+        "cap_inr": "20000000"
+      },
+      "at_or_above": {
+        "percent": "20",
+        "cap_inr": "30000000"
+      }
+    },
     "limits": null,
-    "excess_conditions": [],
+    "excess_conditions": [
+      "Sum insured below Rs 50 crore: 10% of the claim, minimum the testing-period excess, upper limit Rs 2 crore",
+      "Sum insured of Rs 50 crore and above: 20% of the claim, minimum the testing-period excess, upper limit Rs 3 crore"
+    ],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "Exactly Rs 50 crore is in the 20% band. The 2.5% discount is described as permissive and is not applied."
+    ],
     "rule_id": "ear_fire_protection",
     "policy_type": "EAR",
     "topic": "fire_protection",
-    "calculation_method": "recorded_only",
+    "calculation_method": "fire_protection_excess",
     "source_reference": {
       "document": "master-files/EAR.DOC",
       "page": null,
-      "section": null,
-      "excerpt": "No EAR fire-protection premium formula was established from the converted tariff text.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "section": "11. RULES FOR FIRE PROTECTION FOR CONSTRUCTION/ERECTION SITES",
+      "excerpt": "For unprotected construction/erection sites of risks having Sum Insured less than Rs. 50 Crores excess applicable shall be 10% of claim amount subject to minimum of testing period excess with an upper limit of Rs. 2 Crores.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "In respect of Risks with Sum Insured of Rs. 50 Crores and above, the excess applicable shall be 20% of claim amount subject to minimum of testing period excess with an upper limit of Rs. 3 Crores."
+      ]
     },
-    "verification_status": "NOT_IMPLEMENTED",
-    "review_reason": "No supported EAR fire-protection calculation was identified."
+    "verification_status": "VERIFIED"
   }
 ]
