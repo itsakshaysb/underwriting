@@ -1,0 +1,660 @@
+[
+  {
+    "applicability_conditions": [
+      "Risk located in India",
+      "Civil works more than 50% of the total contract value"
+    ],
+    "required_inputs": [
+      "civil_works_value",
+      "contract_value",
+      "location_in_india"
+    ],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "Exactly 50% does not satisfy more than 50%."
+    ],
+    "rule_id": "car_jurisdiction",
+    "policy_type": "CAR",
+    "topic": "eligibility",
+    "calculation_method": "civil_works_eligibility",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "1. JURISDICTION",
+      "excerpt": "This applies to all Risks located in India, for which the value of the Civil Works involved is more than 50 % of the total contract value.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Additional earthquake fire and shock rate over the CAR rate"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "earthquake_zone",
+      "project_duration"
+    ],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [
+      "No premium is produced while percent and per mille both appear in the same clause."
+    ],
+    "conditions": [],
+    "rule_id": "car_earthquake_additional_rate",
+    "policy_type": "CAR",
+    "topic": "earthquake",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
+      "excerpt": "Zone Applicable rate (%o) per annum Zone - I 1.00 Zone \u2013 II 0.50 Zone \u2013 III Nil Zone \u2013 IV Nil",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "excerpts": [
+        "The Additional rates mentioned above (namely Rs.1.00 % per annum for risks located in Earthquake Zone I and 0.50 % per annum for risks located in Earthquake Zone II)",
+        "these extras (viz Rs.1.00 per mille per annum for Risks in Zone I and Rs. 0.50 per mille per annum for risks in Zone II)"
+      ]
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The same CAR earthquake clause states %o, percent, and per mille. Those units are not the same, so no earthquake premium is calculated."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_earthquake_first_loss",
+    "policy_type": "CAR",
+    "topic": "earthquake",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
+      "excerpt": "Earthquake cover can be granted, on first loss basis with Sum Insured limits of 20% (OR 10%) of the total sum insured at the rates of 50% ( 40%) of the tariff rate calculated on the total SI.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The clause offers 20% or 10%, and 50% or 40%, as alternatives. It does not say which pair applies."
+  },
+  {
+    "applicability_conditions": [
+      "Once at inception",
+      "Percentage or amount",
+      "Maximum 50% of the CAR sum insured"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "escalation_percentage"
+    ],
+    "rate_or_factor": {
+      "amount_allowed": true,
+      "cap_percent": "50",
+      "charge_percent": "50"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "The worked example uses sum insured Rs 4 crores and escalation 10%, and charges the prescribed rate on Rs 20 lakhs."
+    ],
+    "rule_id": "car_escalation_chargeable_base",
+    "policy_type": "CAR",
+    "topic": "escalation",
+    "calculation_method": "escalation_chargeable_base",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "16. ESCALATION PROVISION",
+      "excerpt": "Additional Premium is to be charged for `Escalation Provision' at the rates prescribed for CAR but on the 50% of the amount of escalation. Assume the Project Sum Insured Rs. 4 Crores Assume Escalation percentage is 10 % i.e. Rs. 40 Lakhs Additional Premium to be charged at the prescribed rate for CAR cover will be on 50 % of the Escalation Provisional cover Rs.20 Lakhs",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Extension for storage at fabricators' premises or workshop"
+    ],
+    "required_inputs": [],
+    "rate_or_factor": {
+      "amount": "1500",
+      "currency": "INR"
+    },
+    "limits": null,
+    "excess_conditions": [
+      "Rs. 1500 each claim"
+    ],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_storage_excess",
+    "policy_type": "CAR",
+    "topic": "storage",
+    "calculation_method": "flat_excess",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP",
+      "excerpt": "Storage Rate \u2013 Re. 0.30 per mille per annum or part thereof Excess Rs. 1500 each claim.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": {
+      "stated_rate": "0.30",
+      "stated_unit": "per_mille_per_annum_or_part"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_storage_rate",
+    "policy_type": "CAR",
+    "topic": "storage",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP",
+      "excerpt": "Storage Rate \u2013 Re. 0.30 per mille per annum or part thereof",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The storage rate is 0.30 per mille per annum or part thereof, but the clause does not name the amount the rate is applied to."
+  },
+  {
+    "applicability_conditions": [
+      "Normal and AOG/Collapse excesses increased at the same time",
+      "Sum insured up to Rs 100 crore under the tariff scope"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "normal_excess_multiple",
+      "companion_excess_multiple"
+    ],
+    "rate_or_factor": null,
+    "limits": {
+      "maximum_sum_insured_inr": "1000000000"
+    },
+    "excess_conditions": [],
+    "discounts_or_loadings": {
+      "steps": [
+        {
+          "multiple": "2",
+          "discount_percent": "5"
+        },
+        {
+          "multiple": "5",
+          "discount_percent": "10"
+        },
+        {
+          "multiple": "10",
+          "discount_percent": "20"
+        },
+        {
+          "multiple": "20",
+          "discount_percent": "30"
+        },
+        {
+          "multiple": "30",
+          "discount_percent": "35"
+        },
+        {
+          "multiple": "40",
+          "discount_percent": "40"
+        },
+        {
+          "multiple": "50",
+          "discount_percent": "45"
+        },
+        {
+          "multiple": "100",
+          "discount_percent": "50"
+        },
+        {
+          "above_multiple": "100",
+          "discount_percent": "55"
+        }
+      ]
+    },
+    "exceptions": [],
+    "conditions": [
+      "Only the stated multiples apply. Values between the steps are not interpolated."
+    ],
+    "rule_id": "car_higher_excess_discount",
+    "policy_type": "CAR",
+    "topic": "discount",
+    "calculation_method": "higher_excess_discount",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "12. DISCOUNT FOR HIGHER EXCESS & VOLUME DISCOUNT",
+      "excerpt": "Discounts for opting Higher Excesses (both for Normal and AOG/Collapse Claims at the same time) can be allowed in the CAR rate (as per Rate Schedule) as per the following Scale \u2013 2 times the minimum Excess 5 % ; 5 times 10 % ; 10 times 20 % ; 20 times 30 % ; 30 times 35% ; 40 times 40% ; 50 times 45% ; 100 times 50% ; > 100 times the minimum Excess 55%",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002"
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Sum insured above Rs 100 crore and up to Rs 1500 crore"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "basic_rate_per_mille",
+      "voluntary_excess_multiple"
+    ],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": {
+      "volume_bands": [
+        {
+          "max_crore": "100",
+          "discount_percent": "0"
+        },
+        {
+          "above_crore": "100",
+          "max_crore": "350",
+          "discount_percent": "10"
+        },
+        {
+          "above_crore": "350",
+          "max_crore": "700",
+          "discount_percent": "15"
+        },
+        {
+          "above_crore": "700",
+          "max_crore": "1500",
+          "discount_percent": "22.5"
+        }
+      ],
+      "voluntary_steps": [
+        {
+          "multiple": "2",
+          "discount_percent": "5"
+        },
+        {
+          "multiple": "5",
+          "discount_percent": "10"
+        },
+        {
+          "multiple": "10",
+          "discount_percent": "20"
+        },
+        {
+          "multiple": "20",
+          "discount_percent": "30"
+        },
+        {
+          "multiple": "30",
+          "discount_percent": "35"
+        },
+        {
+          "multiple": "40",
+          "discount_percent": "40"
+        },
+        {
+          "multiple": "50",
+          "discount_percent": "45"
+        },
+        {
+          "multiple": "100",
+          "discount_percent": "50"
+        },
+        {
+          "above_multiple": "100",
+          "discount_percent": "55"
+        }
+      ],
+      "floor_percent_of_basic": "30",
+      "order": [
+        "basic rate without discounts",
+        "volume discount",
+        "voluntary excess discount",
+        "30% of basic floor"
+      ]
+    },
+    "exceptions": [],
+    "conditions": [
+      "Sum insured for the annex is the stated aggregate, including half the escalation value if escalation is opted. This engine uses the supplied sum insured and does not rebuild that aggregate."
+    ],
+    "rule_id": "car_large_project_net_rate",
+    "policy_type": "CAR",
+    "topic": "discount",
+    "calculation_method": "large_project_net_rate",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "ANNEXURE \u2013 I : NORMS FOR RATING OF LARGE PROJECTS WITH SUM INSURED ABOVE Rs. 100 Crs. AND UPTO Rs.1500 Crs.",
+      "excerpt": "Compute basic rate as per EAR/SCE/CAR tariffs without application of discounts. Above 100 Crores & upto 350 Crs. 10 Above 350 Crs. & upto 700 Crs. 15 Above 700 Crs. & upto 1500 Crs. 22 \u00bd Apply Voluntary Excess Discount on the net rate arrived as in (2) above. Net discounted EAR/SCE/CAR rate shall not be less than 30% of basic rate so arrived as in (1) above.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Air freight only, on the limit selected"
+    ],
+    "required_inputs": [
+      "indemnity_amount",
+      "incurred_amount"
+    ],
+    "rate_or_factor": {
+      "premium_percent": "5",
+      "excess_percent": "5",
+      "formula": "premium = 5% of the indemnity selected; excess = 5% of the air freight incurred per claim"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_air_freight",
+    "policy_type": "CAR",
+    "topic": "air_freight",
+    "calculation_method": "percent_premium_and_excess",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "18. ADDITIONAL RATE FOR AIR FREIGHT ONLY",
+      "excerpt": "Rate 5 % on the amount of indemnity selected Excess 5 % of the Air Freight incurred per claim",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "First loss basis",
+      "Limit selected at inception",
+      "Can be reinstated after a loss"
+    ],
+    "required_inputs": [
+      "customs_amount",
+      "customs_incurred"
+    ],
+    "rate_or_factor": {
+      "premium_percent": "2",
+      "excess_percent": "5",
+      "formula": "premium = 2% of the additional custom duty amount selected; excess = 5% of the admissible custom duty incurred"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_additional_customs_duty",
+    "policy_type": "CAR",
+    "topic": "customs_duty",
+    "calculation_method": "percent_premium_and_excess",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "19. ADDITIONAL CUSTOM DUTY",
+      "excerpt": "Rate 2 % to be charged on the Additional Custom Duty amount selected. Excess 5 % of the admissible Custom Duty incurred, in addition to the Excess amount applicable for the affected item under the policy.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Tariff limits only; the premium uses the CAR rate and is not calculated here"
+    ],
+    "required_inputs": [
+      "sum_insured"
+    ],
+    "rate_or_factor": null,
+    "limits": {
+      "sum_insured_threshold_inr": "100000000",
+      "limit_upto_threshold_inr": "10000000",
+      "share_of_erected_value": "0.10",
+      "absolute_cap_inr": "100000000"
+    },
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_tpl_limit",
+    "policy_type": "CAR",
+    "topic": "third_party_liability",
+    "calculation_method": "tpl_limit",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "14. THIRD PARTY LIABILITY COVER",
+      "excerpt": "For Policies with sum insured upto Rs. 10.0 Crores any one person, any one accident, during the entire period of CAR cover Upto Rs, 1.00 Crore. For policies with sum insured above Rs. 10.0 Crores 10 % of the completely erected value or Rs. 10.0 Crores whichever is lower.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Extension rates",
+      "Sum insured above Rs 100 crore"
+    ],
+    "required_inputs": [
+      "sum_insured",
+      "claims_ratio_percent",
+      "extension_rate_per_mille",
+      "basic_rate_per_mille"
+    ],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": {
+      "bands": [
+        {
+          "max_percent": "10",
+          "adjustment_percent": "-20"
+        },
+        {
+          "above_percent": "10",
+          "max_percent": "30",
+          "adjustment_percent": "-15"
+        },
+        {
+          "above_percent": "30",
+          "max_percent": "60",
+          "adjustment_percent": "-10"
+        },
+        {
+          "above_percent": "60",
+          "max_percent": "100",
+          "adjustment_percent": "0"
+        },
+        {
+          "above_percent": "100",
+          "max_percent": "200",
+          "adjustment_percent": "10"
+        },
+        {
+          "above_percent": "200",
+          "max_percent": "300",
+          "adjustment_percent": "20"
+        },
+        {
+          "above_percent": "300",
+          "adjustment_percent": "30"
+        }
+      ],
+      "floor_percent_of_basic": "40"
+    },
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_claims_extension_adjustment",
+    "policy_type": "CAR",
+    "topic": "discount",
+    "calculation_method": "claims_experience_adjustment",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "22. CLAIMS DISCOUNTS LOADING ON CAR EXTENSION RATES",
+      "excerpt": "For all proposals having Sum Insured above Rs 100 Crores, loading/discount shall apply on extension rates. Upto 10 % 20 % discount; more than 10 % upto 30 % 15 %; more than 30 % upto 60 % 10 %; more than 60 % upto 100 % Nil; more than 100 % upto 200 % + 10 %; more than 200 % upto 300 % + 20 %; more than 300 % + 30 %. Maximum discount allowable on CAR rate is 60 % ie. The final rate after all discounts are applied should not be less than 40 % of the basic CAR rate.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": {
+      "factor_of_basic_rate": "0.50"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_surrounding_property",
+    "policy_type": "CAR",
+    "topic": "surrounding_property",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "SURROUNDING PROPERTY OF THE INSURED",
+      "excerpt": "For covering the specified Surrounding Property of the Insured the rate applicable will be 50 % of the CAR rate and this is to be charged on the limit of Sum Insured fixed for the Surrounding Property.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The factor is half the CAR rate on the surrounding-property limit. The basic CAR rate schedule was not reliably extracted, so no premium is calculated."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_debris_removal",
+    "policy_type": "CAR",
+    "topic": "debris_removal",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "DEBRIS",
+      "excerpt": "The rate applicable for Contractor's All Risks cover is to be charged on the limit of Sum Insured fixed for Clearance and Removal of Debris.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "Debris removal uses the CAR rate on the debris sum insured. That basic rate schedule was not reliably extracted, so no premium is calculated."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_basic_rate_schedule",
+    "policy_type": "CAR",
+    "topic": "basic_rate",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "RATE SCHEDULE",
+      "excerpt": "The CAR rate schedule table was not recovered as a reliable grid from the legacy Word file.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "SOURCE_UNCLEAR",
+    "review_reason": "The basic CAR rate table is garbled in the text conversion. No basic rate is invented from it."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": {
+      "visits_upto_6_months": "0.25",
+      "visits_upto_12_months": "0.50",
+      "extended_upto_6_months": "0.50",
+      "extended_upto_12_months": "1.00",
+      "unit": "per_mille"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_maintenance_rate",
+    "policy_type": "CAR",
+    "topic": "maintenance",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "23. MAINTENANCE VISITS AND EXTENDED MAINTENANCE COVER",
+      "excerpt": "Cover Rate Rs. per mille Upto 6 months > 6 & upto 12 months > 12 months Maintenance Visits Cover 0.25 0.50 0.50 per annum Extended Maintenance Cover 0.50 1.00 1.00 per annum",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "version": "Engg/Gen-4 & 24/2003-14, 4th November, 2003"
+    },
+    "verification_status": "NEEDS_REVIEW",
+    "review_reason": "The per-mille maintenance rates are stated, but the clause does not name the amount they are applied to."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_cpm",
+    "policy_type": "CAR",
+    "topic": "cpm",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": "20. CONSTRUCTION MACHINERY PLANTS AND EQUIPMENTS",
+      "excerpt": "A separate Sum Insured is to be fixed for Construction Plant, Machinery and Equipments used for projects Insured under CAR or EAR policies.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NOT_IMPLEMENTED",
+    "review_reason": "A separate CPM sum insured is required. No CPM rate or threshold was established from this clause."
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [],
+    "rate_or_factor": null,
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [],
+    "rule_id": "car_fire_protection",
+    "policy_type": "CAR",
+    "topic": "fire_protection",
+    "calculation_method": "recorded_only",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": null,
+      "section": null,
+      "excerpt": "No CAR fire-protection rate or testing discount was established from the text conversion.",
+      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+    },
+    "verification_status": "NOT_IMPLEMENTED",
+    "review_reason": "No supported CAR fire-protection calculation was identified in the converted text."
+  }
+]

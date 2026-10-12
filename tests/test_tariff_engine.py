@@ -1,0 +1,501 @@
+from decimal import Decimal
+
+import pytest
+
+from underwriting.tariff_engine.discount_calculator import apply_floor
+from underwriting.tariff_engine.engine import evaluate, inventory
+from underwriting.tariff_engine.models import EvaluationInputs, MoneyAmount
+from underwriting.tariff_engine.rule_loader import RuleSchemaError, load_rules, validate_rule
+
+CRORE = Decimal("10000000")
+
+
+def money(amount: str, currency: str = "INR") -> MoneyAmount:
+    return MoneyAmount(Decimal(amount), currency)
+
+
+def one(policy: str, rule_id: str, **kwargs):
+    run = evaluate(policy, EvaluationInputs(**kwargs), requested=(rule_id,))
+    assert len(run.results) == 1
+    return run.results[0]
+
+
+def test_loader_separates_car_and_ear_and_rejects_invented_pages():
+    rules = load_rules()
+    car = [rule.rule_id for rule in rules if rule.policy_type == "CAR"]
+    ear = [rule.rule_id for rule in rules if rule.policy_type == "EAR"]
+    assert car and ear
+    assert set(car).isdisjoint(ear)
+    assert all(rule.source_reference.page is None for rule in rules)
+    sample = {
+        "rule_id": "car_fake",
+        "policy_type": "CAR",
+        "topic": "basic_rate",
+        "applicability_conditions": [],
+        "required_inputs": [],
+        "calculation_method": "recorded_only",
+        "rate_or_factor": None,
+        "limits": None,
+        "excess_conditions": [],
+        "discounts_or_loadings": None,
+        "exceptions": [],
+        "conditions": [],
+        "source_reference": {
+            "document": "master-files/CAR.DOC",
+            "page": 12,
+            "section": "invented",
+            "excerpt": "not from a paginated conversion",
+            "pagination": "none",
+        },
+        "verification_status": "NEEDS_REVIEW",
+        "review_reason": "page was not established",
+    }
+    with pytest.raises(RuleSchemaError):
+        validate_rule(sample)
+
+
+def test_car_rules_are_not_applied_to_ear():
+    run = evaluate("EAR", EvaluationInputs(), requested=("car_storage_excess", "ear_storage_excess"))
+    assert run.results[0].status == "RULE_NOT_FOUND"
+    assert run.results[0].rule_id == "car_storage_excess"
+    assert run.results[1].rule_id == "ear_storage_excess"
+    ear_only = evaluate("EAR", EvaluationInputs(location_in_india=True))
+    assert all(not rule_id.startswith("car_") for rule_id in ear_only.rules_evaluated)
+    car_only = evaluate("CAR", EvaluationInputs())
+    assert all(not rule_id.startswith("ear_") for rule_id in car_only.rules_evaluated)
+
+
+def test_unknown_rule():
+    outcome = one("CAR", "car_does_not_exist")
+    assert outcome.status == "RULE_NOT_FOUND"
+    assert "premium" not in outcome.as_dict()
+
+
+def test_missing_sum_insured_does_not_use_contract_value():
+    outcome = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        contract_value=money("10000000"),
+        earthquake_zone="I",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert outcome.status == "MISSING_INPUT"
+    assert "sum_insured" in outcome.missing_inputs
+    assert "premium" not in outcome.as_dict()
+
+
+def test_invalid_duration_unit_and_negative_sum_insured():
+    invalid_unit = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="I",
+        duration_count=12,
+        duration_unit="week",
+    )
+    assert invalid_unit.status == "INVALID_INPUT"
+    negative = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("-1"),
+        earthquake_zone="I",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert negative.status == "INVALID_INPUT"
+    zero_multiple = one(
+        "CAR",
+        "car_higher_excess_discount",
+        sum_insured=money("1000000"),
+        normal_excess_multiple=Decimal("-2"),
+        companion_excess_multiple=Decimal("-2"),
+    )
+    assert zero_multiple.status == "INVALID_INPUT"
+
+
+def test_ear_earthquake_uses_per_mille_not_percent():
+    # 10,000,000 × 1.00 / 1000 = 10,000. Dividing by 100 would be 100,000.
+    outcome = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="I",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert outcome.status == "SUCCESS"
+    assert outcome.rate_unit == "per_mille_per_annum"
+    assert Decimal(outcome.premium) == Decimal("10000")
+    assert outcome.source["document"] == "master-files/EAR.DOC"
+    assert outcome.source["page"] is None
+    assert "1.00 per mille" in outcome.source["excerpt"]
+    zone_ii = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="II",
+        duration_count=6,
+        duration_unit="month",
+    )
+    # Half of 10,000,000 × 0.50 / 1000.
+    assert Decimal(zone_ii.premium) == Decimal("2500")
+    nil = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="III",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert Decimal(nil.premium) == Decimal("0")
+    zone_iv = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="IV",
+        duration_count=1,
+        duration_unit="year",
+    )
+    assert Decimal(zone_iv.premium) == Decimal("0")
+
+
+def test_ear_earthquake_period_boundaries():
+    base = dict(sum_insured=money("12000"), earthquake_zone="I")
+    eleven = one("EAR", "ear_earthquake_additional_premium", duration_count=11, duration_unit="month", **base)
+    # 12,000 × 1 / 1000 × 11/12 = 11.
+    assert Decimal(eleven.premium) == Decimal("11")
+    twelve = one("EAR", "ear_earthquake_additional_premium", duration_count=12, duration_unit="month", **base)
+    assert Decimal(twelve.premium) == Decimal("12")
+    thirteen = one("EAR", "ear_earthquake_additional_premium", duration_count=13, duration_unit="month", **base)
+    assert thirteen.status == "NEEDS_REVIEW"
+    assert "premium" not in thirteen.as_dict()
+    days = one("EAR", "ear_earthquake_additional_premium", duration_count=30, duration_unit="day", **base)
+    assert days.status == "NEEDS_REVIEW"
+    unknown = one("EAR", "ear_earthquake_additional_premium", duration_count=12, duration_unit="month", sum_insured=money("12000"), earthquake_zone="V")
+    assert unknown.status == "NEEDS_REVIEW"
+
+
+def test_car_earthquake_contradiction_produces_no_premium():
+    outcome = one(
+        "CAR",
+        "car_earthquake_additional_rate",
+        sum_insured=money("10000000"),
+        earthquake_zone="I",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert outcome.status == "NEEDS_REVIEW"
+    assert "premium" not in outcome.as_dict()
+    joined = " ".join(outcome.source["excerpts"])
+    assert "% per annum" in joined
+    assert "per mille" in joined
+
+
+def test_escalation_chargeable_base_matches_the_worked_example_and_the_cap():
+    # 4 crore × 10% = 40 lakh; 50% of 40 lakh = 20 lakh.
+    car = one("CAR", "car_escalation_chargeable_base", sum_insured=money("40000000"), escalation_percent=Decimal("10"))
+    assert car.status == "SUCCESS"
+    assert Decimal(car.chargeable_base) == Decimal("2000000")
+    assert "premium" not in car.as_dict()
+    exact = one("CAR", "car_escalation_chargeable_base", sum_insured=money("40000000"), escalation_percent=Decimal("50"))
+    # Cap equals the request: 2 crore, and the chargeable base is half of that, 1 crore.
+    assert Decimal(exact.chargeable_base) == Decimal("10000000")
+    below = one("CAR", "car_escalation_chargeable_base", sum_insured=money("40000000"), escalation_percent=Decimal("49.99"))
+    assert Decimal(below.chargeable_base) == Decimal("9998000")
+    above = one("CAR", "car_escalation_chargeable_base", sum_insured=money("40000000"), escalation_percent=Decimal("60"))
+    assert Decimal(above.chargeable_base) == Decimal("10000000")
+    amount = one("CAR", "car_escalation_chargeable_base", sum_insured=money("40000000"), escalation_amount=money("4000000"))
+    assert Decimal(amount.chargeable_base) == Decimal("2000000")
+    ear_amount = one("EAR", "ear_escalation_chargeable_base", sum_insured=money("40000000"), escalation_amount=money("4000000"))
+    assert ear_amount.status == "NEEDS_REVIEW"
+    assert "premium" not in ear_amount.as_dict()
+    ear = one("EAR", "ear_escalation_chargeable_base", sum_insured=money("40000000"), escalation_percent=Decimal("10"))
+    assert Decimal(ear.chargeable_base) == Decimal("2000000")
+    assert ear.source["document"] == "master-files/EAR.DOC"
+
+
+def test_storage_excesses_stay_on_their_own_policy():
+    car = one("CAR", "car_storage_excess")
+    assert Decimal(car.excess) == Decimal("1500")
+    assert car.currency == "INR"
+    below = one("EAR", "ear_storage_excess", claim_amount=money("49999"))
+    assert Decimal(below.excess) == Decimal("5000")
+    exact = one("EAR", "ear_storage_excess", claim_amount=money("50000"))
+    assert Decimal(exact.excess) == Decimal("5000")
+    above = one("EAR", "ear_storage_excess", claim_amount=money("50001"))
+    assert Decimal(above.excess) == Decimal("5000.1")
+    missing = one("EAR", "ear_storage_excess")
+    assert missing.status == "MISSING_INPUT"
+    testing = one("EAR", "ear_storage_excess", claim_amount=money("80000"), claim_during_testing=True)
+    assert testing.status == "NEEDS_REVIEW"
+    assert "excess" not in testing.as_dict()
+    foreign = one("EAR", "ear_storage_excess", claim_amount=money("80000", "USD"))
+    assert foreign.status == "NEEDS_REVIEW"
+
+
+def test_higher_excess_discount_uses_only_stated_steps():
+    def discount(multiple: str, companion: str | None = None):
+        return one(
+            "CAR",
+            "car_higher_excess_discount",
+            sum_insured=money("1000000000"),
+            normal_excess_multiple=Decimal(multiple),
+            companion_excess_multiple=Decimal(companion or multiple),
+            subject_premium=money("10000"),
+        )
+
+    assert discount("1.99").status == "NEEDS_REVIEW"
+    at_two = discount("2")
+    assert at_two.status == "SUCCESS"
+    assert Decimal(at_two.rate) == Decimal("5")
+    assert Decimal(at_two.intermediates["discount_amount"]) == Decimal("500")
+    assert discount("3").status == "NEEDS_REVIEW"
+    assert Decimal(discount("100").rate) == Decimal("50")
+    assert Decimal(discount("100.01").rate) == Decimal("55")
+    assert discount("2", "5").status == "NEEDS_REVIEW"
+    above_scope = one(
+        "CAR",
+        "car_higher_excess_discount",
+        sum_insured=money("1000000001"),
+        normal_excess_multiple=Decimal("2"),
+        companion_excess_multiple=Decimal("2"),
+    )
+    assert above_scope.status == "NOT_APPLICABLE"
+    ear = one(
+        "EAR",
+        "ear_higher_excess_discount",
+        sum_insured=money("5000000"),
+        normal_excess_multiple=Decimal("5"),
+        companion_excess_multiple=Decimal("5"),
+    )
+    assert Decimal(ear.rate) == Decimal("10")
+    assert "testing period" in ear.source["excerpt"]
+
+
+def test_large_project_order_bands_and_floor():
+    def net(sum_insured: str, voluntary: str = "2", basic: str = "1"):
+        return one(
+            "EAR",
+            "ear_large_project_net_rate",
+            sum_insured=money(sum_insured),
+            basic_rate_per_mille=Decimal(basic),
+            voluntary_excess_multiple=Decimal(voluntary),
+        )
+
+    at_100 = net(str(100 * CRORE))
+    assert at_100.status == "NOT_APPLICABLE"
+    just_above = net(str(100 * CRORE + 1))
+    # 1 × (1 − 0.10) = 0.9, then × (1 − 0.05) = 0.855. Floor is 0.30.
+    assert Decimal(just_above.rate) == Decimal("0.855")
+    assert Decimal(just_above.intermediates["after_volume"]) == Decimal("0.9")
+    assert Decimal(just_above.intermediates["after_voluntary"]) == Decimal("0.855")
+    assert just_above.intermediates["floor_applied"] is False
+    assert "22 ½" in just_above.source["excerpt"]
+    assert net(str(350 * CRORE)).inputs["volume_discount_percent"] == "10"
+    assert net(str(350 * CRORE + 1)).inputs["volume_discount_percent"] == "15"
+    assert net(str(700 * CRORE)).inputs["volume_discount_percent"] == "15"
+    assert net(str(700 * CRORE + 1)).inputs["volume_discount_percent"] == "22.5"
+    top = net(str(1500 * CRORE), voluntary="101")
+    # 1 × (1 − 0.225) × (1 − 0.55) = 0.34875, still above the 30% floor.
+    assert Decimal(top.rate) == Decimal("0.34875")
+    assert top.intermediates["floor_applied"] is False
+    assert net(str(1500 * CRORE + 1)).status == "NEEDS_REVIEW"
+    between = net(str(200 * CRORE), voluntary="3")
+    assert between.status == "NEEDS_REVIEW"
+    car = one(
+        "CAR",
+        "car_large_project_net_rate",
+        sum_insured=money(str(200 * CRORE)),
+        basic_rate_per_mille=Decimal("1"),
+        voluntary_excess_multiple=Decimal("2"),
+    )
+    assert car.source["document"] == "master-files/CAR.DOC"
+    assert Decimal(car.rate) == Decimal("0.855")
+
+
+def test_floor_clause_raises_a_rate_that_is_below_it():
+    # The published volume and voluntary steps do not themselves fall below 30% of basic.
+    # This checks the floor sentence on a net rate that is already below that share.
+    net, floor, applied = apply_floor(Decimal("0.20"), Decimal("1"), Decimal("30"))
+    assert applied is True
+    assert net == floor == Decimal("0.30")
+
+
+def test_claims_adjustment_boundaries_and_forty_percent_floor():
+    def adjusted(ratio: str, sum_insured: str = str(100 * CRORE + 1)):
+        return one(
+            "CAR",
+            "car_claims_extension_adjustment",
+            sum_insured=money(sum_insured),
+            claims_ratio_percent=Decimal(ratio),
+            extension_rate_per_mille=Decimal("1"),
+            basic_rate_per_mille=Decimal("1"),
+        )
+
+    assert adjusted("10", str(100 * CRORE)).status == "INELIGIBLE"
+    assert Decimal(adjusted("10").rate) == Decimal("0.80")
+    assert Decimal(adjusted("10.01").rate) == Decimal("0.85")
+    assert Decimal(adjusted("30").rate) == Decimal("0.85")
+    assert Decimal(adjusted("30.01").rate) == Decimal("0.90")
+    assert Decimal(adjusted("60").rate) == Decimal("0.90")
+    assert Decimal(adjusted("60.01").rate) == Decimal("1")
+    assert Decimal(adjusted("100").rate) == Decimal("1")
+    assert Decimal(adjusted("100.01").rate) == Decimal("1.10")
+    assert Decimal(adjusted("200").rate) == Decimal("1.10")
+    assert Decimal(adjusted("200.01").rate) == Decimal("1.20")
+    assert Decimal(adjusted("300").rate) == Decimal("1.20")
+    assert Decimal(adjusted("300.01").rate) == Decimal("1.30")
+    assert adjusted("10").intermediates["floor_applied"] is False
+
+
+def test_air_freight_and_customs_percentages():
+    air = one(
+        "CAR",
+        "car_air_freight",
+        air_freight_selected=True,
+        indemnity_amount=money("200000"),
+        incurred_amount=money("8000"),
+    )
+    assert Decimal(air.premium) == Decimal("10000")
+    assert Decimal(air.excess) == Decimal("400")
+    assert air.rate_unit == "percent"
+    duty = one(
+        "EAR",
+        "ear_additional_customs_duty",
+        customs_selected=True,
+        customs_amount=money("100000"),
+        customs_incurred=money("10000"),
+    )
+    assert Decimal(duty.premium) == Decimal("2000")
+    assert Decimal(duty.excess) == Decimal("500")
+    assert "cannot be reinstated" in duty.source["excerpt"]
+    declined = one("CAR", "car_air_freight", air_freight_selected=False, indemnity_amount=money("200000"), incurred_amount=money("8000"))
+    assert declined.status == "NOT_APPLICABLE"
+
+
+def test_tpl_limits_around_ten_crore():
+    ten = 10 * CRORE
+    under = one("CAR", "car_tpl_limit", sum_insured=money(str(ten - 1)))
+    exact = one("CAR", "car_tpl_limit", sum_insured=money(str(ten)))
+    assert Decimal(under.limit) == Decimal(CRORE)
+    assert Decimal(exact.limit) == Decimal(CRORE)
+    missing = one("EAR", "ear_tpl_limit", sum_insured=money(str(ten + 1)))
+    assert missing.status == "MISSING_INPUT"
+    assert "erected_value" in missing.missing_inputs
+    capped = one(
+        "EAR",
+        "ear_tpl_limit",
+        sum_insured=money(str(ten + 1)),
+        erected_value=money(str(200 * CRORE)),
+    )
+    assert Decimal(capped.limit) == Decimal(ten)
+    partial = one(
+        "CAR",
+        "car_tpl_limit",
+        sum_insured=money(str(ten + 1)),
+        erected_value=money(str(5 * CRORE)),
+    )
+    assert Decimal(partial.limit) == Decimal("5000000")
+    over = one(
+        "CAR",
+        "car_tpl_limit",
+        sum_insured=money(str(ten)),
+        requested_tpl=money(str(CRORE + 1)),
+    )
+    assert over.status == "NEEDS_REVIEW"
+    assert "premium" not in over.as_dict()
+
+
+def test_car_eligibility_threshold_and_ear_does_not_use_it():
+    half = one(
+        "CAR",
+        "car_jurisdiction",
+        contract_value=money("100"),
+        civil_works_value=money("50"),
+        location_in_india=True,
+    )
+    assert half.status == "INELIGIBLE"
+    below = one(
+        "CAR",
+        "car_jurisdiction",
+        contract_value=money("100"),
+        civil_works_value=money("49.99"),
+        location_in_india=True,
+    )
+    assert below.status == "INELIGIBLE"
+    above = one(
+        "CAR",
+        "car_jurisdiction",
+        contract_value=money("100"),
+        civil_works_value=money("50.01"),
+        location_in_india=True,
+    )
+    assert above.status == "SUCCESS"
+    blocked = evaluate(
+        "CAR",
+        EvaluationInputs(
+            contract_value=money("100"),
+            civil_works_value=money("50"),
+            location_in_india=True,
+            sum_insured=money("40000000"),
+            escalation_percent=Decimal("10"),
+        ),
+        requested=("car_jurisdiction", "car_escalation_chargeable_base"),
+    )
+    assert blocked.calculation_status == "INELIGIBLE"
+    escalation = blocked.results[1]
+    assert escalation.status == "INELIGIBLE"
+    assert "chargeable_base" not in escalation.as_dict()
+    ear = evaluate(
+        "EAR",
+        EvaluationInputs(
+            contract_value=money("100"),
+            civil_works_value=money("10"),
+            location_in_india=True,
+            sum_insured=money("10000000"),
+            earthquake_zone="I",
+            duration_count=12,
+            duration_unit="month",
+        ),
+        requested=("ear_jurisdiction", "ear_earthquake_additional_premium"),
+    )
+    assert ear.results[0].status == "SUCCESS"
+    assert Decimal(ear.results[1].premium) == Decimal("10000")
+    abroad = one("EAR", "ear_jurisdiction", location_in_india=False)
+    assert abroad.status == "INELIGIBLE"
+
+
+def test_unverified_and_unclear_rules_do_not_price():
+    groups = inventory()
+    assert "ear_earthquake_additional_premium" in groups["verified"]
+    assert "car_earthquake_additional_rate" in groups["needs_review"]
+    assert "car_basic_rate_schedule" in groups["source_unclear"]
+    assert "ear_cpm" in groups["not_implemented"]
+    storage = one("EAR", "ear_storage_rate", sum_insured=money("10000000"))
+    assert storage.status == "NEEDS_REVIEW"
+    assert "premium" not in storage.as_dict()
+    basic = one("CAR", "car_basic_rate_schedule")
+    assert basic.status == "SOURCE_UNCLEAR"
+    cpm = one("EAR", "ear_cpm")
+    assert cpm.status == "NOT_IMPLEMENTED"
+    full = evaluate(
+        "EAR",
+        EvaluationInputs(
+            location_in_india=True,
+            sum_insured=money("10000000"),
+            earthquake_zone="I",
+            duration_count=12,
+            duration_unit="month",
+        ),
+    )
+    assert full.calculation_status == "PARTIAL"
+    assert full.calculation_status != "SUCCESS"
+
+
+def test_source_resolver_keeps_the_excerpt_with_the_result():
+    outcome = one("CAR", "car_storage_excess")
+    assert outcome.source["section"] == "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP"
+    assert "Rs. 1500" in outcome.source["excerpt"]
+    assert outcome.source["page"] is None
+    assert "page is null" in outcome.source["pagination"]

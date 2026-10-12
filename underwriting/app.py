@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from underwriting.document_intelligence.report import analysis_html
+from underwriting.tariff_engine.report import tariff_html
 from underwriting.models import USER_POLICY_TYPES, DocumentType, PolicyType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload
 
@@ -28,7 +29,7 @@ def _handler(store: CaseStore):
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
-                self._send(200, case_page(case, store.get_analysis(case_id)))
+                self._send(200, case_page(case, store.get_analysis(case_id), store.get_tariff(case_id)))
                 return
             self._send(404, "not found")
 
@@ -68,6 +69,14 @@ def _handler(store: CaseStore):
             if case_id is not None and path == f"/cases/{case_id}/analysis":
                 try:
                     store.analyze(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/tariff":
+                try:
+                    store.evaluate_tariff(case_id)
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
@@ -121,7 +130,7 @@ def home_page(store: CaseStore) -> str:
 """
 
 
-def case_page(case, analysis=None) -> str:
+def case_page(case, analysis=None, tariff=None) -> str:
     types = "\n".join(
         f'<option value="{item.value}">{item.value}</option>' for item in DocumentType
     )
@@ -157,6 +166,11 @@ def case_page(case, analysis=None) -> str:
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+<h2>Tariff evaluation</h2>
+<form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
+<button type="submit">Run tariff evaluation</button>
+</form>
+{tariff_html(tariff)}
 <p><a href="/">All cases</a></p>
 </body>
 </html>

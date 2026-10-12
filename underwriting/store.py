@@ -6,6 +6,9 @@ from pathlib import Path
 from underwriting.document_intelligence.ingestion import build_analysis
 from underwriting.document_intelligence.limits import MAX_UPLOAD_BYTES
 from underwriting.document_intelligence.models import CaseAnalysis
+from underwriting.tariff_engine.engine import evaluate
+from underwriting.tariff_engine.models import TariffRun
+from underwriting.tariff_engine.structured import inputs_from_risk
 from underwriting.models import (
     USER_POLICY_TYPES,
     Case,
@@ -42,6 +45,7 @@ class CaseStore:
         self.max_upload_bytes = max_upload_bytes
         self._cases: dict[str, Case] = {}
         self._analyses: dict[str, CaseAnalysis] = {}
+        self._tariffs: dict[str, TariffRun] = {}
         self._lock = threading.RLock()
 
     def create_case(self, policy_type: PolicyType) -> Case:
@@ -87,6 +91,7 @@ class CaseStore:
             case.documents.append(document)
             case.updated_at = document.uploaded_at
             self._analyses.pop(case_id, None)
+            self._tariffs.pop(case_id, None)
             return document
 
     def get_case(self, case_id: str) -> Case:
@@ -110,7 +115,39 @@ class CaseStore:
             case = self.get_case(case_id)
             analysis = build_analysis(case, self.root)
             self._analyses[case_id] = analysis
+            self._tariffs.pop(case_id, None)
             return analysis
+
+    def get_tariff(self, case_id: str) -> TariffRun | None:
+        with self._lock:
+            self.get_case(case_id)
+            return self._tariffs.get(case_id)
+
+    def evaluate_tariff(self, case_id: str) -> TariffRun:
+        with self._lock:
+            case = self.get_case(case_id)
+            analysis = self._analyses.get(case_id)
+            if analysis is None:
+                run = TariffRun(
+                    case_id=case.case_id,
+                    policy_type=case.policy_type.value,
+                    calculation_status="MISSING_INPUT",
+                    rules_evaluated=(),
+                    results=(),
+                    missing_inputs=("structured_risk",),
+                    warnings=(),
+                    review_reasons=(
+                        "Document analysis has not been run, so there is no Structured Risk to evaluate.",
+                    ),
+                )
+            else:
+                run = evaluate(
+                    case.policy_type.value,
+                    inputs_from_risk(analysis.risk),
+                    case_id=case.case_id,
+                )
+            self._tariffs[case_id] = run
+            return run
 
     def _new_id(self) -> str:
         case_id = uuid.uuid4().hex

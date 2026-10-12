@@ -2,27 +2,29 @@
 
 Local workbench for Contractor’s All Risks (CAR) and Erection All Risks (EAR) submissions.
 
-The purpose is an evidence-backed underwriting workflow. Sprint 1 is the foundation: open a case, choose CAR or EAR, and keep the submission documents with that case. It does not price a risk or make an underwriting decision.
+The purpose is an evidence-backed underwriting workflow. Sprint 1 is the foundation: open a case, choose CAR or EAR, and keep the submission documents with that case. Sprint 2 reads supported documents into Structured Risk. Sprint 3 evaluates a deterministic CAR/EAR tariff against that Structured Risk. It does not accept or reject a risk.
 
 ## Architecture
 
 ```text
 Documents
     ↓
-Case (this foundation)
+Case
     ↓
-Document intelligence (separate module, already started)
+Document intelligence
     ↓
 Structured risk
     ↓
-CAR / EAR classification, exposure, tariff, add-ons, agents (not built)
+Policy-specific tariff rules (Sprint 3)
+    ↓
+Exposure, add-ons, agents (not built)
 ```
 
 A case holds `case_id`, `policy_type`, `status`, `created_at`, `updated_at`, and its documents. Each document holds `document_id`, `filename`, `document_type`, `file_reference`, `uploaded_at`, and `status`. CAR and EAR are separate policy types. Another product can be added on `PolicyType` later without replacing the case flow.
 
 The case lives in process memory. Files are written under `data/`. Stopping the process drops the case list. Those files are not loaded again on the next start.
 
-Tariff wording stays in the supplied documents under `master-files/`. Their contents are not rewritten here, and the application does not invent rates, excesses, limits, discounts, or loadings.
+Tariff wording stays in the supplied documents under `master-files/`. Their contents are not rewritten here. The tariff engine uses only provisions whose source text supports the calculation. It does not invent a basic rate, a page number, or a missing formula.
 
 ## Install
 
@@ -43,6 +45,7 @@ Open http://127.0.0.1:8765.
 1. Create a case and select CAR or EAR.
 2. Upload a PDF, DOC, DOCX, or XLSX and choose a document type.
 3. Open the case. It shows the case id, policy, status, created time, updated time, and each document.
+4. Choose Analyze documents, then Run tariff evaluation. The tariff section shows each rule, its inputs, formula, and source excerpt. If Structured Risk is missing or a rule is not verified, the page says why no definitive premium was produced.
 
 ## Tests
 
@@ -63,7 +66,50 @@ Sprint 1 includes:
 
 Sprint 1 does not include retrieval indexes, embeddings, tariff calculation, add-on recommendations, machine-learning classification, language-model agents, or an underwriting decision.
 
-Document reading was added only after a later request. Choose Analyze documents on a case to parse supported PDF, XLSX, and DOCX files into structured fields with evidence. Legacy DOC files are stored and reported as unsupported for parsing. That step does not call a language model and does not calculate a premium.
+Document reading was added only after a later request. Choose Analyze documents on a case to parse supported PDF, XLSX, and DOCX files into structured fields with evidence. Legacy DOC files are stored and reported as unsupported for parsing. That step does not call a language model.
+
+## Sprint 3 tariff engine
+
+Rules live in `underwriting/tariff_engine/rules/car.json` and `ear.json`. CAR rules are not applied to an EAR case. The loader rejects a rule that claims a page number, because the legacy Word files were read as text and original pagination was not established. Every result says `page: null` and keeps that limitation.
+
+A full case evaluation is not `SUCCESS` unless every applicable rule succeeds. A verified earthquake premium together with an unsupported basic rate is `PARTIAL`. Missing inputs, contradictory units, and ineligible jurisdiction do not produce a premium.
+
+Monetary and rate arithmetic uses `decimal.Decimal`. Per mille divides by 1000. Percent divides by 100. The tariff states no rounding method, so results are left exact. Contract value is never substituted for sum insured. The basic rate schedule is not read from the Word tables, because that grid did not convert reliably.
+
+### Verified calculations
+
+These rules calculate from the tariff text. A rupee premium is returned only where the formula and the base are both stated.
+
+- EAR earthquake fire and shock, Zones I–IV, for a period of up to 12 months. Zone I is Rs 1.00 per mille per annum on the sum insured. Zone II is Re 0.50 per mille. Zones III and IV are nil. A shorter period is pro-rata by months over 12. Longer than 12 months is not calculated, because the tariff says the rate should be reworked and gives no formula.
+- CAR and EAR escalation chargeable base. The worked example is sum insured Rs 4 crore and 10% escalation, charged on Rs 20 lakh. The request is capped at 50% of sum insured, and the chargeable base is 50% of that amount. The rupee premium is withheld because it needs the prescribed basic rate. EAR accepts a percentage only.
+- CAR storage excess of Rs 1,500 each claim. The CAR storage premium rate has no stated base, so that premium is not calculated.
+- EAR storage excess: 10% of the claim amount, minimum Rs 5,000, during storage. A testing-period storage claim is not calculated. The EAR storage premium rate is per month and is not the CAR per-annum rate; its base is not stated.
+- Higher-excess discount at the stated multiples only (2, 5, 10, 20, 30, 40, 50, 100, and above 100). CAR requires the normal and AOG/collapse multiples to match. EAR requires the normal and testing-period multiples to match. Other multiples are not interpolated. This scale is not applied above Rs 100 crore, where the annex states a different order.
+- Large-project net rate above Rs 100 crore and up to Rs 1,500 crore. Order: supplied basic rate, then volume discount (10%, 15%, or 22½%), then voluntary-excess discount, then a floor of 30% of the basic rate. The basic rate is an input. It is not a lookup from the rate schedule. At or below Rs 100 crore the annex does not apply. The tariff’s own maximum discounts stay above the 30% floor.
+- CAR and EAR air freight only: 5% of the indemnity selected, and excess of 5% of the air freight incurred. The additional policy excess is not a single amount, so it is not added.
+- CAR and EAR additional customs duty: 2% of the amount selected, and excess of 5% of the duty incurred. EAR says the amount cannot be reinstated. The separate EAR sentence that marine duty is covered at the marine import rate has no number.
+- Third-party liability limits. Up to Rs 10 crore sum insured, the tariff limit is Rs 1 crore. Above that, the limit is 10% of the completely erected value or Rs 10 crore, whichever is lower. The erected value is not taken from the sum insured. No third-party premium is calculated.
+- CAR extension claims adjustment for sum insured above Rs 100 crore, including the statement that the final rate is not less than 40% of the basic CAR rate. The published band’s largest discount is 20%, so that floor does not bind for this band alone.
+- CAR jurisdiction: India and civil works more than 50% of contract value. Exactly 50% is outside the tariff. EAR jurisdiction is India only. A city name is not treated as proof of India.
+
+### Not calculated
+
+- CAR earthquake premium. The same clause says `%o`, percent, and per mille.
+- Earthquake first-loss cover. The percentages are written as alternatives.
+- Basic CAR and EAR rate schedules. The tables did not convert into a reliable grid. Status `SOURCE_UNCLEAR`.
+- Surrounding property, debris removal, dismantling, and second-hand testing premiums. The factors or minimum rates are visible, and the basic rate or the rating base is not.
+- Maintenance and EAR extension-period per-mille rates. The amount they apply to is not stated.
+- CPM thresholds, fire-protection pricing, and the numeric marine import duty. Status `NOT_IMPLEMENTED`.
+- `master-files/EAR CAR Addons EQ Rate.xlsx` is not used. Add-on selection beyond these tariff clauses is Sprint 4.
+
+### Assumptions and limitations
+
+- Page numbers are unknown. Section labels are the headings recovered from the Word text.
+- A supplied basic rate is not a verified schedule rate. The large-project arithmetic says so in a warning.
+- Pro-rata earthquake uses whole months or whole years. A duration in days is `NEEDS_REVIEW`.
+- Rupee thresholds are not converted from another currency.
+- Discount order is implemented only for the large-project annex, which states the sequence. Other discounts are not stacked.
+- The engine does not call a language model and does not decide acceptance.
 
 ## Future components
 
@@ -71,8 +117,7 @@ These are not built:
 
 - automatic CAR/EAR classification
 - exposure analysis
-- tariff engine
-- add-on engine
+- the broader add-on engine
 - risk and referral assessment
 - selective underwriting agents
 - underwriting chair and final recommendation
@@ -83,4 +128,4 @@ These are not built:
 - `master-files/EAR.DOC` is the EAR tariff, titled All India Tariff, a legacy Word document.
 - `master-files/EAR CAR Addons EQ Rate.xlsx` is the add-on and earthquake rate workbook.
 
-These files can be stored on a case. They are not parsed into rates.
+These files can be stored on a case. The tariff engine does not modify them. Legacy DOC tariff files are not the Structured Risk parser’s input; the rules were taken from their text and checked against the clauses named above.
