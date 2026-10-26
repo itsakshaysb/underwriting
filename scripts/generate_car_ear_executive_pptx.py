@@ -706,8 +706,6 @@ def export_pdf() -> None:
 
 
 def main() -> None:
-    from pathlib import Path
-
     prs = Presentation()
     set_slide_size(prs)
     slide1(prs)
