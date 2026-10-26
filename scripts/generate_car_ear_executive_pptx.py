@@ -112,32 +112,47 @@ def slide1(prs: Presentation) -> None:
         (
             "1",
             "Submission\nIntake",
-            "RFQs, forms, BOQs, schedules, contracts, equipment lists, inspection reports. Case created for CAR or EAR; all artefacts stay linked.",
+            "Underwriter opens a case and selects CAR or EAR. Upload PDF, DOCX, or XLSX with a document type "
+            "(RFQ, proposal, BOQ, schedule, contract, equipment list, engineering or risk inspection). "
+            "Legacy DOC is stored; parsing is not applied.",
+            True,
         ),
         (
             "2",
             "Document\nIntelligence",
-            "Classify and extract project facts with source references. Flag missing fields, conflicts, and extraction failures.",
+            "Parser-based reading (no language model): classify documents, extract project facts, and attach "
+            "evidence (document, page or sheet, cell, excerpt). Surface parsing failures and type mismatches.",
+            True,
         ),
         (
             "3",
             "Structured Risk\n& Validation",
-            "Consolidate facts; validate completeness and consistency. Contract value and sum insured kept separate.",
+            "Merge extractions into one Structured Risk record with explicit field status "
+            "(extracted, not provided, unknown, conflict, needs review). Contract value and sum insured stay separate.",
+            True,
         ),
         (
             "4",
             "Deterministic\nEngines",
-            "Tariff, excess, limit, discount, and loading rules where verified in tariff (exposure/add-ons as built).",
+            "Policy-specific CAR/EAR tariff rules grounded in supplied master tariff texts. Only verified "
+            "provisions calculate; each rule shows inputs, formula, and source excerpt. "
+            "Evaluation is SUCCESS, PARTIAL, or MISSING_INPUT — never an accept/decline decision.",
+            True,
         ),
         (
             "5",
             "AI Underwriting\nCouncil",
-            "Specialist agents analyse the same case; Chair consolidates findings and unresolved questions.",
+            "Planned: five specialist agents plus an Underwriting Chair analyse the same case, cross-check "
+            "evidence and rule outputs, and highlight disagreements and open questions.",
+            False,
         ),
         (
             "6",
-            "Underwriter\nWorkbench",
-            "Review pack, evidence, calculations, issues, and next actions. Human retains decision authority.",
+            "Underwriter\nWorkbench\n& Action",
+            "Today: a case review view combines structured risk, issues lists, and tariff results. "
+            "Target: full review pack, clarification workflow, specialist referral, and recorded rationale. "
+            "Authorised underwriter decides.",
+            False,
         ),
     ]
 
@@ -148,7 +163,9 @@ def slide1(prs: Presentation) -> None:
     start_x = Inches(0.35)
     row_tops = (Inches(y0 + 0.12), Inches(y0 + 0.12) + box_h + v_gap)
 
-    for i, (num, head, body) in enumerate(stages):
+    planned_fill = RGBColor(0xFF, 0xF8, 0xEC)
+
+    for i, (num, head, body, built) in enumerate(stages):
         row, col = divmod(i, 3)
         x = start_x + col * (box_w + h_gap)
         row_top = row_tops[row]
@@ -167,7 +184,9 @@ def slide1(prs: Presentation) -> None:
             line.line.color.rgb = TEAL
             line.line.width = Pt(2)
 
-        container = rounded_box(slide, x, row_top, box_w, box_h, WHITE)
+        container = rounded_box(
+            slide, x, row_top, box_w, box_h, WHITE if built else planned_fill
+        )
         tf = container.text_frame
         tf.clear()
         tf.margin_left = Inches(0.1)
@@ -197,9 +216,15 @@ def slide1(prs: Presentation) -> None:
 
         p2 = tf.add_paragraph()
         p2.text = body
-        p2.font.size = Pt(8.5)
+        p2.font.size = Pt(7.5)
         p2.font.color.rgb = BODY
         p2.line_spacing = 1.05
+        if not built:
+            p3 = tf.add_paragraph()
+            p3.text = "Target capability"
+            p3.font.size = Pt(7)
+            p3.font.bold = True
+            p3.font.color.rgb = AMBER
 
     note = rounded_box(
         slide, Inches(0.35), Inches(4.35), Inches(12.6), Inches(0.48), GREY_BG
@@ -218,16 +243,24 @@ def slide1(prs: Presentation) -> None:
     text_box(
         slide,
         Inches(0.35),
-        Inches(4.95),
+        Inches(4.92),
         Inches(12.6),
-        Inches(0.55),
+        Inches(0.85),
         [
             (
-                "Current foundation: stages 1–4 (intake through deterministic tariff on verified rules). "
-                "Target model: full validation orchestration, AI council (stage 5), and enriched workbench (stage 6).",
-                8,
+                "Repository today: evidence-backed case workflow from document upload through Structured Risk "
+                "and deterministic tariff evaluation against master CAR/EAR tariff sources. "
+                "Not yet built: exposure engine, add-on engine, automatic policy classification, "
+                "referral workflow, and AI agents.",
+                7.5,
                 False,
                 MUTED,
+            ),
+            (
+                "Principle: supplied tariff documents are authoritative — rates, excesses, and limits are not invented.",
+                7.5,
+                True,
+                NAVY,
             ),
         ],
     )
@@ -249,54 +282,95 @@ def slide2(prs: Presentation) -> None:
     )
 
     systems = [
-        ("A", "Case & Document\nManagement", "Case record, documents, metadata"),
-        ("B", "Document\nIntelligence", "Structured fields + evidence"),
-        ("C", "Risk Validation\n& Classification", "Validated / incomplete profile"),
-        ("D", "Deterministic\nRule Engines", "Calculations + traceability"),
-        ("E", "Evidence & Workflow\nOrchestration", "Links facts, rules, agents, status"),
-        ("F", "Underwriter\nWorkbench", "Consolidated review pack"),
+        (
+            "A",
+            "Case & Document\nManagement",
+            "Unique case ID, CAR/EAR policy, typed uploads, files under data/",
+            "Built",
+        ),
+        (
+            "B",
+            "Document\nIntelligence",
+            "Parsers for PDF/XLSX/DOCX; classification; Structured Risk + evidence",
+            "Built",
+        ),
+        (
+            "C",
+            "Risk Validation\n& Classification",
+            "Missing, conflict, and needs-review lists; manual CAR/EAR today",
+            "Partial",
+        ),
+        (
+            "D",
+            "Deterministic\nRule Engines",
+            "Separate CAR & EAR rule sets; verified clauses only; no LLM",
+            "Built",
+        ),
+        (
+            "E",
+            "Evidence & Workflow\nOrchestration",
+            "Case store links documents, analysis, tariff; agents/referrals planned",
+            "Emerging",
+        ),
+        (
+            "F",
+            "Underwriter\nWorkbench",
+            "Local review UI: analyse documents, run tariff, inspect outputs",
+            "Partial",
+        ),
     ]
 
     sy = layer_a_top + Inches(0.38)
     sw = Inches(1.95)
-    sh = Inches(1.15)
+    sh = Inches(1.28)
     sx = Inches(0.35)
     sg = Inches(0.08)
-    for i, (letter, name, out) in enumerate(systems):
+    status_color = {"Built": TEAL, "Partial": AMBER, "Emerging": MUTED}
+
+    for i, (letter, name, out, maturity) in enumerate(systems):
         x = sx + i * (sw + sg)
-        box = rounded_box(slide, x, sy, sw, sh, WHITE)
+        fill = WHITE if maturity == "Built" else RGBColor(0xFF, 0xF8, 0xEC)
+        box = rounded_box(slide, x, sy, sw, sh, fill)
         tf = box.text_frame
         tf.clear()
         tf.margin_left = Inches(0.06)
         p = tf.paragraphs[0]
         p.text = f"{letter}. {name.replace(chr(10), ' ')}"
-        p.font.size = Pt(8)
+        p.font.size = Pt(7.5)
         p.font.bold = True
         p.font.color.rgb = NAVY
         p2 = tf.add_paragraph()
         p2.text = f"→ {out}"
-        p2.font.size = Pt(7)
-        p2.font.color.rgb = MUTED
+        p2.font.size = Pt(6.5)
+        p2.font.color.rgb = BODY
+        p3 = tf.add_paragraph()
+        p3.text = maturity
+        p3.font.size = Pt(6.5)
+        p3.font.bold = True
+        p3.font.color.rgb = status_color.get(maturity, MUTED)
         if i < 5:
             add_arrow_right(slide, x + sw + Inches(0.01), sy + Inches(0.55), Inches(0.06))
 
-    chain_note = rounded_box(slide, Inches(0.35), Inches(2.72), Inches(12.6), Inches(0.42), GREY_BG)
+    chain_note = rounded_box(slide, Inches(0.35), Inches(2.72), Inches(12.6), Inches(0.5), GREY_BG)
     ctf = chain_note.text_frame
-    ctf.text = (
-        "Evidence and case state remain linked across the workflow — not disconnected outputs."
+    ctf.clear()
+    p = ctf.paragraphs[0]
+    p.text = (
+        "Evidence and case state stay on one case: re-running analysis or tariff refreshes linked outputs; "
+        "new uploads clear prior tariff until re-evaluated. Layer B agents are design targets — not in the repo yet."
     )
     ctf.paragraphs[0].font.size = Pt(9)
     ctf.paragraphs[0].font.color.rgb = NAVY
     ctf.paragraphs[0].alignment = PP_ALIGN.CENTER
 
-    layer_b_top = Inches(3.25)
+    layer_b_top = Inches(3.42)
     text_box(
         slide,
         Inches(0.35),
         layer_b_top,
-        Inches(3),
+        Inches(5.5),
         Inches(0.35),
-        [("Layer B — Specialist AI agents (target operating model)", 11, True, TEAL)],
+        [("Layer B — Specialist AI agents (target; uses LLM interpretation, not tariff math)", 10, True, TEAL)],
     )
 
     agents = [
@@ -428,13 +502,37 @@ def slide3(prs: Presentation) -> None:
     )
 
     pack_items = [
-        ("Structured Risk Profile", "Project, parties, values, period, location, exposures, covers"),
-        ("Evidence Register", "Document, page/sheet/section for material facts"),
-        ("Tariff Evaluation", "Verified rules, inputs, formulas, rates, premium, excesses, limits"),
-        ("Risk & Coverage Findings", "Exposures, cover considerations, attention items"),
-        ("Missing Info & Conflicts", "Unresolved facts and clarifications required"),
-        ("Agent Consolidation", "Key findings, rationale, conflicts, referral reasons"),
-        ("Next Actions", "Review, clarification request, specialist referral, other authorised steps"),
+        (
+            "Structured Risk Profile",
+            "Insured, principal, contractor, location, values, periods, testing, zones, requested covers "
+            "(per-field status on case page today)",
+        ),
+        (
+            "Evidence Register",
+            "Document name, page, sheet, cell, section, supporting excerpt for extracted facts",
+        ),
+        (
+            "Tariff Evaluation",
+            "Per-rule outcomes from CAR/EAR engines: inputs, formula, rates, premiums where verified, "
+            "excesses/limits/discounts; overall SUCCESS / PARTIAL / MISSING_INPUT",
+        ),
+        (
+            "Parsing & Quality Issues",
+            "Parsing failures, classification discrepancies, missing fields, conflicts, needs review "
+            "(shown today before tariff can run on complete Structured Risk)",
+        ),
+        (
+            "Risk & Coverage Findings",
+            "Target: engineering and coverage analyst outputs on exposures and extensions",
+        ),
+        (
+            "Agent Consolidation",
+            "Target: Chair summary — aligned findings, conflicts, referral reasons",
+        ),
+        (
+            "Next Actions",
+            "Target workflow statuses: ready for review, clarification required, specialist referral",
+        ),
     ]
 
     table_shape = slide.shapes.add_table(
@@ -520,13 +618,13 @@ def slide3(prs: Presentation) -> None:
         [("C. Governance and control principles", 11, True, TEAL)],
     )
     principles = [
-        "Source traceability for material facts and calculations",
-        "Deterministic calculations for verified tariff rules",
-        "No silent guessing of missing or conflicting information",
-        "Explicit visibility of unverified or unsupported tariff provisions",
-        "Human authority over underwriting decisions",
-        "Reviewable case history and decision rationale",
-        "Appropriate handling of confidential submission data",
+        "Source traceability for facts (evidence objects) and tariff clauses (text excerpts)",
+        "Deterministic tariff engine — no LLM in premium calculation",
+        "Explicit NOT_PROVIDED, UNKNOWN, CONFLICT, NEEDS_REVIEW — no silent fill-ins",
+        "Unsupported tariff tables/rates marked SOURCE_UNCLEAR or NOT_IMPLEMENTED",
+        "Workbench does not accept, decline, or bind cover",
+        "Reviewable outputs per case (target: persistent history beyond current session)",
+        "Submission files stored with case; confidentiality per organisational policy",
     ]
     px = col1_x
     py = gov_top + Inches(0.3)
@@ -556,9 +654,11 @@ def slide3(prs: Presentation) -> None:
         [("D. Business value", 11, True, TEAL)],
     )
     values = (
-        "Reduced manual document search and repetitive gathering • More consistent application of verified rules • "
-        "Earlier identification of gaps and inconsistencies • Clearer referrals and focused underwriter attention • "
-        "Stronger auditability and explainability • Foundation for expanding AI-assisted CAR/EAR underwriting"
+        "Less manual hunting through RFQs, BOQs, and schedules • Consistent handling of verified India CAR/EAR "
+        "tariff clauses already encoded in the workbench • Earlier visibility of missing sum insured, zones, "
+        "and civil-works splits • Clear hand-off when premium is PARTIAL or inputs are missing • "
+        "Explainable rule-by-rule tariff output for audit • Platform to add exposure, add-ons, and AI council "
+        "without replacing deterministic pricing"
     )
     vbox = rounded_box(slide, col1_x, val_top + Inches(0.3), Inches(12.6), Inches(0.55), WHITE)
     vtf = vbox.text_frame
