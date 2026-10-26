@@ -1,5 +1,7 @@
 """Generate CAR/EAR executive overview PowerPoint (3 slides)."""
 
+from pathlib import Path
+
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE, MSO_CONNECTOR
@@ -7,6 +9,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 OUT_PATH = "/workspace/CAR_EAR_Underwriting_Executive_Overview.pptx"
+PDF_PATH = "/workspace/CAR_EAR_Underwriting_Executive_Overview.pdf"
 
 NAVY = RGBColor(0x1B, 0x2A, 0x4A)
 TEAL = RGBColor(0x3D, 0x7A, 0x7A)
@@ -680,6 +683,28 @@ def slide3(prs: Presentation) -> None:
     p.font.color.rgb = WHITE
 
 
+def export_pdf() -> None:
+    import shutil
+    import subprocess
+
+    if not shutil.which("libreoffice"):
+        print(f"Skipped PDF (install libreoffice-impress to produce {PDF_PATH})")
+        return
+    subprocess.run(
+        [
+            "libreoffice",
+            "--headless",
+            "--convert-to",
+            "pdf",
+            "--outdir",
+            str(Path(OUT_PATH).parent),
+            OUT_PATH,
+        ],
+        check=True,
+    )
+    print(f"Wrote {PDF_PATH}")
+
+
 def main() -> None:
     prs = Presentation()
     set_slide_size(prs)
@@ -688,6 +713,7 @@ def main() -> None:
     slide3(prs)
     prs.save(OUT_PATH)
     print(f"Wrote {OUT_PATH} with {len(prs.slides)} slides")
+    export_pdf()
 
 
 if __name__ == "__main__":
