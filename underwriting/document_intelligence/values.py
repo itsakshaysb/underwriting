@@ -84,6 +84,22 @@ _MONEY = re.compile(
     r"(?:\s*(?P<suffix>INR|USD|EUR|GBP|Rs\.?))?$",
     re.IGNORECASE,
 )
+_INDIAN_UNITS = {
+    "crore": Decimal("10000000"),
+    "crores": Decimal("10000000"),
+    "cr": Decimal("10000000"),
+    "crs": Decimal("10000000"),
+    "lakh": Decimal("100000"),
+    "lakhs": Decimal("100000"),
+    "lac": Decimal("100000"),
+    "lacs": Decimal("100000"),
+}
+_MONEY_IN_UNITS = re.compile(
+    r"^(?:(?P<prefix>INR|USD|EUR|GBP|Rs\.?|₹|\$|£|€)\s*)?"
+    r"(?P<num>\d[\d,]*(?:\.\d+)?)\s*"
+    r"(?P<unit>crores?|crs?|lakhs?|lacs?)\.?$",
+    re.IGNORECASE,
+)
 _YES = {"yes", "y", "true", "covered", "included"}
 _OCCUPANCY = {"industrial": "INDUSTRIAL", "non industrial": "NON_INDUSTRIAL"}
 _NO = {"no", "n", "false", "not covered", "excluded", "not included"}
@@ -106,6 +122,9 @@ def parse_money(text: str, currency_hint: str | None = None) -> ScalarParse:
     if not cleaned:
         return blank()
     match = _MONEY.fullmatch(cleaned)
+    in_units = _MONEY_IN_UNITS.fullmatch(cleaned) if match is None else None
+    if in_units is not None:
+        return _money_in_units(in_units, currency_hint)
     if match is None:
         return needs_review()
     amount = _decimal(match.group("num"))
@@ -116,6 +135,21 @@ def parse_money(text: str, currency_hint: str | None = None) -> ScalarParse:
     if prefix and suffix and prefix != suffix:
         return needs_review()
     currency = prefix or suffix or (currency_hint.upper() if currency_hint else None)
+    money = Money(amount, currency)
+    if currency is None:
+        return needs_review(money)
+    return extracted(money)
+
+
+def _money_in_units(match: re.Match, currency_hint: str | None) -> ScalarParse:
+    """An amount written in crores or lakhs. One crore is 1,00,00,000 and one lakh is 1,00,000."""
+    number = _decimal(match.group("num"))
+    if number is None:
+        return needs_review()
+    amount = number * _INDIAN_UNITS[match.group("unit").casefold()]
+    if amount == amount.to_integral_value():
+        amount = amount.to_integral_value()
+    currency = _currency_code(match.group("prefix")) or (currency_hint.upper() if currency_hint else None)
     money = Money(amount, currency)
     if currency is None:
         return needs_review(money)

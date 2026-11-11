@@ -66,6 +66,7 @@ underwriting/
 ├── manual_inputs.py           The fields a person may enter, their checks, how they apply to tariff inputs
 ├── document_intelligence/     Parsers, label-based extraction, facts with evidence, conflict handling
 │   ├── extractor.py           LABELS (label → field) and the merge rules
+│   ├── proposal_form.py       Reads the proposal forms printed in the tariffs, question by question
 │   ├── values.py              Typed values and their parsers
 │   └── models.py              FIELD_LABELS, StructuredRisk, Fact, Evidence
 ├── tariff_engine/
@@ -98,6 +99,8 @@ scripts/build_knowledge.py     Rebuilds everything marked DERIVED from master-fi
 knowledge/                     Converted tariffs, page text, and the list of unusable pincode rows
 master-files/                  The sources. Never edit these from code.
 tests/                         One file per area; test_knowledge.py locks derived data to its source
+tests/realistic.py             Fictional submissions on the tariff's own proposal forms, with known answers
+scripts/evaluate_extraction.py Prints what the reader gets right, flags, and leaves unread on those submissions
 ```
 
 The entry point for a full run is `CaseStore.run_underwriting(case_id)` in `store.py`, which calls `build_summary()` in `chair/summary.py`. Read that function first; it shows the order of the stages in about thirty lines.
@@ -146,6 +149,9 @@ Each of these is recorded on the rule and shown with the result. The project own
 | One times the minimum excess earns no discount | `rule_evaluator._excess_discount` |
 | The higher-excess discount applies to lines at the basic rate, not to earthquake | `chair/premium.py` |
 | Rate-on-limit covers apply up to Rs 100 crore; above it the annex net rate applies | `rule_evaluator._rate_on_limit` |
+| CAR form: `TOTAL VALUE OF CONSTRUCTION` is the sum insured | `proposal_form.QUESTIONS` |
+| EAR form: `Completely Erected value` is the sum insured for rating; the form's `TOTAL SUM INSURED` is not used | `proposal_form.QUESTIONS` |
+| A six-digit number in the site address is the pincode, when there is exactly one | `extractor._pincodes_in_locations` |
 
 ## What is still open
 
@@ -154,6 +160,13 @@ Decisions for the project owner:
 1. Confirm the readings in the table above. The two that change figures most are the earthquake premium beyond 12 months and the EAR testing-month reading.
 2. The Eq Zone sheet has 6 unusable rows (`knowledge/eq_zone/bad_rows.csv`) and 121 pincodes with more than one zone. Both are marked and give no zone until the sheet is corrected.
 3. Whether the language-model commentary should be used at all, and whether a brief of statuses and figures may leave the machine.
+
+Document reading, measured on the fictional submissions in `tests/realistic.py`:
+
+- Before the form reader, the app read 0 of 57 facts from the tariff's own proposal forms. It now reads 65 correctly, misreads none, and leaves 8 unread.
+- All 8 unread facts are in a request letter written in running prose. Reading prose is the next gap. It is the one place a language model would earn its keep: asked to quote the sentence for each value, with the quote checked against the document before the value is accepted.
+- A proposal form saved as PDF loses its table and is not read as a form.
+- These documents were written for the test. Real submissions, with names removed, are still needed to know how the reader does in practice.
 
 Not built:
 

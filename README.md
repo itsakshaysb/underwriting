@@ -73,7 +73,21 @@ No test calls a language model.
 
 ## Documents the application reads
 
-A field is read from a labelled line such as `Sum insured: INR 20000000`, or from a table whose header or first column is a known label. The labels are listed in `underwriting/document_intelligence/extractor.py`.
+**The tariff proposal forms.** The CAR and EAR tariffs each print a proposal form. A filled-in copy, as a Word table or typed into Excel, is read question by question: parties, description, site, period of insurance, testing and maintenance periods, contract price, sum insured, and the limits for debris removal, surrounding property, third-party liability, plant and machinery, air freight, and additional customs duty. The questions are listed in `underwriting/document_intelligence/proposal_form.py`, each as printed in the tariff.
+
+**Labelled lines and tables.** Elsewhere, a field is read from a labelled line such as `Sum insured: INR 20000000`, or from a table whose header or first column is a known label. The labels are listed in `underwriting/document_intelligence/extractor.py`.
+
+**Not read.** Facts written in running prose, such as a request letter that says "the contract price is Rs. 45 Crores", are not taken out of the sentence. A person enters them under Underwriter inputs. A proposal form saved as a PDF loses its table and is not read as a form.
+
+Amounts may be written as `Rs. 45,00,00,000`, `Rs. 45,00,00,000/-`, `Rs. 62.5 Crores`, or `Rs. 75 Lakhs`. A vague answer such as `Rs. 9.4 Cr approx.`, `2 years approx.`, or `As per BOQ` is flagged for a person and never turned into a figure. A site address that holds exactly one six-digit number gives the pincode.
+
+To see how much of a set of realistic, fictional submissions is read:
+
+```bash
+python3 scripts/evaluate_extraction.py
+```
+
+On the seven submissions in `tests/realistic.py` it reads 65 facts correctly, misreads none, and leaves 8 unread, all of them in a prose-only request letter. These are fictional documents written for the test, so the figures show what the reader handles, not how it will do on real submissions.
 
 Labels worth knowing:
 
@@ -174,6 +188,8 @@ Where the source is not explicit, the reading taken is recorded on the rule and 
 - A provisional schedule rate is rated, with a warning that the tariff refers the final rate to the Committee.
 - A schedule row with no clean risk code is selected by its item id and carries a warning.
 - The higher-excess discount is applied to the lines charged at the basic rate, not to the earthquake premium.
+- On the CAR proposal form, `TOTAL VALUE OF CONSTRUCTION` under the form's sum insured heading is taken as the sum insured.
+- On the EAR proposal form, the `Completely Erected value` is taken as the sum insured for rating, because it is the total of the items General Regulation 5 lists. The form's `TOTAL SUM INSURED` also holds the limits of the additional covers and is not used.
 
 ## Language-model commentary
 
