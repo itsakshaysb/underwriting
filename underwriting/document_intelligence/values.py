@@ -60,6 +60,11 @@ class Occupancy:
     code: str
 
 
+@dataclass(frozen=True)
+class Identifier:
+    code: str
+
+
 _BLANK = ScalarParse(ScalarOutcome.BLANK)
 _CURRENCY = {
     "INR": "INR",
@@ -217,6 +222,24 @@ def parse_occupancy(text: str) -> ScalarParse:
     return extracted(Occupancy(code))
 
 
+def parse_risk_code(text: str) -> ScalarParse:
+    cleaned = text.strip().upper()
+    if not cleaned:
+        return blank()
+    if re.fullmatch(r"\d{5,7}[A-Z]?|(?:CAR|EAR)-\d{3}", cleaned) is None:
+        return needs_review()
+    return extracted(Identifier(cleaned))
+
+
+def parse_pincode(text: str) -> ScalarParse:
+    cleaned = re.sub(r"\s+", "", text.strip())
+    if not cleaned:
+        return blank()
+    if re.fullmatch(r"[1-9]\d{5}", cleaned) is None:
+        return needs_review()
+    return extracted(Identifier(cleaned))
+
+
 def parse_text_list(text: str) -> ScalarParse:
     return _parse_list(text, _text_token)
 
@@ -243,6 +266,8 @@ def canonical(value: object) -> object:
         return ("zone", value.code.casefold())
     if isinstance(value, Occupancy):
         return ("occupancy", value.code)
+    if isinstance(value, Identifier):
+        return ("id", value.code)
     if isinstance(value, date):
         return ("date", value.isoformat())
     if isinstance(value, tuple):
@@ -274,6 +299,8 @@ def format_value(value: object) -> str:
         return value.code
     if isinstance(value, Occupancy):
         return "Industrial" if value.code == "INDUSTRIAL" else "Non-industrial"
+    if isinstance(value, Identifier):
+        return value.code
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, tuple):

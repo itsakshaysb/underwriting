@@ -133,7 +133,9 @@ FIELD_LABELS = (
     ("contractor", "Contractor"),
     ("subcontractors", "Subcontractors"),
     ("project_type", "Project type"),
+    ("tariff_risk_code", "Tariff risk code"),
     ("project_location", "Project location"),
+    ("pincode", "Pincode"),
     ("project_description", "Project description"),
     ("contract_value", "Contract value"),
     ("currency", "Currency"),
@@ -153,6 +155,9 @@ FIELD_LABELS = (
     ("fire_protection", "Fire protection"),
     ("flood_exposure", "Flood exposure"),
     ("surrounding_property", "Surrounding property"),
+    ("surrounding_property_limit", "Surrounding property limit"),
+    ("debris_removal_limit", "Debris removal limit"),
+    ("erected_value", "Completely erected value"),
     ("third_party_liability", "Third party liability"),
     ("air_freight", "Air freight"),
     ("customs_duty", "Customs duty"),
@@ -169,7 +174,9 @@ class StructuredRisk:
     contractor: Fact
     subcontractors: Fact
     project_type: Fact
+    tariff_risk_code: Fact
     project_location: Fact
+    pincode: Fact
     project_description: Fact
     contract_value: Fact
     currency: Fact
@@ -189,6 +196,9 @@ class StructuredRisk:
     fire_protection: Fact
     flood_exposure: Fact
     surrounding_property: Fact
+    surrounding_property_limit: Fact
+    debris_removal_limit: Fact
+    erected_value: Fact
     third_party_liability: Fact
     air_freight: Fact
     customs_duty: Fact

@@ -65,6 +65,7 @@ def main() -> None:
             pages = [page.extract_text() or "" for page in PdfReader(str(work / f"{policy}.pdf")).pages]
             _write_json(target / "pages.json", {"pagination": PAGINATION, "pages": pages})
     build_schedules()
+    build_additional_covers()
     build_rule_pages()
     build_zones()
     build_reference_positions()
@@ -327,6 +328,60 @@ def _fill_pages_between(items: list[dict]) -> None:
             continue
         for index in range(left + 1, right):
             items[index]["page"] = left_page
+
+
+def build_additional_covers() -> None:
+    """The annex table of additional covers and their rating group codes, as printed, for projects above Rs 100 crore."""
+    body: dict[str, object] = {}
+    for policy in ("CAR", "EAR"):
+        folder = KNOWLEDGE / "tariff" / policy
+        document = docx.Document(str(folder / f"{policy}.docx"))
+        pages = json.loads((folder / "pages.json").read_text(encoding="utf-8"))["pages"]
+        extras: dict[str, str] = {}
+        rows: list[dict] = []
+        index = None
+        for number, table in enumerate(document.tables):
+            head = _cells(table.rows[0])
+            if head[:2] == ["GROUP CODE", "EXTRA RATES"]:
+                for row in table.rows[1:]:
+                    code, rate = _cells(row)
+                    letter = re.sub(r"[^A-Z0-9]", "", code.upper()).replace("0", "O")
+                    found = _NUMBER.search(rate)
+                    extras[letter] = found.group(0) if found else "0"
+            if len(head) == 5 and head[1] == "Additional Covers" and head[3].lower() == "rating group code":
+                index = number
+                for position, row in enumerate(table.rows):
+                    cells = _cells(row)
+                    if len(cells) != 5 or not re.fullmatch(r"[a-z]\)", cells[0]):
+                        continue
+                    codes = [code.upper().replace("0", "O") for code in cells[3].split()]
+                    rows.append(
+                        {
+                            "row": position,
+                            "letter": cells[0],
+                            "cover": cells[1],
+                            "limits": cells[2],
+                            "group_codes": codes,
+                            "rates_as_printed": cells[4],
+                            "printed": cells,
+                        }
+                    )
+        if index is None or not extras:
+            raise SystemExit(f"{policy}: the additional covers table was not found")
+        body[policy] = {
+            "source": {
+                "document": f"master-files/{policy}.DOC",
+                "converted": f"knowledge/tariff/{policy}/{policy}.docx",
+                "table_index": index,
+                "section": "ANNEXURE I, Rates for additional covers",
+                "page": page_of_excerpt("Free automatic reinstatement clause", pages),
+                "pagination": PAGINATION,
+            },
+            "extra_rate_per_mille_by_group": extras,
+            "rows": rows,
+        }
+    ADDON_DATA.mkdir(parents=True, exist_ok=True)
+    _write_json(ADDON_DATA / "additional_covers.json", body)
 
 
 def flatten(text: str) -> str:

@@ -274,7 +274,7 @@ def test_invalid_files_are_rejected(tmp_path: Path):
         assert status == 400
         assert body == "file must be a PDF, DOC, DOCX, or XLSX with a document type"
     assert store.get_case(case_id).documents == []
-    assert list(tmp_path.rglob("*")) == []
+    assert [path.name for path in tmp_path.rglob("*")] == ["cases.json"]
     server.shutdown()
 
 
@@ -311,7 +311,7 @@ def test_upload_uses_the_file_base_name(tmp_path: Path):
     server.shutdown()
 
 
-def test_case_stays_draft_and_records_timestamps(tmp_path: Path):
+def test_case_status_follows_the_work_and_records_timestamps(tmp_path: Path):
     server, store = _start(tmp_path)
     case_id = _create(server, "CAR")
     created = store.get_case(case_id)
@@ -320,21 +320,29 @@ def test_case_stays_draft_and_records_timestamps(tmp_path: Path):
     assert created.created_at.tzinfo is not None
     _upload(server, case_id, "slip.pdf", "ENGINEERING_REPORT", PDF)
     saved = store.get_case(case_id)
-    assert saved.status.value == "DRAFT"
+    assert saved.status.value == "RECEIVED"
     assert saved.updated_at >= created.created_at
     assert saved.documents[0].uploaded_at == saved.updated_at
     assert saved.documents[0].status.value == "UPLOADED"
+    store.analyze(case_id)
+    assert store.get_case(case_id).status.value == "READY_FOR_ANALYSIS"
     server.shutdown()
 
 
-def test_session_store_does_not_reload_from_disk(tmp_path: Path):
+def test_cases_and_entered_values_survive_a_restart(tmp_path: Path):
     server, store = _start(tmp_path)
     case_id = _create(server, "CAR")
     _upload(server, case_id, "slip.pdf", "EQUIPMENT_LIST", PDF)
-    assert len(store.get_case(case_id).documents) == 1
-    status, _location, page = _request(server, "GET", f"/cases/{case_id}")
-    assert status == 200
-    assert "slip.pdf" in page
-    fresh = CaseStore(tmp_path)
-    assert fresh.list_cases() == []
+    assert store.set_manual(case_id, {"sum_insured": "50,000,000", "project_months": "18"}) == {}
     server.shutdown()
+    fresh = CaseStore(tmp_path)
+    reloaded = fresh.get_case(case_id)
+    assert reloaded.policy_type.value == "CAR"
+    assert reloaded.status.value == "RECEIVED"
+    assert reloaded.created_at == store.get_case(case_id).created_at
+    assert [document.filename for document in reloaded.documents] == ["slip.pdf"]
+    assert reloaded.documents[0].document_type.value == "EQUIPMENT_LIST"
+    assert (tmp_path / reloaded.documents[0].file_reference).read_bytes() == PDF
+    assert fresh.get_manual(case_id) == {"sum_insured": "50000000", "project_months": "18"}
+    assert fresh.get_analysis(case_id) is None
+    assert fresh.get_tariff(case_id) is None

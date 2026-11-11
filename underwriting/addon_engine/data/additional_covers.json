@@ -1,0 +1,712 @@
+{
+  "CAR": {
+    "source": {
+      "document": "master-files/CAR.DOC",
+      "converted": "knowledge/tariff/CAR/CAR.docx",
+      "table_index": 22,
+      "section": "ANNEXURE I, Rates for additional covers",
+      "page": 46,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print."
+    },
+    "extra_rate_per_mille_by_group": {
+      "O": "0",
+      "A": "0.05",
+      "B": "0.10",
+      "C": "0.15",
+      "D": "0.20"
+    },
+    "rows": [
+      {
+        "row": 2,
+        "letter": "a)",
+        "cover": "Owners’ surrounding property N.B: If the cover is required during the maintenance period also, the extras applicable for each group shall be loaded by 10%",
+        "limits": "Upto 10% of policy SI without FLEXA risks:--- Upto 10% of policy SI with FLEXA risks Above 10% of Policy SI but without FLEXA Risks Above 10% of policy SI but with FLEXA risks",
+        "group_codes": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "rates_as_printed": "0.05 0.10 0.15 0.20",
+        "printed": [
+          "a)",
+          "Owners’ surrounding property N.B: If the cover is required during the maintenance period also, the extras applicable for each group shall be loaded by 10%",
+          "Upto 10% of policy SI without FLEXA risks:--- Upto 10% of policy SI with FLEXA risks Above 10% of Policy SI but without FLEXA Risks Above 10% of policy SI but with FLEXA risks",
+          "A B C D",
+          "0.05 0.10 0.15 0.20"
+        ]
+      },
+      {
+        "row": 3,
+        "letter": "b)",
+        "cover": "50/50 clause",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "b)",
+          "50/50 clause",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 4,
+        "letter": "c)",
+        "cover": "72 hrs. clause",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "c)",
+          "72 hrs. clause",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 5,
+        "letter": "d)",
+        "cover": "Free automatic reinstatement clause",
+        "limits": "Upto 10% of SI…. Above 10% and upto 50% of SI Above 50% and upto full SI",
+        "group_codes": [
+          "O",
+          "A",
+          "B"
+        ],
+        "rates_as_printed": "Nil 0.05 0.10",
+        "printed": [
+          "d)",
+          "Free automatic reinstatement clause",
+          "Upto 10% of SI…. Above 10% and upto 50% of SI Above 50% and upto full SI",
+          "O A B",
+          "Nil 0.05 0.10"
+        ]
+      },
+      {
+        "row": 6,
+        "letter": "e)",
+        "cover": "Loss minimisation expenses",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "e)",
+          "Loss minimisation expenses",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 7,
+        "letter": "f)",
+        "cover": "Debris Removal limit per occurrence",
+        "limits": "Upto Rs.50 lacs Above 50 lacs and upto Rs.10 Crs. Above Rs.10 Crores and upto Rs.25 Crs. Above Rs.25 Crs.",
+        "group_codes": [
+          "O",
+          "A",
+          "B",
+          "C"
+        ],
+        "rates_as_printed": "Nil 0.05 0.10 0.15",
+        "printed": [
+          "f)",
+          "Debris Removal limit per occurrence",
+          "Upto Rs.50 lacs Above 50 lacs and upto Rs.10 Crs. Above Rs.10 Crores and upto Rs.25 Crs. Above Rs.25 Crs.",
+          "O A B C",
+          "Nil 0.05 0.10 0.15"
+        ]
+      },
+      {
+        "row": 8,
+        "letter": "g)",
+        "cover": "Professional Fees",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "g)",
+          "Professional Fees",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 9,
+        "letter": "h)",
+        "cover": "Cover for offsite storage/fabrication",
+        "limits": "",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "h)",
+          "Cover for offsite storage/fabrication",
+          "",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 11,
+        "letter": "i)",
+        "cover": "T.P.L. Cover With or without Cross Liability extension within geographical limits of India TPL Cover during Maintenance period",
+        "limits": "i)AOA limit upto Rs.10 cr. ii)AOA limit above Rs.10 cr. but upto Rs.25 Cr. iii)Above 25 Cr…separate cover to be issued 25% loading on the above rates",
+        "group_codes": [
+          "A",
+          "B",
+          "--"
+        ],
+        "rates_as_printed": "0.05 0.10 --",
+        "printed": [
+          "i)",
+          "T.P.L. Cover With or without Cross Liability extension within geographical limits of India TPL Cover during Maintenance period",
+          "i)AOA limit upto Rs.10 cr. ii)AOA limit above Rs.10 cr. but upto Rs.25 Cr. iii)Above 25 Cr…separate cover to be issued 25% loading on the above rates",
+          "A B --",
+          "0.05 0.10 --"
+        ]
+      },
+      {
+        "row": 12,
+        "letter": "j)",
+        "cover": "Waiver of contribution clause",
+        "limits": "N.B.:This should be restricted between Principal and the contractor and should not be waived for others.",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "j)",
+          "Waiver of contribution clause",
+          "N.B.:This should be restricted between Principal and the contractor and should not be waived for others.",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 13,
+        "letter": "k)",
+        "cover": "Escalation costs",
+        "limits": "Upto 10% of policy SI… Above 10% of policy SI and upto 50%",
+        "group_codes": [
+          "A",
+          "B"
+        ],
+        "rates_as_printed": "0.05 0.10",
+        "printed": [
+          "k)",
+          "Escalation costs",
+          "Upto 10% of policy SI… Above 10% of policy SI and upto 50%",
+          "A B",
+          "0.05 0.10"
+        ]
+      },
+      {
+        "row": 14,
+        "letter": "l)",
+        "cover": "Waiver of Subrogation Clause",
+        "limits": "",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "l)",
+          "Waiver of Subrogation Clause",
+          "",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 15,
+        "letter": "m)",
+        "cover": "Expediting cost including Air Freight and Express Freight",
+        "limits": "Upto 30% of net claim amount Beyond 30%",
+        "group_codes": [
+          "O",
+          "A"
+        ],
+        "rates_as_printed": "Nil 0.05",
+        "printed": [
+          "m)",
+          "Expediting cost including Air Freight and Express Freight",
+          "Upto 30% of net claim amount Beyond 30%",
+          "0 A",
+          "Nil 0.05"
+        ]
+      },
+      {
+        "row": 16,
+        "letter": "n)",
+        "cover": "Extended maintenance cover",
+        "limits": "(for every 12 months or part thereof)",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "n)",
+          "Extended maintenance cover",
+          "(for every 12 months or part thereof)",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 17,
+        "letter": "o)",
+        "cover": "Continuity of cover during operational phase for Unit/Plant tested but awaiting integral testing (along with other units/Plants)",
+        "limits": "(for every month or part thereof)",
+        "group_codes": [
+          "D"
+        ],
+        "rates_as_printed": "0.20",
+        "printed": [
+          "o)",
+          "Continuity of cover during operational phase for Unit/Plant tested but awaiting integral testing (along with other units/Plants)",
+          "(for every month or part thereof)",
+          "D",
+          "0.20"
+        ]
+      },
+      {
+        "row": 18,
+        "letter": "p)",
+        "cover": "Design Defect cover as per ‘D’4 wording of Munich Re",
+        "limits": "Refer Cicular: Design Defect rating",
+        "group_codes": [],
+        "rates_as_printed": "",
+        "printed": [
+          "p)",
+          "Design Defect cover as per ‘D’4 wording of Munich Re",
+          "Refer Cicular: Design Defect rating",
+          "",
+          ""
+        ]
+      },
+      {
+        "row": 19,
+        "letter": "q)",
+        "cover": "Amendment in Fire fighting endorsement wording",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "q)",
+          "Amendment in Fire fighting endorsement wording",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 20,
+        "letter": "r)",
+        "cover": "Additional Custom duty",
+        "limits": "Upto Rs.10Cr…. Rs.10 Cr. To Rs.30 Cr. Beyond Rs.30 Cr.",
+        "group_codes": [
+          "O",
+          "A",
+          "C"
+        ],
+        "rates_as_printed": "Nil 0.05 0.15",
+        "printed": [
+          "r)",
+          "Additional Custom duty",
+          "Upto Rs.10Cr…. Rs.10 Cr. To Rs.30 Cr. Beyond Rs.30 Cr.",
+          "O A C",
+          "Nil 0.05 0.15"
+        ]
+      },
+      {
+        "row": 21,
+        "letter": "s)",
+        "cover": "Wilful negligence",
+        "limits": "Not to be covered at any cost",
+        "group_codes": [
+          "--"
+        ],
+        "rates_as_printed": "--",
+        "printed": [
+          "s)",
+          "Wilful negligence",
+          "Not to be covered at any cost",
+          "--",
+          "--"
+        ]
+      }
+    ]
+  },
+  "EAR": {
+    "source": {
+      "document": "master-files/EAR.DOC",
+      "converted": "knowledge/tariff/EAR/EAR.docx",
+      "table_index": 21,
+      "section": "ANNEXURE I, Rates for additional covers",
+      "page": 69,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print."
+    },
+    "extra_rate_per_mille_by_group": {
+      "O": "0",
+      "A": "0.05",
+      "B": "0.10",
+      "C": "0.15",
+      "D": "0.20"
+    },
+    "rows": [
+      {
+        "row": 2,
+        "letter": "a)",
+        "cover": "Owners’ surrounding property N.B: If the cover is required during the maintenance period also, the extras applicable for each group shall be loaded by 10%",
+        "limits": "Upto 10% of policy SI without FLEXA risks:--- Upto 10% of policy SI with FLEXA risks Above 10% of Policy SI but without FLEXA Risks Above 10% of policy SI but with FLEXA risks",
+        "group_codes": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "rates_as_printed": "0.05 0.10 0.15 0.20",
+        "printed": [
+          "a)",
+          "Owners’ surrounding property N.B: If the cover is required during the maintenance period also, the extras applicable for each group shall be loaded by 10%",
+          "Upto 10% of policy SI without FLEXA risks:--- Upto 10% of policy SI with FLEXA risks Above 10% of Policy SI but without FLEXA Risks Above 10% of policy SI but with FLEXA risks",
+          "A B C D",
+          "0.05 0.10 0.15 0.20"
+        ]
+      },
+      {
+        "row": 3,
+        "letter": "b)",
+        "cover": "50/50 clause",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "b)",
+          "50/50 clause",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 4,
+        "letter": "c)",
+        "cover": "72 hrs. clause",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "c)",
+          "72 hrs. clause",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 5,
+        "letter": "d)",
+        "cover": "Free automatic reinstatement clause",
+        "limits": "Upto 10% of SI…. Above 10% and upto 50% of SI Above 50% and upto full SI",
+        "group_codes": [
+          "O",
+          "A",
+          "B"
+        ],
+        "rates_as_printed": "Nil 0.05 0.10",
+        "printed": [
+          "d)",
+          "Free automatic reinstatement clause",
+          "Upto 10% of SI…. Above 10% and upto 50% of SI Above 50% and upto full SI",
+          "O A B",
+          "Nil 0.05 0.10"
+        ]
+      },
+      {
+        "row": 6,
+        "letter": "e)",
+        "cover": "Loss minimisation expenses",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "e)",
+          "Loss minimisation expenses",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 7,
+        "letter": "f)",
+        "cover": "Debris Removal limit per occurrence",
+        "limits": "Upto Rs.50 lacs Above 50 lacs and upto Rs.10 Crs. Above Rs.10 Crores and upto Rs.25 Crs. Above Rs.25 Crs.",
+        "group_codes": [
+          "O",
+          "A",
+          "B",
+          "C"
+        ],
+        "rates_as_printed": "Nil 0.05 0.10 0.15",
+        "printed": [
+          "f)",
+          "Debris Removal limit per occurrence",
+          "Upto Rs.50 lacs Above 50 lacs and upto Rs.10 Crs. Above Rs.10 Crores and upto Rs.25 Crs. Above Rs.25 Crs.",
+          "O A B C",
+          "Nil 0.05 0.10 0.15"
+        ]
+      },
+      {
+        "row": 8,
+        "letter": "g)",
+        "cover": "Professional Fees",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "g)",
+          "Professional Fees",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 9,
+        "letter": "h)",
+        "cover": "Cover for offsite storage/fabrication",
+        "limits": "",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "h)",
+          "Cover for offsite storage/fabrication",
+          "",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 12,
+        "letter": "i)",
+        "cover": "T.P.L. Cover With or without Cross Liability extension within geographical limits of India TPL Cover during Maintenance period",
+        "limits": "i)AOA limit upto Rs.10 cr. ii)AOA limit above Rs.10 cr. but upto Rs.25 Cr. iii)Above 25 Cr…separate cover to be issued 25% loading on the above rates",
+        "group_codes": [
+          "A",
+          "B",
+          "--"
+        ],
+        "rates_as_printed": "0.05 0.10 --",
+        "printed": [
+          "i)",
+          "T.P.L. Cover With or without Cross Liability extension within geographical limits of India TPL Cover during Maintenance period",
+          "i)AOA limit upto Rs.10 cr. ii)AOA limit above Rs.10 cr. but upto Rs.25 Cr. iii)Above 25 Cr…separate cover to be issued 25% loading on the above rates",
+          "A B --",
+          "0.05 0.10 --"
+        ]
+      },
+      {
+        "row": 13,
+        "letter": "j)",
+        "cover": "Waiver of contribution clause",
+        "limits": "N.B.:This should be restricted between Principal and the contractor and should not be waived for others.",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "j)",
+          "Waiver of contribution clause",
+          "N.B.:This should be restricted between Principal and the contractor and should not be waived for others.",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 14,
+        "letter": "k)",
+        "cover": "Escalation costs",
+        "limits": "Upto 10% of policy SI… Above 10% of policy SI and upto 50%",
+        "group_codes": [
+          "A",
+          "B"
+        ],
+        "rates_as_printed": "0.05 0.10",
+        "printed": [
+          "k)",
+          "Escalation costs",
+          "Upto 10% of policy SI… Above 10% of policy SI and upto 50%",
+          "A B",
+          "0.05 0.10"
+        ]
+      },
+      {
+        "row": 15,
+        "letter": "l)",
+        "cover": "Waiver of Subrogation Clause",
+        "limits": "",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "l)",
+          "Waiver of Subrogation Clause",
+          "",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 16,
+        "letter": "m)",
+        "cover": "Expediting cost including Air Freight and Express Freight",
+        "limits": "Upto 30% of net claim amount Beyond 30%",
+        "group_codes": [
+          "O",
+          "A"
+        ],
+        "rates_as_printed": "Nil 0.05",
+        "printed": [
+          "m)",
+          "Expediting cost including Air Freight and Express Freight",
+          "Upto 30% of net claim amount Beyond 30%",
+          "0 A",
+          "Nil 0.05"
+        ]
+      },
+      {
+        "row": 17,
+        "letter": "n)",
+        "cover": "Extended maintenance cover",
+        "limits": "(for every 12 months or part thereof)",
+        "group_codes": [
+          "A"
+        ],
+        "rates_as_printed": "0.05",
+        "printed": [
+          "n)",
+          "Extended maintenance cover",
+          "(for every 12 months or part thereof)",
+          "A",
+          "0.05"
+        ]
+      },
+      {
+        "row": 18,
+        "letter": "o)",
+        "cover": "Continuity of cover during operational phase for Unit/Plant tested but awaiting integral testing (along with other units/Plants)",
+        "limits": "(for every month or part thereof)",
+        "group_codes": [
+          "D"
+        ],
+        "rates_as_printed": "0.20",
+        "printed": [
+          "o)",
+          "Continuity of cover during operational phase for Unit/Plant tested but awaiting integral testing (along with other units/Plants)",
+          "(for every month or part thereof)",
+          "D",
+          "0.20"
+        ]
+      },
+      {
+        "row": 19,
+        "letter": "p)",
+        "cover": "Design Defect cover as per ‘D’4 wording of Munich Re",
+        "limits": "",
+        "group_codes": [
+          "D"
+        ],
+        "rates_as_printed": "0.20",
+        "printed": [
+          "p)",
+          "Design Defect cover as per ‘D’4 wording of Munich Re",
+          "",
+          "D",
+          "0.20"
+        ]
+      },
+      {
+        "row": 20,
+        "letter": "q)",
+        "cover": "Amendment in Fire fighting endorsement wording",
+        "limits": "",
+        "group_codes": [
+          "O"
+        ],
+        "rates_as_printed": "Nil",
+        "printed": [
+          "q)",
+          "Amendment in Fire fighting endorsement wording",
+          "",
+          "O",
+          "Nil"
+        ]
+      },
+      {
+        "row": 21,
+        "letter": "r)",
+        "cover": "Additional Custom duty",
+        "limits": "Upto Rs.10Cr…. Rs.10 Cr. To Rs.30 Cr. Beyond Rs.30 Cr.",
+        "group_codes": [
+          "O",
+          "A",
+          "C"
+        ],
+        "rates_as_printed": "Nil 0.05 0.15",
+        "printed": [
+          "r)",
+          "Additional Custom duty",
+          "Upto Rs.10Cr…. Rs.10 Cr. To Rs.30 Cr. Beyond Rs.30 Cr.",
+          "O A C",
+          "Nil 0.05 0.15"
+        ]
+      },
+      {
+        "row": 22,
+        "letter": "s)",
+        "cover": "Wilful negligence",
+        "limits": "Not to be covered at any cost",
+        "group_codes": [
+          "--"
+        ],
+        "rates_as_printed": "--",
+        "printed": [
+          "s)",
+          "Wilful negligence",
+          "Not to be covered at any cost",
+          "--",
+          "--"
+        ]
+      }
+    ]
+  }
+}

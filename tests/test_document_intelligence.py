@@ -440,7 +440,7 @@ def test_upload_limit_rejects_before_writing(tmp_path: Path):
     else:
         raise AssertionError("upload limit was not enforced")
     assert case.documents == []
-    assert list(tmp_path.rglob("*")) == []
+    assert [path.name for path in tmp_path.rglob("*")] == ["cases.json"]
 
 
 def test_case_page_shows_analysis_flags(tmp_path: Path):
@@ -477,7 +477,7 @@ def test_case_page_shows_analysis_flags(tmp_path: Path):
     assert location == f"/cases/{case_id}"
     _status, _location, page = _request(server, "GET", f"/cases/{case_id}")
     assert 'id="analysis-policy">CAR</p>' in page
-    assert 'id="case-status">DRAFT</span>' in page
+    assert 'id="case-status">READY_FOR_ANALYSIS</span>' in page
     assert "Page 2: text missing. OCR is not used." in page
     assert "probability" not in page
     contract = _field(page, "contract_value")

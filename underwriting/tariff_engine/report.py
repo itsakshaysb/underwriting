@@ -13,6 +13,10 @@ def tariff_html(run: TariffRun | None) -> str:
     return f"""<section id="tariff">
 <p>Status <span id="tariff-status">{html.escape(run.calculation_status)}</span></p>
 {notice}
+<h3>Entered by the underwriter</h3>
+{_list("tariff-manual", tuple(f"{name}: {value}" for name, value in run.manual_inputs.items()))}
+<h3>Derived inputs</h3>
+{_list("tariff-derived", tuple(f"{name}: {value}" for name, value in run.derived_inputs.items()))}
 <h3>Missing inputs</h3>
 {_list("tariff-missing", run.missing_inputs)}
 <h3>Review reasons</h3>

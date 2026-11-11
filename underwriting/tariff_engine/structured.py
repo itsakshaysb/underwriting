@@ -1,7 +1,7 @@
 import re
 
 from underwriting.document_intelligence.models import Fact, FieldStatus, StructuredRisk
-from underwriting.document_intelligence.values import CoverFlag, Duration, EarthquakeZone, Money, Occupancy, Percentage
+from underwriting.document_intelligence.values import CoverFlag, Duration, EarthquakeZone, Identifier, Money, Occupancy, Percentage
 from underwriting.tariff_engine.models import EvaluationInputs, MoneyAmount
 
 _ZONES = {"I": "I", "II": "II", "III": "III", "IV": "IV", "1": "I", "2": "II", "3": "III", "4": "IV"}
@@ -13,6 +13,11 @@ def inputs_from_risk(risk: StructuredRisk) -> EvaluationInputs:
     inputs.contract_value = _money(risk.contract_value, "contract_value", inputs)
     inputs.civil_works_value = _money(risk.civil_works_value, "civil_works_value", inputs)
     inputs.requested_tpl = _money(risk.third_party_liability, "third_party_liability", inputs)
+    inputs.erected_value = _money(risk.erected_value, "erected_value", inputs)
+    inputs.surrounding_limit = _money(risk.surrounding_property_limit, "surrounding_property_limit", inputs)
+    inputs.debris_limit = _money(risk.debris_removal_limit, "debris_removal_limit", inputs)
+    inputs.tariff_risk_code = _identifier(risk.tariff_risk_code, "tariff_risk_code", inputs)
+    inputs.testing_count, inputs.testing_unit = _duration(risk.testing_period, "testing_period", inputs)
     inputs.escalation_percent = _percent(risk.escalation_percentage, "escalation_percentage", inputs)
     count, unit = _duration(risk.project_duration, "project_duration", inputs)
     inputs.duration_count = count
@@ -63,6 +68,15 @@ def _zone(fact: Fact, inputs: EvaluationInputs) -> str | None:
         return None
     token = re.sub(r"^ZONE\s+", "", fact.value.code.strip().upper())
     return _ZONES.get(token, token)
+
+
+def _identifier(fact: Fact, name: str, inputs: EvaluationInputs) -> str | None:
+    if fact.status is FieldStatus.NOT_PROVIDED:
+        return None
+    if fact.status is not FieldStatus.EXTRACTED or not isinstance(fact.value, Identifier):
+        inputs.blocked[name] = fact.status.value
+        return None
+    return fact.value.code
 
 
 def _occupancy(fact: Fact, inputs: EvaluationInputs) -> str | None:

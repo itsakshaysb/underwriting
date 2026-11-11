@@ -1,9 +1,15 @@
 import html
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from underwriting.chair.report import summary_html
+from underwriting.document_intelligence.models import FieldStatus
 from underwriting.document_intelligence.report import analysis_html
+from underwriting.document_intelligence.values import format_value
+from underwriting.manual_inputs import FIELDS
 from underwriting.tariff_engine.report import tariff_html
+from underwriting.tariff_engine.schedule import load_schedule, suggest_items
 from underwriting.models import USER_POLICY_TYPES, DocumentType, PolicyType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload
 
@@ -29,7 +35,28 @@ def _handler(store: CaseStore):
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
-                self._send(200, case_page(case, store.get_analysis(case_id), store.get_tariff(case_id)))
+                self._send(
+                    200,
+                    case_page(
+                        case,
+                        store.get_analysis(case_id),
+                        store.get_tariff(case_id),
+                        manual=store.get_manual(case_id),
+                        manual_errors=store.take_manual_errors(case_id),
+                        summary=store.get_summary(case_id),
+                    ),
+                )
+                return
+            if case_id is not None and path == f"/cases/{case_id}/summary.json":
+                try:
+                    summary = store.get_summary(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                if summary is None:
+                    self._send(404, "the underwriting summary has not been run")
+                    return
+                self._send_json(summary.as_dict())
                 return
             self._send(404, "not found")
 
@@ -74,6 +101,24 @@ def _handler(store: CaseStore):
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
+            if case_id is not None and path == f"/cases/{case_id}/inputs":
+                fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+                form = {name: values[0] for name, values in fields.items()}
+                try:
+                    store.set_manual(case_id, form)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/underwriting":
+                try:
+                    store.run_underwriting(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
             if case_id is not None and path == f"/cases/{case_id}/tariff":
                 try:
                     store.evaluate_tariff(case_id)
@@ -92,6 +137,14 @@ def _handler(store: CaseStore):
             self.send_header("Location", location)
             self.send_header("Content-Length", "0")
             self.end_headers()
+
+        def _send_json(self, body: dict) -> None:
+            payload = json.dumps(body, indent=2, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
 
         def _send(self, status: int, text: str) -> None:
             payload = text.encode("utf-8")
@@ -116,7 +169,7 @@ def home_page(store: CaseStore) -> str:
     )
     return f"""<!DOCTYPE html>
 <html>
-<head><title>Underwriting cases</title></head>
+<head><title>Underwriting cases</title>{STYLE}</head>
 <body>
 <h1>Create case</h1>
 <form method="post" action="/cases">
@@ -130,7 +183,70 @@ def home_page(store: CaseStore) -> str:
 """
 
 
-def case_page(case, analysis=None, tariff=None) -> str:
+STYLE = """<style>
+body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 70rem; padding: 0 1rem; line-height: 1.45; }
+h2 { border-top: 1px solid #bbb; padding-top: 1rem; margin-top: 2rem; }
+table { border-collapse: collapse; margin: 0.5rem 0; }
+th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 0.75rem; }
+article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
+#manual-inputs label { display: block; margin: 0.3rem 0; }
+#manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
+.field-error { color: #a00000; }
+</style>"""
+
+
+def manual_form(case, analysis, manual: dict[str, str], errors: dict[str, str]) -> str:
+    policy = case.policy_type.value
+    rows = []
+    for field in FIELDS:
+        value = html.escape(manual.get(field.name, ""))
+        problem = errors.get(field.name)
+        note = f' <span class="field-error">{html.escape(problem)}</span>' if problem else ""
+        if field.kind == "choice":
+            options = '<option value=""></option>' + "".join(
+                f'<option value="{choice}"{" selected" if manual.get(field.name) == choice else ""}>{choice}</option>'
+                for choice in field.choices
+            )
+            control = f'<select name="{field.name}">{options}</select>'
+        elif field.kind == "row":
+            control = f'<input name="{field.name}" value="{value}" list="schedule-rows" size="14">'
+        else:
+            control = f'<input name="{field.name}" value="{value}" size="18">'
+        rows.append(f"<label>{html.escape(field.label)}{control}{note}</label>")
+    schedule = "".join(
+        f'<option value="{html.escape(item.item_id)}">{html.escape(item.label)}</option>'
+        for item in load_schedule(policy).items
+    )
+    return f"""<form id="manual-inputs" method="post" action="/cases/{html.escape(case.case_id)}/inputs">
+<p>Values entered here are recorded as entered by the underwriter. They are used in place of a value read from
+the documents and are never shown as a document fact. Leave a field empty to use the documents.</p>
+{"".join(rows)}
+<datalist id="schedule-rows">{schedule}</datalist>
+<button type="submit">Save entered values</button>
+</form>
+{_row_suggestions(policy, analysis)}"""
+
+
+def _row_suggestions(policy: str, analysis) -> str:
+    if analysis is None:
+        return ""
+    words = []
+    for name in ("project_type", "project_description"):
+        fact = getattr(analysis.risk, name)
+        if fact.status is FieldStatus.EXTRACTED:
+            words.append(format_value(fact.value))
+    found = suggest_items(policy, " ".join(words))
+    if not found:
+        return ""
+    items = "".join(f"<li>{html.escape(item.label)}</li>" for item in found)
+    return (
+        '<p>Rate schedule rows whose wording is closest to the project type and description. '
+        f'These are suggestions only; none is selected.</p><ul id="row-suggestions">{items}</ul>'
+    )
+
+
+def case_page(case, analysis=None, tariff=None, manual=None, manual_errors=None, summary=None) -> str:
     types = "\n".join(
         f'<option value="{item.value}">{item.value}</option>' for item in DocumentType
     )
@@ -147,7 +263,7 @@ def case_page(case, analysis=None, tariff=None) -> str:
     )
     return f"""<!DOCTYPE html>
 <html>
-<head><title>Case {html.escape(case.case_id)}</title></head>
+<head><title>Case {html.escape(case.case_id)}</title>{STYLE}</head>
 <body>
 <p>Case <span id="case-id">{html.escape(case.case_id)}</span></p>
 <p>Policy <span id="policy-type">{case.policy_type.value}</span></p>
@@ -166,6 +282,13 @@ def case_page(case, analysis=None, tariff=None) -> str:
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+<h2>Underwriter inputs</h2>
+{manual_form(case, analysis, manual or {}, manual_errors or {})}
+<h2>Underwriting summary</h2>
+<form method="post" action="/cases/{html.escape(case.case_id)}/underwriting">
+<button type="submit">Run underwriting</button>
+</form>
+{summary_html(summary)}
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
 <button type="submit">Run tariff evaluation</button>
