@@ -1,0 +1,124 @@
+# Open questions
+
+Everything here is waiting on the project owner. For each one the list gives the question, what the application does today, and what an answer would change. Nothing on this list was guessed: where a default is in place it is the cautious one, and the result says so.
+
+Last updated: 11 November 2026.
+
+## A. Tariff readings
+
+These are places where the tariff or the workbook does not say outright how a figure should be taken.
+
+### A1. Earthquake premium for a project longer than 12 months
+
+- **Today:** not calculated. The line is left for the underwriter. The EAR tariff says the rate "should be reworked" beyond 12 months and gives no formula; the CAR tariff states pro-rata only for a period shorter than one year.
+- **Why it matters:** most projects run longer than 12 months, so their earthquake line is blank.
+- **If the answer is "charge pro-rata for the whole period":** an 18-month project is charged 1.5 times the annual rate.
+- **To apply:** in `underwriting/tariff_engine/rules/car.json` and `ear.json`, change `"beyond_full_period": "REVIEW"` to `"PRO_RATA"` on the earthquake rule. It is already built and tested.
+
+### A2. A testing period written in days
+
+- **Today:** 28 days or fewer counts as the first testing month. Anything longer in days, including "30 days", is flagged, and the underwriter enters the months.
+- **If the answer is "30 days is one month":** every started 30 days counts as a month. 30 days is 1 month, 45 days is 2.
+- **To apply:** in `ear.json`, on `ear_basic_rate_schedule`, change `"testing_days_per_month": null` to `30`. Already built and tested.
+
+### A3. The unit of the workbook's earthquake rates
+
+- **Today:** the table (0.5, 0.25, 0.1, 0.05) states no unit and is read as per mille per year, the unit of the tariff's earthquake clause.
+- **If that is wrong:** every earthquake premium changes. Say what the unit is.
+
+### A4. The workbook earthquake rates for CAR as well as EAR
+
+- **Today:** the workbook table is used for both. The CAR tariff's own clause wrote its rate three ways (%o, percent, per mille), so before this it was not calculated at all.
+- **Confirm** the workbook table applies to CAR.
+
+### A5. EAR testing months beyond the first
+
+- **Today:** each testing month after the first is charged at column 7 of the rate schedule, in addition to the normal monthly rate for that month. This follows the column heading, "for testing period extension within policy period".
+- **If the testing rate is instead of the normal monthly rate:** the basic rate is a little lower for cases with more than one month of testing.
+
+### A6. The sum insured on the CAR proposal form
+
+- **Today:** `TOTAL VALUE OF CONSTRUCTION`, under the form's sum insured heading, is taken as the sum insured.
+
+### A7. The sum insured on the EAR proposal form
+
+- **Today:** the `Completely Erected value` is taken as the sum insured for rating, because it is the total of the items General Regulation 5 lists. The form's `TOTAL SUM INSURED` also includes the limits for debris removal, third-party liability and other covers, which are rated on their own, so using it would charge them twice.
+
+### A8. A policy period written in days
+
+- **Today:** flagged. Periods are counted in whole months.
+
+### A9. Higher-excess discount
+
+- **Today:** the discount is taken off the lines charged at the basic rate (basic premium, escalation, debris removal, third-party liability, surrounding property). It is not taken off the earthquake premium. The tariff allows a separate discount on the earthquake premium for a higher earthquake excess, which is not built.
+- **Today:** an excess of one times the minimum earns no discount.
+
+### A10. Provisional rates in the rate schedule
+
+- **Today:** a row the tariff marks as provisional (for example "All other risks not covered above") is rated, with a warning that the tariff refers the final rate to the Committee, and a referral reason.
+
+### A11. Rates the tariff states without saying what they apply to
+
+- **Today:** not calculated. They are: storage at the fabricator's premises, maintenance visits and extended maintenance cover, rates for extension beyond the policy period, dismantling, and testing of second-hand machinery.
+- **Needed:** for each, the amount the rate is applied to (the sum insured, the value of the item, or something else).
+
+## B. Data to correct in `master-files/`
+
+After any change, run `python3 scripts/build_knowledge.py` and then the tests.
+
+### B1. The pincode sheet
+
+- 6 rows could not be used. They are listed in `knowledge/eq_zone/bad_rows.csv` with the reason.
+- 121 pincodes appear with more than one earthquake zone. The application gives no zone for these until the sheet is corrected.
+
+### B2. The add-on reference sheets
+
+- The agreed and not agreed positions change. The sheets are the place to change them.
+- They are used as reference only: the summary shows the usual position beside each requested cover and raises a referral reason for "not agreed". They decide nothing.
+
+## C. Decisions
+
+### C1. Use of a language model
+
+Two optional steps exist. Both are off. Neither has been run against the live API.
+
+| Step | What leaves the machine | Switch |
+| --- | --- | --- |
+| Commentary on a finished summary | Statuses, premium lines, referral reasons. No names, no document text. | `UNDERWRITING_LLM=anthropic` |
+| Reading values written in prose | The full text of the case's documents, names included. | `UNDERWRITING_LLM_EXTRACTION=anthropic` |
+
+- **Decide** whether either may be used, and for prose reading, whether document text may be sent to an outside provider.
+
+### C2. The words for the underwriter's decision
+
+- **Today:** `PROCEED_TO_QUOTE`, `REFER_TO_HIGHER_AUTHORITY`, `AWAITING_INFORMATION`, `DECLINE`.
+- **Confirm or replace** with the words your team uses.
+
+### C3. Underwriting guidelines and authority limits
+
+- None has been supplied. Referral reasons come only from recorded states (a conflict, a missing fact, an unread document) and from tariff clauses.
+- **If you have** guidelines, an authority matrix, or a risk appetite statement, they can be added as rules with their source.
+
+### C4. Real submissions
+
+- Document reading has been measured only on fictional submissions written for the test (`tests/realistic.py`).
+- **Needed:** two or three real submissions with the names removed, to see how the reader does in practice.
+
+### C5. Machine learning, RAG, and a council of agents
+
+- Not built, on purpose. There are no past cases with outcomes to learn from, the whole library is two tariffs and one workbook, and three of the five proposed agents would only restate what the application already works out.
+- **Confirm** this, or say which of them the project needs for a demonstration.
+
+### C6. A working tool or a demonstration
+
+- The answer sets the order of what is built next. For a working tool: real-document testing and the reviewer's workflow. For a demonstration: small, clearly labelled versions of the items in C5.
+
+## D. Not built
+
+- Reading a proposal form saved as PDF. The table is lost in the PDF text. Upload the Word or Excel file, or enter the values.
+- Reading scanned documents. OCR is not used.
+- Annex extra rates for covers whose group depends on something the case does not hold: surrounding property (with or without FLEXA), automatic reinstatement (percentage of sum insured), expediting cost (share of the claim).
+- Earthquake first-loss cover.
+- Sign-in, more than one user, or a database. Cases are saved in one file.
+- A per-case change to an add-on reference position.
+- The executive overview deck in the repository root describes an earlier state of the project.

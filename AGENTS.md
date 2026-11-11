@@ -119,7 +119,9 @@ Tests must not rely on an LLM unless explicitly required.
 
 ### 10. Current scope
 
-The pipeline in `PROJECT_SPEC.md` is built end to end. `HANDOVER.md` maps the code, lists the rules it keeps, and says what is still open. Read it before changing anything.
+The pipeline in `PROJECT_SPEC.md` is built end to end. `HANDOVER.md` maps the code and lists the rules it keeps. `OPEN_QUESTIONS.md` lists every point waiting on the project owner, with the default in place today. Read both before changing anything.
+
+Do not settle an item in `OPEN_QUESTIONS.md` yourself. Keep the default until the project owner answers.
 
 Built:
 
@@ -131,7 +133,10 @@ Built:
 - deterministic tariff engine, including the basic rate schedules
 - add-on matching against the reference list and the tariff annex
 - premium summary, referral reasons, underwriting summary
+- the underwriter's recorded decision, case history, printable report, dashboard
+- reading of the proposal forms printed in the tariffs
 - optional language-model commentary, off by default
+- optional language-model reading of prose, off by default, as proposals a person must accept
 
 Still not allowed unless explicitly requested:
 

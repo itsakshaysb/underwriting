@@ -4,12 +4,12 @@ Local workbench for Contractor’s All Risks (CAR) and Erection All Risks (EAR) 
 
 It reads the submission documents on a case, rates the case against the supplied CAR and EAR tariffs, and sets out an underwriting summary with the evidence for each item. It does not accept, decline, or price a risk. A person decides.
 
-If you are picking this project up, read `HANDOVER.md` first. It maps every module and lists what is still open.
+If you are picking this project up, read `HANDOVER.md` first. It maps every module. `OPEN_QUESTIONS.md` lists every point waiting on the project owner, with the default in place today.
 
 ## How a case moves
 
 ```text
-Documents                      upload PDF, DOCX, XLSX (DOC is stored, not read)
+Documents                      upload PDF, DOCX, XLSX, and DOC where LibreOffice is installed
     ↓
 Document intelligence          text and tables → facts with evidence
     ↓
@@ -34,6 +34,10 @@ Referral reasons               from recorded states and tariff clauses
 Language-model commentary      optional, off by default, changes nothing
     ↓
 Underwriting summary           on the case page and as JSON
+    ↓
+Underwriter's decision         recorded with reviewer, notes, and time; never made by the application
+    ↓
+Printable report               decision, summary, facts with evidence, tariff rules, history
 ```
 
 No stage calls a language model unless you switch the last one on.
@@ -59,9 +63,15 @@ Open http://127.0.0.1:8765.
 3. Choose **Analyze documents**. The page shows each extracted field with its evidence, and lists conflicts and missing fields.
 4. Under **Underwriter inputs**, enter anything the documents do not give, such as the rate schedule row or that the risk is in India. The page suggests schedule rows from the project wording; it never selects one.
 5. Choose **Run underwriting**. The summary shows the policy type check, earthquake zone, exposures, the premium lines with a total, add-ons, the document checklist, and the referral reasons. **Download as JSON** gives the same summary as data.
-6. **Run tariff evaluation** shows every tariff rule with its inputs, formula, source page, and excerpt.
+6. Under **Underwriter's decision**, record the decision, the reviewer's name, and notes. The case moves to referred or completed. If a document is added or an entered value changes afterwards, the decision no longer stands and has to be recorded again.
+7. **Open the printable report** gives one page with the decision, the summary, the facts with their evidence, the tariff rules, and the case history. Use the browser's Print to save it as PDF.
+8. **Run tariff evaluation** shows every tariff rule with its inputs, formula, source page, and excerpt.
 
-Cases, their documents, and the entered values are saved under `data/` and reloaded at the next start. Analyses and summaries are rebuilt when you run them again.
+The home page is a dashboard: counts of cases by policy type and review state, and a table of cases with insured, summary status, indicative total, and decision.
+
+Several files can be uploaded in one go. If one of them is refused, none is added.
+
+Cases, their documents, the entered values, the decision, and the history are saved under `data/` and reloaded at the next start. Analyses and summaries are rebuilt when you run them again.
 
 ## Tests
 
@@ -77,7 +87,9 @@ No test calls a language model.
 
 **Labelled lines and tables.** Elsewhere, a field is read from a labelled line such as `Sum insured: INR 20000000`, or from a table whose header or first column is a known label. The labels are listed in `underwriting/document_intelligence/extractor.py`.
 
-**Not read.** Facts written in running prose, such as a request letter that says "the contract price is Rs. 45 Crores", are not taken out of the sentence. A person enters them under Underwriter inputs. A proposal form saved as a PDF loses its table and is not read as a form.
+**Not read.** Facts written in running prose, such as a request letter that says "the contract price is Rs. 45 Crores", are not taken out of the sentence. A person enters them under Underwriter inputs, or accepts them from the optional language-model reading described below. A proposal form saved as a PDF loses its table and is not read as a form.
+
+**Legacy Word files.** A `.doc` upload is converted with LibreOffice, when it is installed, and then read like a `.docx`. Without LibreOffice it is stored and reported as not parsed.
 
 Amounts may be written as `Rs. 45,00,00,000`, `Rs. 45,00,00,000/-`, `Rs. 62.5 Crores`, or `Rs. 75 Lakhs`. A vague answer such as `Rs. 9.4 Cr approx.`, `2 years approx.`, or `As per BOQ` is flagged for a person and never turned into a figure. A site address that holds exactly one six-digit number gives the pincode.
 
@@ -162,7 +174,7 @@ A full evaluation is `SUCCESS` only if every applicable rule succeeds; otherwise
 - **Surrounding property.** Half the basic rate on the limit selected.
 - **Third-party liability.** The tariff limit (Rs 1 crore up to a Rs 10 crore sum insured; above that, 10% of the completely erected value or Rs 10 crore, whichever is lower), and the basic rate on a requested limit within it.
 - **Higher-excess discount** at the stated multiples only (2, 5, 10, 20, 30, 40, 50, 100, above 100). One times the minimum earns nothing. Other multiples are not interpolated.
-- **Large projects**, above Rs 100 crore and up to Rs 1500 crore: schedule rate, then volume discount (10%, 15%, or 22½%), then voluntary-excess discount, then a floor of 30% of the basic rate, and the premium on the sum insured. Extra rates for requested additional covers with a single group code are added in the premium summary.
+- **Large projects**, above Rs 100 crore and up to Rs 1500 crore: schedule rate, then volume discount (10%, 15%, or 22½%), then voluntary-excess discount, then a floor of 30% of the basic rate, and the premium on the sum insured. Extra rates for requested additional covers are added in the premium summary: those with a single group code, and debris removal, escalation, third-party liability, and additional customs duty, whose group is taken from the limit on the case.
 - **Air freight**: 5% of the indemnity selected. **Additional customs duty**: 2% of the amount selected.
 - **CAR jurisdiction**: India and civil works more than 50% of the contract value. **EAR jurisdiction**: India.
 - **CPM attachment threshold**: the lower of 5% of the sum insured and Rs 25 lakh.
@@ -175,7 +187,7 @@ A full evaluation is `SUCCESS` only if every applicable rule succeeds; otherwise
 - Schedule rows that print no rate: those that refer to another item or to the Tariff Advisory Committee.
 - Storage at fabricator’s premises, maintenance cover, EAR extension-period rates, dismantling, and second-hand testing. The tariff states a rate without the amount it applies to.
 - CAR fire protection, and the numeric marine import duty.
-- Annex extra rates for additional covers whose group code depends on a limit, such as debris removal or escalation above Rs 100 crore. They are listed for a person to settle.
+- Annex extra rates for additional covers whose group depends on something the case does not hold: surrounding property with or without FLEXA, automatic reinstatement, and expediting cost. They are listed for a person to settle.
 - The workbook’s STFI rates.
 
 ### Readings taken
@@ -191,9 +203,18 @@ Where the source is not explicit, the reading taken is recorded on the rule and 
 - On the CAR proposal form, `TOTAL VALUE OF CONSTRUCTION` under the form's sum insured heading is taken as the sum insured.
 - On the EAR proposal form, the `Completely Erected value` is taken as the sum insured for rating, because it is the total of the items General Regulation 5 lists. The form's `TOTAL SUM INSURED` also holds the limits of the additional covers and is not used.
 
-## Language-model commentary
+Two readings that await the project owner are switches on the rules, off by default:
 
-Off by default. To switch it on:
+- `"beyond_full_period": "PRO_RATA"` on an earthquake rule charges the earthquake rate pro-rata for the whole of a period longer than 12 months.
+- `"testing_days_per_month": 30` on `ear_basic_rate_schedule` counts every started 30 days of testing as a month.
+
+## Language-model steps
+
+Both are off by default, and neither has been run against the live API. They are tested with stand-in clients.
+
+### Commentary on a summary
+
+To switch it on:
 
 ```bash
 python3 -m pip install -e ".[llm]"
@@ -203,11 +224,22 @@ python3 -m pip install -e ".[llm]"
 UNDERWRITING_LLM=anthropic python3 -m underwriting
 ```
 
-It needs Anthropic API credentials in the environment. It runs only when the deterministic stages left something ambiguous, such as a conflict between documents. It is sent a brief of statuses, premium lines, and referral reasons, without party names or document text. Its note appears in its own section, labelled as model-generated. It cannot change a fact, a rate, a premium, or a status. This path has unit tests with a stand-in client and has not been run against the live API.
+It needs Anthropic API credentials in the environment. It runs only when the deterministic stages left something ambiguous, such as a conflict between documents. It is sent a brief of statuses, premium lines, and referral reasons, without party names or document text. Its note appears in its own section, labelled as model-generated. It cannot change a fact, a rate, a premium, or a status.
+
+### Reading values written in prose
+
+```bash
+UNDERWRITING_LLM_EXTRACTION=anthropic python3 -m underwriting
+```
+
+This sends the full text of a case's documents, names included, to the API, so switch it on only if that is acceptable. A button on the case page asks the model about the fields the rule-based reader left empty. The model must return the exact words of each value with the sentence around them. An item is kept only if the quote is in the document, the value is inside the quote, and the value parses with the same parsers the rule-based reader uses. The rest are discarded and counted.
+
+What is kept is a proposal, shown in its own table. It is not a fact and is not used in any calculation. When a person chooses **Accept as entered value**, it becomes an underwriter input, and the quote is written to the case history.
 
 ## Limits
 
 - One user, on one machine, with no sign-in. `data/cases.json` and the uploaded files are plain files.
-- Legacy `.DOC` uploads are stored and not read.
+- Legacy `.doc` uploads are read only where LibreOffice is installed.
+- A proposal form saved as PDF is not read as a form.
 - Scanned PDFs are not read; OCR is not used.
 - The executive overview deck in the repository root describes an earlier state of the project.

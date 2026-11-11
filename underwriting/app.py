@@ -242,6 +242,7 @@ def home_page(store: CaseStore) -> str:
         f"<td>{case.policy_type.value}</td>"
         f"<td>{case.status.value}</td>"
         f"<td>{html.escape(case.headline.get('insured', ''))}</td>"
+        f"<td>{html.escape(case.headline.get('principal', ''))}</td>"
         f"<td>{html.escape(case.headline.get('summary_status', ''))}</td>"
         f"<td>{html.escape(case.headline.get('premium_total', ''))}</td>"
         f"<td>{html.escape(case.decision.outcome.value if case.decision else '')}</td>"
@@ -251,7 +252,7 @@ def home_page(store: CaseStore) -> str:
         for case in reversed(cases)
     )
     table = (
-        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Insured</th><th>Summary</th>'
+        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Insured</th><th>Principal</th><th>Summary</th>'
         f"<th>Indicative total</th><th>Decision</th><th>Documents</th><th>Updated</th></tr>{rows}</table>"
         if cases
         else '<p id="cases">No cases yet.</p>'
@@ -512,6 +513,7 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 <tr><th>Case</th><td>{html.escape(case.case_id)}</td></tr>
 <tr><th>Policy type</th><td>{case.policy_type.value}</td></tr>
 <tr><th>Insured</th><td>{html.escape(case.headline.get("insured", ""))}</td></tr>
+<tr><th>Principal</th><td>{html.escape(case.headline.get("principal", ""))}</td></tr>
 <tr><th>Case status</th><td>{case.status.value}</td></tr>
 <tr><th>Created</th><td>{_timestamp(case.created_at)}</td></tr>
 </table>

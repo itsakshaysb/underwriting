@@ -258,6 +258,7 @@ class CaseStore:
             total = summary.premium.total
             case.headline = {
                 "insured": _shown(analysis.risk.insured),
+                "principal": _shown(analysis.risk.principal),
                 "summary_status": summary.status,
                 "premium_total": f"{summary.premium.currency} {total}" if total is not None else "",
             }
