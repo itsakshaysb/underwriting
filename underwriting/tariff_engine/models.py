@@ -32,6 +32,7 @@ class SourceReference:
     pagination: str
     version: str | None = None
     excerpts: tuple[str, ...] = ()
+    page_source: str | None = None
 
     def as_dict(self) -> dict:
         body = {
@@ -43,6 +44,8 @@ class SourceReference:
         }
         if self.version is not None:
             body["version"] = self.version
+        if self.page_source is not None:
+            body["page_source"] = self.page_source
         if self.excerpts:
             body["excerpts"] = list(self.excerpts)
         return body
@@ -75,12 +78,15 @@ class MoneyAmount:
 
 @dataclass
 class EvaluationInputs:
+    tariff_risk_code: str | None = None
     sum_insured: MoneyAmount | None = None
     contract_value: MoneyAmount | None = None
     civil_works_value: MoneyAmount | None = None
     erected_value: MoneyAmount | None = None
     duration_count: int | None = None
     duration_unit: str | None = None
+    testing_count: int | None = None
+    testing_unit: str | None = None
     earthquake_zone: str | None = None
     earthquake_occupancy: str | None = None
     escalation_percent: Decimal | None = None
@@ -95,6 +101,7 @@ class EvaluationInputs:
     surrounding_limit: MoneyAmount | None = None
     debris_limit: MoneyAmount | None = None
     basic_rate_per_mille: Decimal | None = None
+    basic_rate_origin: str | None = None
     voluntary_excess_multiple: Decimal | None = None
     normal_excess_multiple: Decimal | None = None
     companion_excess_multiple: Decimal | None = None
@@ -109,6 +116,8 @@ class EvaluationInputs:
     customs_selected: bool | None = None
     location_in_india: bool | None = None
     blocked: dict[str, str] = field(default_factory=dict)
+    manual: dict[str, str] = field(default_factory=dict)
+    derived: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -181,10 +190,14 @@ class TariffRun:
     missing_inputs: tuple[str, ...]
     warnings: tuple[str, ...]
     review_reasons: tuple[str, ...]
+    manual_inputs: dict[str, str] = field(default_factory=dict)
+    derived_inputs: dict[str, str] = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         return {
             "case_id": self.case_id,
+            "manual_inputs": dict(self.manual_inputs),
+            "derived_inputs": dict(self.derived_inputs),
             "policy_type": self.policy_type,
             "calculation_status": self.calculation_status,
             "rules_evaluated": list(self.rules_evaluated),

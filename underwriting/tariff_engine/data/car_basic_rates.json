@@ -1,0 +1,1792 @@
+{
+  "policy_type": "CAR",
+  "source": {
+    "document": "master-files/CAR.DOC",
+    "converted": "knowledge/tariff/CAR/CAR.docx",
+    "table_index": 19,
+    "section": "PART 1- RATE SCHEDULE FOR CONTRACTORS' ALL RISKS INSURANCE HAVING SUM INSURED UPTO RS.100 CRORES",
+    "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print."
+  },
+  "columns": [
+    "Risk Code",
+    "S. No",
+    "Risk",
+    "Minm Rate upto first 3 months",
+    "Addl. Rate per month beyond 3 months",
+    "Normal",
+    "AOG/Major Perils/ Collapse"
+  ],
+  "items": [
+    {
+      "item_id": "CAR-004",
+      "row": 4,
+      "risk_code": "011011",
+      "risk_code_as_printed": "011011",
+      "serial": "a)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "Other than RCC and not more than 2 storeys",
+      "printed": [
+        "011011",
+        "a)",
+        "Other than RCC and not more than 2 storeys",
+        "1.00",
+        "0.02",
+        "3,000/-",
+        "10,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.00",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-005",
+      "row": 5,
+      "risk_code": "012032",
+      "risk_code_as_printed": "012032",
+      "serial": "b)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "Other than RCC and exceeding 2 storeys and upto 5 storeys",
+      "printed": [
+        "012032",
+        "b)",
+        "Other than RCC and exceeding 2 storeys and upto 5 storeys",
+        "1.75",
+        "0.025",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.75",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-006",
+      "row": 6,
+      "risk_code": "013022",
+      "risk_code_as_printed": "013022",
+      "serial": "c)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC framed structure not more than 5 storeys",
+      "printed": [
+        "013022",
+        "c)",
+        "RCC framed structure not more than 5 storeys",
+        "1.50",
+        "0.025",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.50",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-007",
+      "row": 7,
+      "risk_code": "014043",
+      "risk_code_as_printed": "014043",
+      "serial": "d)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 5 storeys and upto 10 storeys",
+      "printed": [
+        "014043",
+        "d)",
+        "RCC Framed structure above 5 storeys and upto 10 storeys",
+        "2.00",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-008",
+      "row": 8,
+      "risk_code": null,
+      "risk_code_as_printed": "--",
+      "serial": "e)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 10 storeys and upto 15 storeys",
+      "printed": [
+        "--",
+        "e)",
+        "RCC Framed structure above 10 storeys and upto 15 storeys",
+        "2.25",
+        "0.035",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.25",
+        "additional_per_month_beyond_3": "0.035"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-009",
+      "row": 9,
+      "risk_code": null,
+      "risk_code_as_printed": "Finte 016096",
+      "serial": "f)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 15 storeys and upto 25 storeys",
+      "printed": [
+        "Finte 016096",
+        "f)",
+        "RCC Framed structure above 15 storeys and upto 25 storeys",
+        "3.00",
+        "0.05",
+        "50,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "50000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-010",
+      "row": 10,
+      "risk_code": "017106",
+      "risk_code_as_printed": "017106",
+      "serial": "g)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 25 storeys and upto 30 storeys",
+      "printed": [
+        "017106",
+        "g)",
+        "RCC Framed structure above 25 storeys and upto 30 storeys",
+        "3.25",
+        "0.05",
+        "50,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.25",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "50000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-011",
+      "row": 11,
+      "risk_code": null,
+      "risk_code_as_printed": "---",
+      "serial": "h)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 30 storeys and upto 40 storeys",
+      "printed": [
+        "---",
+        "h)",
+        "RCC Framed structure above 30 storeys and upto 40 storeys",
+        "3.50",
+        "0.05",
+        "50,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.50",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "50000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-012",
+      "row": 12,
+      "risk_code": null,
+      "risk_code_as_printed": "---",
+      "serial": "i)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 40 storeys and upto 50 storeys",
+      "printed": [
+        "---",
+        "i)",
+        "RCC Framed structure above 40 storeys and upto 50 storeys",
+        "3.75",
+        "0.05",
+        "50,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.75",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "50000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-013",
+      "row": 13,
+      "risk_code": null,
+      "risk_code_as_printed": "---",
+      "serial": "j)",
+      "group": "Residential and commercial buildings, Office buildings, Schools, Universities, Hotels, Motels, Restaurants, Hospitals, Airport buildings of",
+      "description": "RCC Framed structure above 50 storeys and upto 60 storeys",
+      "printed": [
+        "---",
+        "j)",
+        "RCC Framed structure above 50 storeys and upto 60 storeys",
+        "4.00",
+        "0.05",
+        "50,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "4.00",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "50000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 32
+    },
+    {
+      "item_id": "CAR-015",
+      "row": 15,
+      "risk_code": "021041",
+      "risk_code_as_printed": "021041",
+      "serial": "a)",
+      "group": "Theaters, Auditorium and Cinema Halls",
+      "description": "Height not exceeding 22 m and span not exceeding 10 m",
+      "printed": [
+        "021041",
+        "a)",
+        "Height not exceeding 22 m and span not exceeding 10 m",
+        "2.00",
+        "0.02",
+        "3,000/-",
+        "10,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-016",
+      "row": 16,
+      "risk_code": "022043",
+      "risk_code_as_printed": "022043",
+      "serial": "b)",
+      "group": "Theaters, Auditorium and Cinema Halls",
+      "description": "Height not exceeding 22 m and span exceeding 10 m",
+      "printed": [
+        "022043",
+        "b)",
+        "Height not exceeding 22 m and span exceeding 10 m",
+        "2.00",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-017",
+      "row": 17,
+      "risk_code": "023063",
+      "risk_code_as_printed": "023063",
+      "serial": "c)",
+      "group": "Theaters, Auditorium and Cinema Halls",
+      "description": "Height exceeding 22 m and span not exceeding 10 m",
+      "printed": [
+        "023063",
+        "c)",
+        "Height exceeding 22 m and span not exceeding 10 m",
+        "2.25",
+        "0.03",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.25",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-018",
+      "row": 18,
+      "risk_code": "024073",
+      "risk_code_as_printed": "024073",
+      "serial": "d)",
+      "group": "Theaters, Auditorium and Cinema Halls",
+      "description": "Height exceeding 22 m and span exceeding 10 m",
+      "printed": [
+        "024073",
+        "d)",
+        "Height exceeding 22 m and span exceeding 10 m",
+        "2.50",
+        "0.03",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-020",
+      "row": 20,
+      "risk_code": "031061",
+      "risk_code_as_printed": "031061",
+      "serial": "a)",
+      "group": "Factory sheds, Warehouses, Cold storages, Hangars",
+      "description": "Other than RCC construction",
+      "printed": [
+        "031061",
+        "a)",
+        "Other than RCC construction",
+        "2.25",
+        "0.02",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.25",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-021",
+      "row": 21,
+      "risk_code": "032041",
+      "risk_code_as_printed": "032041",
+      "serial": "b)",
+      "group": "Factory sheds, Warehouses, Cold storages, Hangars",
+      "description": "RCC",
+      "printed": [
+        "032041",
+        "b)",
+        "RCC",
+        "2.00",
+        "0.02",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-022",
+      "row": 22,
+      "risk_code": "033051",
+      "risk_code_as_printed": "033051",
+      "serial": "c)",
+      "group": "Factory sheds, Warehouses, Cold storages, Hangars",
+      "description": "Hangars having walls of I) RCC or ii) Rolled steel in 50 mm thick concrete or 100 mm thick masonry with panel walls of RCC, burnt bricks, stone or concrete bonded in cement and/or lime mortar and having roof of combination of RCC and GI/ Aluminium/AC Sheets on steel RCC framework.",
+      "printed": [
+        "033051",
+        "c)",
+        "Hangars having walls of I) RCC or ii) Rolled steel in 50 mm thick concrete or 100 mm thick masonry with panel walls of RCC, burnt bricks, stone or concrete bonded in cement and/or lime mortar and having roof of combination of RCC and GI/ Aluminium/AC Sheets on steel RCC framework.",
+        "2.125",
+        "0.02",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.125",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-024",
+      "row": 24,
+      "risk_code": "041072",
+      "risk_code_as_printed": "041072",
+      "serial": "a)",
+      "group": "Chimneys, Silos and Cooling Towers (other than hyperbolic or natural draught type) TV Towers",
+      "description": "Upto 15 m height and exceeding 10 m diameter.",
+      "printed": [
+        "041072",
+        "a)",
+        "Upto 15 m height and exceeding 10 m diameter.",
+        "2.50",
+        "0.025",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-025",
+      "row": 25,
+      "risk_code": "042115",
+      "risk_code_as_printed": "042115",
+      "serial": "b)",
+      "group": "Chimneys, Silos and Cooling Towers (other than hyperbolic or natural draught type) TV Towers",
+      "description": "Exceeding 15 m height and exceeding 10 m diameter.",
+      "printed": [
+        "042115",
+        "b)",
+        "Exceeding 15 m height and exceeding 10 m diameter.",
+        "3.50",
+        "0.04",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.50",
+        "additional_per_month_beyond_3": "0.04"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-026",
+      "row": 26,
+      "risk_code": "043128",
+      "risk_code_as_printed": "043128",
+      "serial": "c)",
+      "group": "Chimneys, Silos and Cooling Towers (other than hyperbolic or natural draught type) TV Towers",
+      "description": "Hyperbolic or Natural draught cooling tower",
+      "printed": [
+        "043128",
+        "c)",
+        "Hyperbolic or Natural draught cooling tower",
+        "4.00",
+        "0.105",
+        "1,00,000/-",
+        "2,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "4.00",
+        "additional_per_month_beyond_3": "0.105"
+      },
+      "excess": {
+        "normal": "100000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 33
+    },
+    {
+      "item_id": "CAR-029",
+      "row": 29,
+      "risk_code": "051042",
+      "risk_code_as_printed": "051042",
+      "serial": "a)",
+      "group": "Roads",
+      "description": "In townships only",
+      "printed": [
+        "051042",
+        "a)",
+        "In townships only",
+        "2.00",
+        "0.025",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-030",
+      "row": 30,
+      "risk_code": "052073",
+      "risk_code_as_printed": "052073",
+      "serial": "b)",
+      "group": "Roads",
+      "description": "In Plain Areas",
+      "printed": [
+        "052073",
+        "b)",
+        "In Plain Areas",
+        "2.50",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-031",
+      "row": 31,
+      "risk_code": "053095",
+      "risk_code_as_printed": "053095",
+      "serial": "c)",
+      "group": "Roads",
+      "description": "In Hilly/Ghat areas",
+      "printed": [
+        "053095",
+        "c)",
+        "In Hilly/Ghat areas",
+        "3.00",
+        "0.04",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.04"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Notes – 1. Where value of culverts and Road bridges does not exceed 20 % of the contract value, the same may be deemed as covered at the above rates. Where the value exceeds 20 %, the proposal shall be rated as per Tariff Item ‘Culverts and Canals’ (not involving works in water). 2. Where the tunnel value exceeds 10% of the contract value, a reference should be made to Tariff Advisory Committee (Engg. sub-committee) for rate of premium to be charged in addition to the above rates."
+      ],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-033",
+      "row": 33,
+      "risk_code": "061097",
+      "risk_code_as_printed": "061097",
+      "serial": "6",
+      "group": null,
+      "description": "Interior decoration works",
+      "printed": [
+        "061097",
+        "6",
+        "Interior decoration works",
+        "3.00",
+        "0.10",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-034",
+      "row": 34,
+      "risk_code": "071042",
+      "risk_code_as_printed": "071042",
+      "serial": "7",
+      "group": null,
+      "description": "Runways, Aprons and Air Taxiways at Airports.",
+      "printed": [
+        "071042",
+        "7",
+        "Runways, Aprons and Air Taxiways at Airports.",
+        "2.00",
+        "0.025",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-036",
+      "row": 36,
+      "risk_code": "081073",
+      "risk_code_as_printed": "081073",
+      "serial": "a)",
+      "group": "Flyovers on Land",
+      "description": "Span not exceeding 15 m",
+      "printed": [
+        "081073",
+        "a)",
+        "Span not exceeding 15 m",
+        "2.50",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-037",
+      "row": 37,
+      "risk_code": "082095",
+      "risk_code_as_printed": "082095",
+      "serial": "b)",
+      "group": "Flyovers on Land",
+      "description": "Span exceeding 15 m",
+      "printed": [
+        "082095",
+        "b)",
+        "Span exceeding 15 m",
+        "3.00",
+        "0.04",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.04"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-039",
+      "row": 39,
+      "risk_code": "091073",
+      "risk_code_as_printed": "091073",
+      "serial": "a)",
+      "group": "Subways on Land",
+      "description": "Width not exceeding 15 m",
+      "printed": [
+        "091073",
+        "a)",
+        "Width not exceeding 15 m",
+        "2.50",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-040",
+      "row": 40,
+      "risk_code": "092095",
+      "risk_code_as_printed": "092095",
+      "serial": "b)",
+      "group": "Subways on Land",
+      "description": "Width exceeding 15 m",
+      "printed": [
+        "092095",
+        "b)",
+        "Width exceeding 15 m",
+        "3.00",
+        "0.04",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.04"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Delhi Metro Project was rated under ‘ Subway on land’. Also it was agreed to provide cover against earthquake, fire and shock risks on a first loss basis as per tariff. The insured’s request for Design defect cover on first loss basis was not agreed to - Engg/ Gen-24 / VIII dated 28.12.01"
+      ],
+      "warnings": [],
+      "page": 34
+    },
+    {
+      "item_id": "CAR-044",
+      "row": 44,
+      "risk_code": "101096",
+      "risk_code_as_printed": "101096",
+      "serial": "a)",
+      "group": "Road bridges on land made of",
+      "description": "Steel",
+      "printed": [
+        "101096",
+        "a)",
+        "Steel",
+        "3.00",
+        "0.05",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-045",
+      "row": 45,
+      "risk_code": "102116",
+      "risk_code_as_printed": "102116",
+      "serial": "b)",
+      "group": "Road bridges on land made of",
+      "description": "RCC or Pre-stressed concrete",
+      "printed": [
+        "102116",
+        "b)",
+        "RCC or Pre-stressed concrete",
+        "3.50",
+        "0.05",
+        "10,000/-",
+        "40,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.50",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-046",
+      "row": 46,
+      "risk_code": "103136",
+      "risk_code_as_printed": "103136",
+      "serial": "c)",
+      "group": "Road bridges on land made of",
+      "description": "Other materials",
+      "printed": [
+        "103136",
+        "c)",
+        "Other materials",
+        "5.00*",
+        "0.10*",
+        "20,000/-",
+        "80,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "5.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "20000",
+        "aog_major_perils_collapse": "80000",
+        "currency": "INR"
+      },
+      "provisional": true,
+      "instruction": null,
+      "notes": [
+        "* Provisional rates, reference to be made to TAC for final rate quotation."
+      ],
+      "warnings": [
+        "the tariff marks this rate as provisional, with reference to TAC for the final rate"
+      ],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-049",
+      "row": 49,
+      "risk_code": "111127",
+      "risk_code_as_printed": "111127",
+      "serial": "11",
+      "group": null,
+      "description": "Bridges on rivers/creeks, Dams/Coffer dams, Aqua ducts, Via ducts, Barrages, Weir cum cause way, Structures/works in water",
+      "printed": [
+        "111127",
+        "11",
+        "Bridges on rivers/creeks, Dams/Coffer dams, Aqua ducts, Via ducts, Barrages, Weir cum cause way, Structures/works in water",
+        "6.00",
+        "0.10",
+        "1,50,000/-",
+        "5,00,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "6.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "150000",
+        "aog_major_perils_collapse": "500000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Note - In respect of bridges, the above rates will be applicable only when both sub- structure and super-structure are covered. Otherwise 50% loading shall be applicable on the CAR rate and excess shall be 1.5 times the tariff excess. Engg/Gen-24/2003-12 dated 7th April, 2003"
+      ],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-052",
+      "row": 52,
+      "risk_code": "121093",
+      "risk_code_as_printed": "121093",
+      "serial": "a)",
+      "group": "(I) Reservoirs/Tanks of materials (Other than steel)",
+      "description": "Surface and under ground",
+      "printed": [
+        "121093",
+        "a)",
+        "Surface and under ground",
+        "3.00",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-053",
+      "row": 53,
+      "risk_code": "122115",
+      "risk_code_as_printed": "122115",
+      "serial": "b)",
+      "group": "(I) Reservoirs/Tanks of materials (Other than steel)",
+      "description": "Overhead",
+      "printed": [
+        "122115",
+        "b)",
+        "Overhead",
+        "3.50",
+        "0.04",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.50",
+        "additional_per_month_beyond_3": "0.04"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-055",
+      "row": 55,
+      "risk_code": "123062",
+      "risk_code_as_printed": "123062",
+      "serial": "a)",
+      "group": "(II) Reservoirs/Tanks of steel",
+      "description": "Surface and under ground",
+      "printed": [
+        "123062",
+        "a)",
+        "Surface and under ground",
+        "2.25",
+        "0.025",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.25",
+        "additional_per_month_beyond_3": "0.025"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-056",
+      "row": 56,
+      "risk_code": "124073",
+      "risk_code_as_printed": "124073",
+      "serial": "b)",
+      "group": "(II) Reservoirs/Tanks of steel",
+      "description": "Overhead",
+      "printed": [
+        "124073",
+        "b)",
+        "Overhead",
+        "2.50",
+        "0.03",
+        "5,000/-",
+        "20,000/-"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "5000",
+        "aog_major_perils_collapse": "20000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 35
+    },
+    {
+      "item_id": "CAR-059",
+      "row": 59,
+      "risk_code": "132167",
+      "risk_code_as_printed": "132167",
+      "serial": "I",
+      "group": "Tunnels and/or other civil constructions therein",
+      "description": "Below water",
+      "printed": [
+        "132167",
+        "I",
+        "Below water",
+        "10.00",
+        "0.10",
+        "4,00,000",
+        "8,00,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "10.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "400000",
+        "aog_major_perils_collapse": "800000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-060",
+      "row": 60,
+      "risk_code": "131157",
+      "risk_code_as_printed": "131157",
+      "serial": "II",
+      "group": "Tunnels and/or other civil constructions therein",
+      "description": "Others",
+      "printed": [
+        "131157",
+        "II",
+        "Others",
+        "7.00",
+        "0.10",
+        "2,00,000",
+        "5,00,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "7.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "200000",
+        "aog_major_perils_collapse": "500000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Laying of oil/gas pipelines – Deleted vide Engg/Gen10/2002-27 30th December, 2002 & included under EAR policy"
+      ],
+      "warnings": [],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-063",
+      "row": 63,
+      "risk_code": "151043",
+      "risk_code_as_printed": "151043",
+      "serial": "--",
+      "group": "Water supply",
+      "description": "Water Supply Installations for housing colonies including pump house with pumps, valves and piping and water supply lines but excluding water storage tanks",
+      "printed": [
+        "151043",
+        "--",
+        "Water Supply Installations for housing colonies including pump house with pumps, valves and piping and water supply lines but excluding water storage tanks",
+        "2.00",
+        "0.03",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Note - Laying of Water Pipelines Water Supply Scheme - to be rated as per EAR tariff (Cir. No. EAR/45/97-16 dated 11-6-97)"
+      ],
+      "warnings": [],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-066",
+      "row": 66,
+      "risk_code": "161043",
+      "risk_code_as_printed": "161043",
+      "serial": "--",
+      "group": "Sewage disposal",
+      "description": "System for Housing Colonies including Pump house with pump, sewage treatment Plant, holding ponds, sewer/ drainage lines and storm water drains & Channels",
+      "printed": [
+        "161043",
+        "--",
+        "System for Housing Colonies including Pump house with pump, sewage treatment Plant, holding ponds, sewer/ drainage lines and storm water drains & Channels",
+        "2.00",
+        "0.03",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-067",
+      "row": 67,
+      "risk_code": null,
+      "risk_code_as_printed": "",
+      "serial": "16 B",
+      "group": null,
+      "description": "Refurbishment of existing Sewage Systems Engg/Gen-24/VII/2002-22 3 0th December, 2002",
+      "printed": [
+        "",
+        "16 B",
+        "Refurbishment of existing Sewage Systems Engg/Gen-24/VII/2002-22 3 0th December, 2002",
+        "2.50",
+        "0.05",
+        "1,00,000",
+        "2,00,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "100000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the tariff prints no clean risk code for this row"
+      ],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-068",
+      "row": 68,
+      "risk_code": "171073",
+      "risk_code_as_printed": "171073",
+      "serial": "17",
+      "group": null,
+      "description": "Underground and overhead water storage tanks for residential/ comm.- ercial buildings and housing colonies",
+      "printed": [
+        "171073",
+        "17",
+        "Underground and overhead water storage tanks for residential/ comm.- ercial buildings and housing colonies",
+        "2.50",
+        "0.03",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.50",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 36
+    },
+    {
+      "item_id": "CAR-070",
+      "row": 70,
+      "risk_code": "181013",
+      "risk_code_as_printed": "181013",
+      "serial": "18",
+      "group": null,
+      "description": "Ground leveling and area reclamation work",
+      "printed": [
+        "181013",
+        "18",
+        "Ground leveling and area reclamation work",
+        "1.00",
+        "0.03",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-071",
+      "row": 71,
+      "risk_code": "191011",
+      "risk_code_as_printed": "191011",
+      "serial": "19",
+      "group": null,
+      "description": "Fixing of pre-cast RCC Parts for buildings, const- ruction of compound wall and weather sheds for existing building/ apartments",
+      "printed": [
+        "191011",
+        "19",
+        "Fixing of pre-cast RCC Parts for buildings, const- ruction of compound wall and weather sheds for existing building/ apartments",
+        "1.00",
+        "0.02",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.00",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-072",
+      "row": 72,
+      "risk_code": "201011",
+      "risk_code_as_printed": "201011",
+      "serial": "20",
+      "group": null,
+      "description": "Other sundry works for residential/ commercial buildings like water proofing plastering of walls",
+      "printed": [
+        "201011",
+        "20",
+        "Other sundry works for residential/ commercial buildings like water proofing plastering of walls",
+        "1.00",
+        "0.02",
+        "3,000",
+        "10,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "1.00",
+        "additional_per_month_beyond_3": "0.02"
+      },
+      "excess": {
+        "normal": "3000",
+        "aog_major_perils_collapse": "10000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-073",
+      "row": 73,
+      "risk_code": "211137",
+      "risk_code_as_printed": "211137",
+      "serial": "21",
+      "group": null,
+      "description": "All other risks not covered above",
+      "printed": [
+        "211137",
+        "21",
+        "All other risks not covered above",
+        "5.00*",
+        "0.10*",
+        "20,000*",
+        "80,000*"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "5.00",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "20000",
+        "aog_major_perils_collapse": "80000",
+        "currency": "INR"
+      },
+      "provisional": true,
+      "instruction": null,
+      "notes": [],
+      "warnings": [
+        "the excess carries a footnote in the tariff; see the notes",
+        "the tariff marks this rate as provisional, with reference to TAC for the final rate"
+      ],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-074",
+      "row": 74,
+      "risk_code": "221089",
+      "risk_code_as_printed": "221089",
+      "serial": "22",
+      "group": null,
+      "description": "Under ground cable ducting",
+      "printed": [
+        "221089",
+        "22",
+        "Under ground cable ducting",
+        "2.75",
+        "0.50",
+        "20,000",
+        "80,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.75",
+        "additional_per_month_beyond_3": "0.50"
+      },
+      "excess": {
+        "normal": "20000",
+        "aog_major_perils_collapse": "80000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-075",
+      "row": 75,
+      "risk_code": "231128",
+      "risk_code_as_printed": "231128",
+      "serial": "23",
+      "group": null,
+      "description": "Natural Draught Cooling Towers",
+      "printed": [
+        "231128",
+        "23",
+        "Natural Draught Cooling Towers",
+        "4.00",
+        "0.105",
+        "1,00,000",
+        "2,00,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "4.00",
+        "additional_per_month_beyond_3": "0.105"
+      },
+      "excess": {
+        "normal": "100000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-076",
+      "row": 76,
+      "risk_code": "241116",
+      "risk_code_as_printed": "241116",
+      "serial": "24",
+      "group": null,
+      "description": "Pile Foundations alone in respect of buildings & other structures",
+      "printed": [
+        "241116",
+        "24",
+        "Pile Foundations alone in respect of buildings & other structures",
+        "3.50",
+        "0.05",
+        "1,00,000",
+        "2,00,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.50",
+        "additional_per_month_beyond_3": "0.05"
+      },
+      "excess": {
+        "normal": "100000",
+        "aog_major_perils_collapse": "200000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-077",
+      "row": 77,
+      "risk_code": "251087",
+      "risk_code_as_printed": "251087",
+      "serial": "25",
+      "group": null,
+      "description": "Canals/ culverts (Not involving works under water)",
+      "printed": [
+        "251087",
+        "25",
+        "Canals/ culverts (Not involving works under water)",
+        "2.75",
+        "0.10",
+        "20,000",
+        "80,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "2.75",
+        "additional_per_month_beyond_3": "0.10"
+      },
+      "excess": {
+        "normal": "20000",
+        "aog_major_perils_collapse": "80000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [
+        "Note - Refer Item -5 (Roads) for canals / culverts forming part of the Road construction"
+      ],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-079",
+      "row": 79,
+      "risk_code": "260000",
+      "risk_code_as_printed": "260000",
+      "serial": "26",
+      "group": null,
+      "description": "Railway Gauge conversion (Meter gauge to Broad gauge) Laying of Railway Track ENGG/Gen-24/2002-3 29th January,2002",
+      "printed": [
+        "260000",
+        "26",
+        "Railway Gauge conversion (Meter gauge to Broad gauge) Laying of Railway Track ENGG/Gen-24/2002-3 29th January,2002",
+        "3.00",
+        "0.03",
+        "10,000",
+        "40,000"
+      ],
+      "status": "RATED",
+      "rates": {
+        "minimum_first_3_months": "3.00",
+        "additional_per_month_beyond_3": "0.03"
+      },
+      "excess": {
+        "normal": "10000",
+        "aog_major_perils_collapse": "40000",
+        "currency": "INR"
+      },
+      "provisional": false,
+      "instruction": null,
+      "notes": [],
+      "warnings": [],
+      "page": 37
+    },
+    {
+      "item_id": "CAR-080",
+      "row": 80,
+      "risk_code": "270000",
+      "risk_code_as_printed": "270000",
+      "serial": "27",
+      "group": null,
+      "description": "Acquaculture Project: Laying of HDPE Pipes/Accessories for Sea Water Intake Systems for Acquaculture Project - to be rated as “Works in Water”",
+      "printed": [
+        "270000",
+        "27",
+        "Acquaculture Project: Laying of HDPE Pipes/Accessories for Sea Water Intake Systems for Acquaculture Project - to be rated as “Works in Water”"
+      ],
+      "status": "REFER",
+      "rates": null,
+      "excess": null,
+      "provisional": false,
+      "instruction": "Acquaculture Project: Laying of HDPE Pipes/Accessories for Sea Water Intake Systems for Acquaculture Project - to be rated as “Works in Water”",
+      "notes": [
+        "Note - Circular No Engg/Gen-24/2000-2 dtd 29-3-2000 - By this decision, it is allowed to cover the ‘Exclusion-C-Section-1’ which excludes losses arising out of ‘breakage of glass’ among other things as indicated in the exclusion-c) by payment of additional premium. CAR rate so worked out as per tariff provision should be loaded by 25 % Excess on glass items shall be 10% of aggregate Sum Insured of all glass items."
+      ],
+      "warnings": [],
+      "page": 37
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+sheet_row,pincode,district,eq_zone,state,reason
+6,845401,EAST CHAMPARAN,Zone II,0.5,state is not text
+7,845401,EAST CHAMPARAN,Zone II,0.25,state is not text
+8,845401,EAST CHAMPARAN,Zone II,0.01,state is not text
+9,845401,EAST CHAMPARAN,Zone II,0.05,state is not text
+104915,524222,NELLORE,Zone IV,,state is not text
+129780,401305,401305,#N/A,#N/A,"EQ zone is not Zone I, II, III, or IV"

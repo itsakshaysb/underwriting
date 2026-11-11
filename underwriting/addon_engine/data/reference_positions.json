@@ -1,0 +1,591 @@
+{
+  "source": {
+    "document": "master-files/EAR CAR Addons EQ Rate.xlsx",
+    "note": "Reference only. These are the add-on positions generally given. Agreed and not agreed positions change from case to case."
+  },
+  "EAR": [
+    {
+      "cover": "Testing Period",
+      "remark": "Agreed for brand new electro- mechanical equipments",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A2"
+    },
+    {
+      "cover": "Third Party Liability with Cross liability",
+      "remark": "Agreed upto 10% of the project cost including EMC period",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A3"
+    },
+    {
+      "cover": "Third Party Liability with cross liability during extended Maintenance",
+      "remark": "Agreed upto 10% of the project cost including EMC period",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A4"
+    },
+    {
+      "cover": "Pro rata extension due to any reason",
+      "remark": "Agreed for Pro-rata extension of policy subject to claims ratio less than 60% and extended in time. This is agreed for 6 months period",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A5"
+    },
+    {
+      "cover": "Removal of Debris including external/foreign debris and dewatering expense",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A6"
+    },
+    {
+      "cover": "Cover for offsite storage/fabrication",
+      "remark": "Agreed upto INR 5Crs in aggregate subject to forming part of total project cost and locations are within India only.",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A7"
+    },
+    {
+      "cover": "Design defect - DE3",
+      "remark": "Agreed for DE3 for Civil works and DE4 for new electromechanical works",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A8"
+    },
+    {
+      "cover": "Design defect - DE4",
+      "remark": "Agreed for DE3 for Civil works and DE4 for new electromechanical works",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A9"
+    },
+    {
+      "cover": "50/50 Clause",
+      "remark": "Agreed subject to marine premium placed with us",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A10"
+    },
+    {
+      "cover": "72 hrs. Clause",
+      "remark": "Agreed for AOG perils",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A11"
+    },
+    {
+      "cover": "Escalation Costs",
+      "remark": "Agreed upto 10% of the project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A12"
+    },
+    {
+      "cover": "Additional Customs Duty",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A13"
+    },
+    {
+      "cover": "Loss minimization expenses",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A14"
+    },
+    {
+      "cover": "Extended Maintenance Cover",
+      "remark": "Agreed EMC 24 months",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A15"
+    },
+    {
+      "cover": "Expediting cost including Air Freight and Express Freight",
+      "remark": "We agreed for Expediting cost including Air Freight and Express Freight upto 30% of the net claim amount",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A16"
+    },
+    {
+      "cover": "Deliberate Damage",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "EAR Addone",
+      "cell": "A17"
+    },
+    {
+      "cover": "Temporary Repairs",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A18"
+    },
+    {
+      "cover": "Leased Equipment Rental Costs",
+      "remark": "Please confirm insurable interest",
+      "position": "REFER",
+      "sheet": "EAR Addone",
+      "cell": "A19"
+    },
+    {
+      "cover": "No-Control Clause",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "EAR Addone",
+      "cell": "A20"
+    },
+    {
+      "cover": "Involuntary Betterment",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "EAR Addone",
+      "cell": "A21"
+    },
+    {
+      "cover": "Obsolete Parts/Equipment",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "EAR Addone",
+      "cell": "A22"
+    },
+    {
+      "cover": "Professional Fees",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A23"
+    },
+    {
+      "cover": "Waiver of Contribution Clause",
+      "remark": "Restricted between contractor & Principal",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A24"
+    },
+    {
+      "cover": "Waiver of subrogation clause",
+      "remark": "Restricted between contractor & Principal",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A25"
+    },
+    {
+      "cover": "On Account Payment Clause",
+      "remark": "On account payment clause agreed subject to recommendation from surveyor and consent of insurer at time of claim",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A26"
+    },
+    {
+      "cover": "Put to Use",
+      "remark": "Agreed for Put to use clause for 3 months As per MR 116 wordings",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A27"
+    },
+    {
+      "cover": "Continuity of Coverage during construction phase for items/units/zones/blocks tested and commissioned and ending post integrated testing of entire power plant",
+      "remark": "As per Put to use clause mentioned above",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A28"
+    },
+    {
+      "cover": "Loss payee/agreed bank clause",
+      "remark": "Agreed on named basis",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A29"
+    },
+    {
+      "cover": "Free Issue material cost to be added in Sum Insured definition",
+      "remark": "Agreed subject to value is included under total project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A30"
+    },
+    {
+      "cover": "Salvage disposal cost",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "EAR Addone",
+      "cell": "A31"
+    },
+    {
+      "cover": "Property beloning to or held in care, custody or control of the insured/free issue material",
+      "remark": "Agreed subject to value is included under total project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A32"
+    },
+    {
+      "cover": "Nominated Surveyor's Clause",
+      "remark": "To be checked with claims team",
+      "position": "REFER",
+      "sheet": "EAR Addone",
+      "cell": "A33"
+    },
+    {
+      "cover": "Civil Engineering Clause",
+      "remark": "Agreed as per tariff",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A34"
+    },
+    {
+      "cover": "CPM Cover",
+      "remark": "Agreed AOA:AOY 25lacs",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A35"
+    },
+    {
+      "cover": "Owner Surrounding Property with FLEXA",
+      "remark": "Agreed upto 10% of the project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A36"
+    },
+    {
+      "cover": "Temporary access roads/paths/Structure",
+      "remark": "Temporary access road covered subject to forming part of project cost (wording as per temporary access road clause under tariff)",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A37"
+    },
+    {
+      "cover": "Cost of claim preparation",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A38"
+    },
+    {
+      "cover": "Cessation of work clause",
+      "remark": "Agreed for 60 days in aggregate subject to not done by insured own employees. The same needs to be informed to insurance company on time.",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A39"
+    },
+    {
+      "cover": "Multiple Insured clause",
+      "remark": "Agreed on named basis",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A40"
+    },
+    {
+      "cover": "Additional insured clause",
+      "remark": "Agreed on named basis",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A41"
+    },
+    {
+      "cover": "Waiver of FIR",
+      "remark": "To be checked with claims team",
+      "position": "REFER",
+      "sheet": "EAR Addone",
+      "cell": "A42"
+    },
+    {
+      "cover": "Local Authority Clause",
+      "remark": "Agreed",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A43"
+    },
+    {
+      "cover": "Loss of plans, Drawings, Documents and computer records",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A44"
+    },
+    {
+      "cover": "Automatic reinstatement clause upto 10% SI of project SI",
+      "remark": "Free Automatic Reinstatement Cover- up to 10% of PSI",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A45"
+    },
+    {
+      "cover": "Premium adjustment and refund clause",
+      "remark": "Agreed as per tariff wordings",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A46"
+    },
+    {
+      "cover": "Non vitiation clause",
+      "remark": "Agreed to cover lender's interest subject to detail of lender is provided",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A47"
+    },
+    {
+      "cover": "Amendment in Fire fighting endoresement",
+      "remark": "Agreed as per tariff wordings",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A48"
+    },
+    {
+      "cover": "Vibration, Removal Or Weakening Of Support Cover",
+      "remark": "MR 120 applicable . AOA- AOY limit 5% of section -2 sum insured with applicable policy deductible.",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A50"
+    },
+    {
+      "cover": "Project Period",
+      "remark": "Project will be held covered under project policy until issuance of provisional or final taken over certificate by the principal OR expiry of policy period, whichever is earlier.",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "EAR Addone",
+      "cell": "A52"
+    }
+  ],
+  "CAR": [
+    {
+      "cover": "Design Defect Cover:-DE-3 & DE-4",
+      "remark": "Agreed for DE3 for Civil works and DE4 for new electromechanical works",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A2"
+    },
+    {
+      "cover": "Extended Maintenance Period",
+      "remark": "EMP - Agreed for 36 months",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A3"
+    },
+    {
+      "cover": "Escalation-30%",
+      "remark": "Agreed upto 30% of the project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A4"
+    },
+    {
+      "cover": "Waiver of subrogation clause",
+      "remark": "Restricted between contractor & Principal",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A5"
+    },
+    {
+      "cover": "OSP With FLEXA- up to 10% of PSI",
+      "remark": "OSP With FLEXA- up to 10% of PSI",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A6"
+    },
+    {
+      "cover": "50:50 Clause",
+      "remark": "Agreed subject to marine premium placed with us",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A7"
+    },
+    {
+      "cover": "72 Hours Clause For AOG Perils",
+      "remark": "Agreed for AOG perils",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A8"
+    },
+    {
+      "cover": "Free Automatic Reinstatement Cover- up to 10% of PSI",
+      "remark": "Free Automatic Reinstatement Cover- up to 10% of PSI",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A9"
+    },
+    {
+      "cover": "Prfessional Fees- up to 5 Crs",
+      "remark": "Professional fees covered upto INR 1 Cr AOA & INR 5 Crs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A10"
+    },
+    {
+      "cover": "Claim Preparation Cost",
+      "remark": "Claim preparation covered upto 30% of admissible claim amount subject to maximum of INR 5 Crs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A11"
+    },
+    {
+      "cover": "Waiver of Contribution Clause",
+      "remark": "Restricted between contractor & Principal",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A12"
+    },
+    {
+      "cover": "Additional Custom Duty",
+      "remark": "ACD covered upto INR 5 Crs AOA & INR 10 Crs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A13"
+    },
+    {
+      "cover": "Expediting cost incl. air freight & express freight- up to 30% of net claim amount",
+      "remark": "We agreed for Expediting cost including Air Freight and Express Freight upto 30% of the net claim amount",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A14"
+    },
+    {
+      "cover": "Loss minimization expenses covered upto",
+      "remark": "Agreed AOA:AOY 5CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A15"
+    },
+    {
+      "cover": "Cover for offsite storage covered upto",
+      "remark": "Agreed upto INR 5Crs AOA & INR 25Crs in aggregate subject to forming part of total project cost and locations are within India only.",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A16"
+    },
+    {
+      "cover": "Valuable Documents Cover",
+      "remark": "Agreed upto 50 Lakhs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A17"
+    },
+    {
+      "cover": "Insured Contract Works Takenover OR Put into",
+      "remark": "Agreed for Put to use clause for 6 months As per MR 116 wordings",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A18"
+    },
+    {
+      "cover": "TPL Cover With Cross Liability Extension within Geographical Limit Of India- 25 Crs",
+      "remark": "Agreed AOA:AOY25CRS",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A20"
+    },
+    {
+      "cover": "Error & Omissions",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "CAR Addone",
+      "cell": "A21"
+    },
+    {
+      "cover": "Additional testing period for electromechanical work as involved",
+      "remark": "Agreed for testing period cover for one month for brand new electro-mechanical equipment",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A22"
+    },
+    {
+      "cover": "Debris Removal limit per occurrence and in Aggregate- 10 Crs",
+      "remark": "ROD covered upto INR 5 Crs AOA & INR 10 Crs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A23"
+    },
+    {
+      "cover": "Maintenance Cover-60 Months",
+      "remark": "EMP - Agreed for 36 months (AS ABOVE)",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A24"
+    },
+    {
+      "cover": "Non Vitiation clause",
+      "remark": "Agreed to cover lender's interest subject to detail of lender is provided",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A25"
+    },
+    {
+      "cover": "Cessation of works",
+      "remark": "Agreed to cover lender's interest subject to detail of lender is provided",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A26"
+    },
+    {
+      "cover": "Nominated adjustors clause covered subject to Loss adjustors names to be agreed upon",
+      "remark": "As per mutual consent with claims team before risk binding",
+      "position": "REFER",
+      "sheet": "CAR Addone",
+      "cell": "A27"
+    },
+    {
+      "cover": "Free Issue of material covered subejct to same is part of project SI",
+      "remark": "Agreed subject to value is included under total project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A28"
+    },
+    {
+      "cover": "CPM covered upto INR 25 Lakhs subejct to same is part of project SI",
+      "remark": "Agreed AOA:AOY 25lacs",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A29"
+    },
+    {
+      "cover": "On account payment upto 60% of the net claimed amount - Covered subject to claim is admissible and surveyors recommendation",
+      "remark": "On account payment clause agreed subject to recommendation from surveyor and consent of insurer at time of claim",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A30"
+    },
+    {
+      "cover": "Temporary building / structure / shed / site office, camp & stores at site, Furniture and office equipment, Shuttering and Scaffolding Materials and Accessories covered subejct to same is part of project sum insured with road section warranty and Basis of claim settlement on Market Value Basis",
+      "remark": "Agreed subject to value is included under total project cost",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A31"
+    },
+    {
+      "cover": "Sound/Undamaged Property Destruction",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "CAR Addone",
+      "cell": "A32"
+    },
+    {
+      "cover": "Public Authority clause",
+      "remark": "Civil authority clause agreed upto INR 10 Crs in aggregate",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A33"
+    },
+    {
+      "cover": "Salvage Disposal",
+      "remark": "Not agreed",
+      "position": "NOT_AGREED",
+      "sheet": "CAR Addone",
+      "cell": "A34"
+    },
+    {
+      "cover": "Temporary Access roads with PUT to USE",
+      "remark": "Temporary access road covered subject to forming part of project cost (wording as per temporary access road clause under tariff)",
+      "position": "AGREED_WITH_TERMS",
+      "sheet": "CAR Addone",
+      "cell": "A35"
+    },
+    {
+      "cover": "Waiver of FIR & Final Report for theft & Burgalry Claims up to Rs. 15.00 lacs",
+      "remark": "To be agreed by claims team",
+      "position": "REFER",
+      "sheet": "CAR Addone",
+      "cell": "A36"
+    }
+  ]
+}

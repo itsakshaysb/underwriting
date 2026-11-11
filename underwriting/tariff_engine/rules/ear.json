@@ -20,10 +20,11 @@
     "calculation_method": "jurisdiction_india",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 3,
       "section": "1. Jurisdiction",
       "excerpt": "This applies to all Risks located in India.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -104,10 +105,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 7,
       "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
       "excerpt": "Earthquake cover could be granted on first loss basis with Sum Insured limits of 20% (OR 10%) of the total Sum Insured at the rates of 50 % (OR 40 %) of the tariff rate calculated on the total sum insured.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The clause offers 20% or 10% of sum insured at 50% or 40% of the tariff rate. It does not say which alternative applies."
@@ -138,10 +140,11 @@
     "calculation_method": "escalation_chargeable_base",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 14,
       "section": "19. ESCALATION PROVISION",
       "excerpt": "the escalation limit shall be expressed in percentage",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -170,10 +173,11 @@
     "calculation_method": "percent_of_claim_with_minimum",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "6. Storage Risks at the Fabricator's Premises/Workshop",
       "excerpt": "Storage Rate Rs. 0.30 per mille per month or part thereof Excess 10 % claim amount subject to minimum of Rs. 5000 per claim during storage",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -195,10 +199,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "6. Storage Risks at the Fabricator's Premises/Workshop",
       "excerpt": "Storage Rate Rs. 0.30 per mille per month or part thereof",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The storage rate is Rs 0.30 per mille per month or part thereof, but the clause does not name the amount the rate is applied to. It is not the CAR per-annum storage rate."
@@ -266,11 +271,12 @@
     "calculation_method": "higher_excess_discount",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 10,
       "section": "Higher Excess",
       "excerpt": "both for normal and testing period at the same time",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002"
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -362,16 +368,17 @@
     "calculation_method": "large_project_net_rate",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 82,
       "section": "ANNEXURE – I : NORMS FOR RATING OF LARGE MCE/EAR/SCE/CAR PROJECTS",
       "excerpt": "Above 100 Crores & upto 350 Crs. 10",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "Above 350 Crs. & upto 700 Crs. 15",
         "Above 700 Crs. & upto 1500 Crs. 22",
         "No Volume discount should be granted for projects with Sum Insured upto Rs. 100 Crores.",
         "upto 1500 Crs. 22 ½"
-      ]
+      ],
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -399,10 +406,11 @@
     "calculation_method": "percent_premium_and_excess",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 15,
       "section": "AIR FREIGHT ONLY",
       "excerpt": "Rate 5 % on the amount of indemnity selected Excess 5 % of the Air Freight incurred per claim, in addition to policy Excess.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -433,13 +441,14 @@
     "calculation_method": "percent_premium_and_excess",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 15,
       "section": "23. ADDITIONAL CUSTOMS DUTY",
       "excerpt": "cannot be reinstated in the event of loss.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "2 % to be charged on the Additional Customs Duty amount selected."
-      ]
+      ],
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -465,37 +474,77 @@
     "calculation_method": "tpl_limit",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 12,
       "section": "THIRD PARTY LIABILITY COVER",
       "excerpt": "completely erected value of the project or Rs.10 Crores whichever is lower",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
-    "required_inputs": [],
+    "required_inputs": [
+      "surrounding_property_limit",
+      "sum_insured"
+    ],
     "rate_or_factor": {
-      "factor_of_basic_rate": "0.50"
+      "factor_of_basic_rate": "0.50",
+      "limit_input": "surrounding_limit",
+      "limit_name": "surrounding_property_limit"
     },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "Half the EAR/SCE rate is charged on the limit selected for the surrounding property."
+    ],
     "rule_id": "ear_surrounding_property",
     "policy_type": "EAR",
     "topic": "surrounding_property",
-    "calculation_method": "recorded_only",
+    "calculation_method": "rate_on_limit",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
-      "section": "SURROUNDING PROPERTY OF THE INSURED",
+      "page": 13,
+      "section": "18. SURROUNDING PROPERTY OF THE INSURED",
       "excerpt": "For covering the specified surrounding property of the Insured the rate applicable will be 50 % of the EAR/SCE rate and should be charged on the limit of sum Insured selected for surrounding property.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
-    "verification_status": "NEEDS_REVIEW",
-    "review_reason": "The factor is half the EAR/SCE rate on the selected limit. The basic rate schedule was not reliably extracted, so no premium is calculated."
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [
+      "debris_removal_limit",
+      "sum_insured"
+    ],
+    "rate_or_factor": {
+      "factor_of_basic_rate": "1",
+      "limit_input": "debris_limit",
+      "limit_name": "debris_removal_limit"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "The EAR/SCE rate is charged on the limit fixed for clearance and removal of debris."
+    ],
+    "rule_id": "ear_debris_removal",
+    "policy_type": "EAR",
+    "topic": "debris_removal",
+    "calculation_method": "rate_on_limit",
+    "source_reference": {
+      "document": "master-files/EAR.DOC",
+      "page": 12,
+      "section": "13. CLEARANCE AND REMOVAL OF DEBRIS",
+      "excerpt": "The rate applicable for Storage-cum Erection cover is to be charged on",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
+    },
+    "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
@@ -514,10 +563,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 5,
       "section": "8. ADDITIONAL RATE FOR DISMANTLING COVER",
       "excerpt": "60 % of the total SCE Rate irrespective of the period for Dismantling.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The 60% factor is explicit, but it applies to the EAR/SCE rate excluding testing and earthquake extras, and that rate schedule was not reliably extracted."
@@ -540,36 +590,59 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 6,
       "section": "8. ADDITIONAL RATE FOR DISMANTLING COVER",
       "excerpt": "if the risk of testing is to be covered for such second hand machinery and/or equipment, the additional minimum rate will be Re. 0.50 per mille per month or part thereof. No volume discount is applicable on this additional rate for testing of second hand machinery.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The minimum testing rate is Re. 0.50 per mille per month or part thereof. The clause does not name the amount it is applied to."
   },
   {
-    "applicability_conditions": [],
-    "required_inputs": [],
+    "applicability_conditions": [
+      "Sum insured up to Rs 100 crore"
+    ],
+    "required_inputs": [
+      "tariff_risk_code",
+      "sum_insured",
+      "project_duration",
+      "testing_period"
+    ],
     "rate_or_factor": null,
-    "limits": null,
+    "limits": {
+      "maximum_sum_insured_inr": "1000000000"
+    },
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "The rate is per mille of the sum insured.",
+      "Column 4 covers the first month plus one month's testing, and applies for two months even where testing cover is not required.",
+      "Column 5 is charged for each of the next 10 months, and column 6 for each month beyond 12.",
+      "Column 7 is charged for each testing month beyond the first, in addition to the period rates, as the column headings state.",
+      "The policy period includes the testing period and is counted in whole months.",
+      "Above Rs 100 crore the rate is shown and the premium comes from the large-project annex."
+    ],
     "rule_id": "ear_basic_rate_schedule",
     "policy_type": "EAR",
     "topic": "basic_rate",
-    "calculation_method": "recorded_only",
+    "calculation_method": "schedule_basic_rate",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
-      "section": "5. RATE SCHEDULE",
+      "page": 4,
+      "section": "7. 'Erection All Risk' Rates; RATE SCHEDULE",
       "excerpt": "Column No.4 of Rate Schedule- Prescribes rate for first two months of the project period",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json",
+      "excerpts": [
+        "Rate for 1st Month + 1 month testing",
+        "for subsequent 10 months",
+        "for period exceeding 12 months",
+        "for testing period extension within policy period"
+      ]
     },
-    "verification_status": "SOURCE_UNCLEAR",
-    "review_reason": "The EAR text points at columns of the rate schedule. Those columns were not recovered as a reliable rate for a particular risk."
+    "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
@@ -586,10 +659,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "Duty In Case Of Overseas Consignments",
       "excerpt": "full rate applicable for Marine (imports).",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "NOT_IMPLEMENTED",
     "review_reason": "The marine import rate is named but no numeric rate is given in this clause."
@@ -642,11 +716,12 @@
     "calculation_method": "cpm_attachment_threshold",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 16,
       "section": "24. Construction Machinery Plants And Equipments",
       "excerpt": "Sum Insured of CPM equipment not exceeding 5% of EAR/SCE OR CAR Sum Insured or Rs 25 lakhs whichever is lower",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "version": "Engg/Gen-17/2002-24, 30th December, 2002"
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "version": "Engg/Gen-17/2002-24, 30th December, 2002",
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -686,13 +761,14 @@
     "calculation_method": "fire_protection_excess",
     "source_reference": {
       "document": "master-files/EAR.DOC",
-      "page": null,
+      "page": 7,
       "section": "11. RULES FOR FIRE PROTECTION FOR CONSTRUCTION/ERECTION SITES",
       "excerpt": "For unprotected construction/erection sites of risks having Sum Insured less than Rs. 50 Crores excess applicable shall be 10% of claim amount subject to minimum of testing period excess with an upper limit of Rs. 2 Crores.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "In respect of Risks with Sum Insured of Rs. 50 Crores and above, the excess applicable shall be 20% of claim amount subject to minimum of testing period excess with an upper limit of Rs. 3 Crores."
-      ]
+      ],
+      "page_source": "knowledge/tariff/EAR/pages.json"
     },
     "verification_status": "VERIFIED"
   }

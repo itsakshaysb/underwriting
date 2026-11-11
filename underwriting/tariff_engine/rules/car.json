@@ -23,10 +23,11 @@
     "calculation_method": "civil_works_eligibility",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 3,
       "section": "1. JURISDICTION",
       "excerpt": "This applies to all Risks located in India, for which the value of the Civil Works involved is more than 50 % of the total contract value.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -104,10 +105,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
       "excerpt": "Earthquake cover can be granted, on first loss basis with Sum Insured limits of 20% (OR 10%) of the total sum insured at the rates of 50% ( 40%) of the tariff rate calculated on the total SI.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The clause offers 20% or 10%, and 50% or 40%, as alternatives. It does not say which pair applies."
@@ -140,10 +142,11 @@
     "calculation_method": "escalation_chargeable_base",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 9,
       "section": "16. ESCALATION PROVISION",
       "excerpt": "Additional Premium is to be charged for `Escalation Provision' at the rates prescribed for CAR but on the 50% of the amount of escalation.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -169,10 +172,11 @@
     "calculation_method": "flat_excess",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP",
       "excerpt": "Storage Rate – Re. 0.30 per mille per annum or part thereof Excess Rs. 1500 each claim.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -194,10 +198,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 4,
       "section": "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP",
       "excerpt": "Storage Rate – Re. 0.30 per mille per annum or part thereof",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The storage rate is 0.30 per mille per annum or part thereof, but the clause does not name the amount the rate is applied to."
@@ -267,11 +272,12 @@
     "calculation_method": "higher_excess_discount",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 6,
       "section": "12. DISCOUNT FOR HIGHER EXCESS & VOLUME DISCOUNT",
       "excerpt": "Discounts for opting Higher Excesses (both for Normal and AOG/Collapse Claims at the same time) can be allowed in the CAR rate (as per Rate Schedule)",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002"
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -365,15 +371,16 @@
     "calculation_method": "large_project_net_rate",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 44,
       "section": "ANNEXURE – I : NORMS FOR RATING OF LARGE PROJECTS WITH SUM INSURED ABOVE Rs. 100 Crs. AND UPTO Rs.1500 Crs.",
       "excerpt": "Compute basic rate as per EAR/SCE/CAR tariffs without application of discounts.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "Above 100 Crores & upto 350 Crs. 10",
         "Above 700 Crs. & upto 1500 Crs. 22",
         "upto 1500 Crs. 22 ½"
-      ]
+      ],
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -401,13 +408,14 @@
     "calculation_method": "percent_premium_and_excess",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 10,
       "section": "18. ADDITIONAL RATE FOR AIR FREIGHT ONLY",
       "excerpt": "5 % on the amount of indemnity selected",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "5 % of the Air Freight incurred per claim"
-      ]
+      ],
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -437,10 +445,11 @@
     "calculation_method": "percent_premium_and_excess",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 10,
       "section": "19. ADDITIONAL CUSTOM DUTY",
       "excerpt": "Rate 2 % to be charged on the Additional Custom Duty amount selected. Excess 5 % of the admissible Custom Duty incurred, in addition to the Excess amount applicable for the affected item under the policy.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -468,14 +477,15 @@
     "calculation_method": "tpl_limit",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 8,
       "section": "14. THIRD PARTY LIABILITY COVER",
       "excerpt": "For Policies with sum insured upto Rs. 10.0 Crores",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
       "excerpts": [
         "Upto Rs, 1.00 Crore",
         "10 % of the completely erected value or Rs. 10.0 Crores whichever is lower."
-      ]
+      ],
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -539,83 +549,117 @@
     "calculation_method": "claims_experience_adjustment",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 11,
       "section": "22. CLAIMS DISCOUNTS LOADING ON CAR EXTENSION RATES",
       "excerpt": "For all proposals having Sum Insured above Rs 100 Crores, loading/discount shall apply on extension rates under CAR Tariff",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
-    "required_inputs": [],
+    "required_inputs": [
+      "surrounding_property_limit",
+      "sum_insured"
+    ],
     "rate_or_factor": {
-      "factor_of_basic_rate": "0.50"
+      "factor_of_basic_rate": "0.50",
+      "limit_input": "surrounding_limit",
+      "limit_name": "surrounding_property_limit"
     },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "Half the CAR rate is charged on the limit fixed for the surrounding property."
+    ],
     "rule_id": "car_surrounding_property",
     "policy_type": "CAR",
     "topic": "surrounding_property",
-    "calculation_method": "recorded_only",
+    "calculation_method": "rate_on_limit",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
-      "section": "SURROUNDING PROPERTY OF THE INSURED",
+      "page": 9,
+      "section": "15. SURROUNDING PROPERTY OF THE INSURED",
       "excerpt": "For covering the specified Surrounding Property of the Insured the rate applicable will be 50 % of the CAR rate and this is to be charged on the limit of Sum Insured fixed for the Surrounding Property.",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
-    "verification_status": "NEEDS_REVIEW",
-    "review_reason": "The factor is half the CAR rate on the surrounding-property limit. The basic CAR rate schedule was not reliably extracted, so no premium is calculated."
+    "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
-    "required_inputs": [],
-    "rate_or_factor": null,
+    "required_inputs": [
+      "debris_removal_limit",
+      "sum_insured"
+    ],
+    "rate_or_factor": {
+      "factor_of_basic_rate": "1",
+      "limit_input": "debris_limit",
+      "limit_name": "debris_removal_limit"
+    },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "The CAR rate is charged on the limit fixed for clearance and removal of debris."
+    ],
     "rule_id": "car_debris_removal",
     "policy_type": "CAR",
     "topic": "debris_removal",
-    "calculation_method": "recorded_only",
+    "calculation_method": "rate_on_limit",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
-      "section": "DEBRIS",
+      "page": 8,
+      "section": "13. CLEARANCE AND REMOVAL OF DEBRIS",
       "excerpt": "The rate applicable for Contractor's All Risks cover is to be charged on the limit of Sum Insured fixed for",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
-    "verification_status": "NEEDS_REVIEW",
-    "review_reason": "Debris removal uses the CAR rate on the debris sum insured. That basic rate schedule was not reliably extracted, so no premium is calculated."
+    "verification_status": "VERIFIED"
   },
   {
-    "applicability_conditions": [],
-    "required_inputs": [],
+    "applicability_conditions": [
+      "Sum insured up to Rs 100 crore"
+    ],
+    "required_inputs": [
+      "tariff_risk_code",
+      "sum_insured",
+      "project_duration"
+    ],
     "rate_or_factor": null,
-    "limits": null,
+    "limits": {
+      "maximum_sum_insured_inr": "1000000000"
+    },
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [],
-    "conditions": [],
+    "conditions": [
+      "The rate is per mille of the sum insured.",
+      "Column 4 is the minimum rate for the first 3 months. Column 5 is added for each month beyond 3.",
+      "The period is counted in whole months.",
+      "Above Rs 100 crore the rate is shown and the premium comes from the large-project annex."
+    ],
     "rule_id": "car_basic_rate_schedule",
     "policy_type": "CAR",
     "topic": "basic_rate",
-    "calculation_method": "recorded_only",
+    "calculation_method": "schedule_basic_rate",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
-      "section": "RATE SCHEDULE",
+      "page": 32,
+      "section": "PART 1- RATE SCHEDULE FOR CONTRACTORS' ALL RISKS INSURANCE",
       "excerpt": "Premium Rates (%o)",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json",
+      "excerpts": [
+        "Minm Rate upto first 3 months",
+        "Addl. Rate per month beyond 3 months"
+      ]
     },
-    "verification_status": "SOURCE_UNCLEAR",
-    "review_reason": "The schedule heading and rows are visible, but the columns for the minimum rate, the additional monthly rate and the two excess amounts are not aligned reliably enough to select a rate for a project."
+    "verification_status": "VERIFIED"
   },
   {
     "applicability_conditions": [],
@@ -638,11 +682,12 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 12,
       "section": "23. MAINTENANCE VISITS AND EXTENDED MAINTENANCE COVER",
       "excerpt": "Cover Rate Rs. per mille Upto 6 months > 6 & upto 12 months > 12 months Maintenance Visits Cover 0.25 0.50 0.50 per annum Extended Maintenance Cover 0.50 1.00 1.00 per annum",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "version": "Engg/Gen-4 & 24/2003-14, 4th November, 2003"
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "version": "Engg/Gen-4 & 24/2003-14, 4th November, 2003",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The per-mille maintenance rates are stated, but the clause does not name the amount they are applied to."
@@ -672,11 +717,12 @@
     "calculation_method": "cpm_attachment_threshold",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 10,
       "section": "20. CONSTRUCTION MACHINERY PLANTS AND EQUIPMENTS",
       "excerpt": "Sum Insured of CPM equipment not exceeding 5% of EAR/SCE OR CAR Sum Insured or Rs 25 lakhs whichever is lower",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "version": "Engg/Gen-17/2002-24, 30th December, 2002"
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "version": "Engg/Gen-17/2002-24, 30th December, 2002",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "VERIFIED"
   },
@@ -695,10 +741,11 @@
     "calculation_method": "recorded_only",
     "source_reference": {
       "document": "master-files/CAR.DOC",
-      "page": null,
+      "page": 47,
       "section": "ANNEXURE extra rates",
       "excerpt": "Amendment in Fire fighting endorsement wording",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null."
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The located CAR text is an annex row for a fire-fighting endorsement wording rated Nil in group O. It does not state a fire-protection premium or excess for a project."

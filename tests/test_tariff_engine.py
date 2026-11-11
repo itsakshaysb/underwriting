@@ -26,7 +26,12 @@ def test_loader_separates_car_and_ear_and_rejects_invented_pages():
     ear = [rule.rule_id for rule in rules if rule.policy_type == "EAR"]
     assert car and ear
     assert set(car).isdisjoint(ear)
-    assert all(rule.source_reference.page is None for rule in rules)
+    for rule in rules:
+        source = rule.source_reference
+        if source.page is None:
+            assert source.page_source is None
+        else:
+            assert source.page_source == f"knowledge/tariff/{rule.policy_type}/pages.json"
     sample = {
         "rule_id": "car_fake",
         "policy_type": "CAR",
@@ -551,15 +556,17 @@ def test_unverified_and_unclear_rules_do_not_price():
     assert "ear_earthquake_additional_premium" in groups["verified"]
     assert "car_earthquake_additional_rate" in groups["verified"]
     assert "car_earthquake_first_loss" in groups["needs_review"]
-    assert "car_basic_rate_schedule" in groups["source_unclear"]
+    assert "car_basic_rate_schedule" in groups["verified"]
+    assert groups["source_unclear"] == []
     assert "ear_marine_duty" in groups["not_implemented"]
     storage = one("EAR", "ear_storage_rate", sum_insured=money("10000000"))
     assert storage.status == "NEEDS_REVIEW"
     assert storage.verification_status == "NEEDS_REVIEW"
     assert "premium" not in storage.as_dict()
     basic = one("CAR", "car_basic_rate_schedule")
-    assert basic.status == "SOURCE_UNCLEAR"
-    assert basic.verification_status == "SOURCE_UNCLEAR"
+    assert basic.status == "MISSING_INPUT"
+    assert "tariff_risk_code" in basic.missing_inputs
+    assert "premium" not in basic.as_dict()
     duty = one("EAR", "ear_marine_duty")
     assert duty.status == "NOT_IMPLEMENTED"
     assert duty.verification_status == "NOT_IMPLEMENTED"
@@ -843,8 +850,9 @@ def test_source_resolver_keeps_the_excerpt_with_the_result():
     outcome = one("CAR", "car_storage_excess")
     assert outcome.source["section"] == "8. STORAGE RATE AT FABRICATORS PREMISES/WORKSHOP"
     assert "Rs. 1500" in outcome.source["excerpt"]
-    assert outcome.source["page"] is None
-    assert "page is null" in outcome.source["pagination"]
+    assert outcome.source["page"] == 4
+    assert outcome.source["page_source"] == "knowledge/tariff/CAR/pages.json"
+    assert "LibreOffice PDF conversion" in outcome.source["pagination"]
 
 
 def test_earthquake_rules_match_the_workbook_cells():

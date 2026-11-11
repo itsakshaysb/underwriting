@@ -1,3 +1,6 @@
+from dataclasses import replace
+from decimal import Decimal
+
 from underwriting.tariff_engine.models import EvaluationInputs, Rule, RuleOutcome, TariffRun
 from underwriting.tariff_engine.rule_evaluator import evaluate_rule, ineligible_copy
 from underwriting.tariff_engine.rule_loader import load_rules
@@ -45,6 +48,7 @@ def evaluate(
                 )
             else:
                 chosen.append(rule)
+    inputs = _with_schedule_rate(policy_type, inputs, loaded)
     eligibility = [rule for rule in chosen if rule.calculation_method in _ELIGIBILITY]
     rest = [rule for rule in chosen if rule.calculation_method not in _ELIGIBILITY]
     eligibility_outcomes = [evaluate_rule(rule, inputs) for rule in eligibility]
@@ -57,6 +61,26 @@ def evaluate(
         else:
             outcomes.append(evaluate_rule(rule, inputs))
     return _run(case_id, policy_type, inputs, tuple(outcomes))
+
+
+def _with_schedule_rate(policy_type: str, inputs: EvaluationInputs, loaded: tuple[Rule, ...]) -> EvaluationInputs:
+    """Give the other rules the basic rate that the schedule row yields. A schedule rate is used before an entered one."""
+    for rule in loaded:
+        if rule.policy_type != policy_type or rule.calculation_method != "schedule_basic_rate":
+            continue
+        basic = evaluate_rule(rule, inputs)
+        if basic.status == "SUCCESS" and basic.rate is not None:
+            derived = dict(inputs.derived)
+            derived["basic_rate_per_mille"] = f"{basic.rate} from schedule row {inputs.tariff_risk_code}"
+            return replace(
+                inputs,
+                basic_rate_per_mille=Decimal(basic.rate),
+                basic_rate_origin="schedule",
+                derived=derived,
+            )
+    if inputs.basic_rate_per_mille is not None and inputs.basic_rate_origin is None:
+        return replace(inputs, basic_rate_origin="entered")
+    return inputs
 
 
 def inventory(rules: tuple[Rule, ...] | None = None) -> dict[str, list[str]]:
@@ -100,6 +124,8 @@ def _run(case_id: str | None, policy_type: str, inputs: EvaluationInputs, result
         missing_inputs=tuple(missing),
         warnings=tuple(dict.fromkeys(warnings)),
         review_reasons=tuple(dict.fromkeys(reasons)),
+        manual_inputs=dict(inputs.manual),
+        derived_inputs=dict(inputs.derived),
     )
 
 

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from underwriting.tariff_engine.decimals import CRORE, D, text
+from underwriting.tariff_engine.basic_rate import car_basic_rate, ear_basic_rate, whole_months
+from underwriting.tariff_engine.decimals import CRORE, D, PER_MILLE, ROUNDING, text
 from underwriting.tariff_engine.discount_calculator import (
     apply_floor,
     apply_loading,
@@ -14,6 +15,7 @@ from underwriting.tariff_engine.eligibility import civil_works_share
 from underwriting.tariff_engine.excess_calculator import flat_excess, percent_of_amount, percent_with_minimum
 from underwriting.tariff_engine.models import EvaluationInputs, Rule, RuleOutcome, VerificationStatus
 from underwriting.tariff_engine.rate_calculator import earthquake_premium, escalation_chargeable_base
+from underwriting.tariff_engine.schedule import find_item, load_schedule
 from underwriting.tariff_engine.source_resolver import resolve_source
 
 
@@ -56,6 +58,10 @@ def evaluate_rule(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         return _civil(rule, inputs)
     if rule.calculation_method == "jurisdiction_india":
         return _india(rule, inputs)
+    if rule.calculation_method == "schedule_basic_rate":
+        return _schedule_rate(rule, inputs)
+    if rule.calculation_method == "rate_on_limit":
+        return _rate_on_limit(rule, inputs)
     return _recorded(rule, inputs)
 
 
@@ -119,8 +125,10 @@ def _escalation(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     )
     outcome = _from_calc(rule, found, chargeable=True)
     if found["status"] == "SUCCESS":
-        outcome.warnings = tuple(found["warnings"]) + outcome.warnings
         outcome.premium = None
+        priced = _at_basic_rate(inputs, found["chargeable_base"], outcome)
+        if not priced:
+            outcome.warnings = tuple(found["warnings"]) + outcome.warnings
     return outcome
 
 
@@ -252,7 +260,7 @@ def _higher_excess(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             ),
         )
     steps = (rule.discounts_or_loadings or {})["steps"]
-    percent = step_discount(inputs.normal_excess_multiple, steps)
+    percent = _excess_discount(inputs.normal_excess_multiple, steps)
     if percent is None:
         return _base(
             rule,
@@ -322,7 +330,7 @@ def _large_project(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         return _base(rule, "NEEDS_REVIEW", "not calculated", review_reasons=(band["reason"],), inputs={"crores": band["crores"]})
     if inputs.voluntary_excess_multiple <= 0:
         return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("an excess multiple must be greater than zero",))
-    voluntary = step_discount(inputs.voluntary_excess_multiple, (rule.discounts_or_loadings or {})["voluntary_steps"])
+    voluntary = _excess_discount(inputs.voluntary_excess_multiple, (rule.discounts_or_loadings or {})["voluntary_steps"])
     if voluntary is None:
         return _base(
             rule,
@@ -349,7 +357,9 @@ def _large_project(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         },
         rate=text(net["net_rate"]),
         rate_unit="per_mille",
-        rounding="exact decimal result; the tariff states no rounding method, so the result is not rounded",
+        premium=text(inputs.sum_insured.amount * net["net_rate"] / PER_MILLE),
+        currency="INR",
+        rounding=ROUNDING,
         intermediates={
             "after_volume": text(net["after_volume"]),
             "after_voluntary": text(net["after_voluntary"]),
@@ -357,7 +367,8 @@ def _large_project(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             "floor_applied": net["floored"],
         },
         warnings=(
-            "the basic rate was supplied to this calculation and was not read from the rate schedule, which remains source-unclear",
+            _basic_rate_note(inputs),
+            "the premium is the net rate on the sum insured; the annex's extra rates for additional covers are not included in it",
         ),
     )
 
@@ -477,10 +488,7 @@ def _tpl(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
             reasons = (
                 "the requested third-party limit is above the tariff limit; the tariff says the excess is outside this tariff",
             )
-    warnings = (
-        "no third-party premium is calculated because that premium uses the basic rate, and the basic rate schedule is not verified",
-    )
-    return _base(
+    outcome = _base(
         rule,
         status,
         formula,
@@ -492,8 +500,13 @@ def _tpl(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         currency="INR",
         intermediates=intermediates,
         review_reasons=reasons,
-        warnings=warnings,
     )
+    if status != "SUCCESS" or inputs.requested_tpl is None:
+        outcome.warnings = ("no third-party premium is calculated without a requested limit within the tariff limit",)
+        return outcome
+    if not _at_basic_rate(inputs, inputs.requested_tpl.amount, outcome):
+        outcome.warnings = ("no third-party premium is calculated because no basic rate was determined for this case",)
+    return outcome
 
 
 def _cpm(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
@@ -716,3 +729,204 @@ def ineligible_copy(rule: Rule, reason: str) -> RuleOutcome:
         "not calculated",
         review_reasons=(reason,),
     )
+
+
+_LARGE_PROJECT = 100 * CRORE
+
+
+def _excess_discount(multiple: Decimal, steps: list[dict]) -> Decimal | None:
+    """One times the minimum excess is the tariff excess itself, so it earns no discount."""
+    if multiple == 1:
+        return Decimal(0)
+    return step_discount(multiple, steps)
+
+
+def _basic_rate_note(inputs: EvaluationInputs) -> str:
+    if inputs.basic_rate_origin == "schedule":
+        return "the basic rate was computed from the rate schedule row selected for this case"
+    return "the basic rate was entered by a person and was not read from the rate schedule"
+
+
+def _at_basic_rate(inputs: EvaluationInputs, base: Decimal, outcome: RuleOutcome, factor: Decimal = Decimal(1)) -> bool:
+    """Charge the case's basic rate on a base. Only for a rupee sum insured up to Rs 100 crore."""
+    if inputs.basic_rate_per_mille is None or inputs.sum_insured is None:
+        return False
+    if inputs.sum_insured.currency != "INR" or inputs.sum_insured.amount > _LARGE_PROJECT:
+        return False
+    rate = inputs.basic_rate_per_mille * factor
+    outcome.premium = text(base * rate / PER_MILLE)
+    outcome.currency = "INR"
+    outcome.rate = text(rate)
+    outcome.rate_unit = "per_mille"
+    outcome.rounding = ROUNDING
+    outcome.formula = f"{outcome.formula}; premium = base × rate per mille / 1000"
+    outcome.inputs = {**outcome.inputs, "basic_rate_per_mille": text(inputs.basic_rate_per_mille)}
+    outcome.warnings = (_basic_rate_note(inputs),) + tuple(outcome.warnings)
+    return True
+
+
+def _testing_months(inputs: EvaluationInputs) -> dict:
+    if inputs.testing_count is None or inputs.testing_unit is None:
+        return {"status": "MISSING_INPUT", "missing": ["testing_period"]}
+    if inputs.testing_unit.casefold().rstrip("s") == "day":
+        if inputs.testing_count < 0:
+            return {"status": "INVALID_INPUT", "reason": "testing_period cannot be negative"}
+        if inputs.testing_count <= 28:
+            return {"status": "SUCCESS", "months": 1 if inputs.testing_count else 0}
+        return {
+            "status": "NEEDS_REVIEW",
+            "reason": "the testing period is given as more than 28 days; the schedule charges testing by the month or part thereof and the tariff gives no day count",
+        }
+    return whole_months(inputs.testing_count, inputs.testing_unit, "testing_period")
+
+
+def _schedule_rate(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    ear = rule.policy_type == "EAR"
+    missing = []
+    if inputs.tariff_risk_code is None:
+        missing.append("tariff_risk_code")
+    if inputs.sum_insured is None:
+        missing.append("sum_insured")
+    if inputs.duration_count is None or inputs.duration_unit is None:
+        missing.append("project_duration")
+    if ear and (inputs.testing_count is None or inputs.testing_unit is None):
+        missing.append("testing_period")
+    if missing:
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=tuple(missing))
+    assert inputs.tariff_risk_code is not None and inputs.sum_insured is not None
+    item, problem = find_item(rule.policy_type, inputs.tariff_risk_code)
+    if item is None:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=(problem or "schedule row not found",))
+    schedule = load_schedule(rule.policy_type)
+    source = {
+        "document": schedule.source["document"],
+        "page": item.page,
+        "section": schedule.source["section"],
+        "excerpt": " | ".join(item.printed),
+        "pagination": schedule.source["pagination"],
+    }
+    if item.page is not None:
+        source["page_source"] = f"knowledge/tariff/{rule.policy_type}/pages.json"
+    shown: dict = {"schedule_row": item.label}
+
+    def result(status: str, formula: str = "not calculated", **kwargs) -> RuleOutcome:
+        outcome = _base(rule, status, formula, inputs=kwargs.pop("inputs", shown), **kwargs)
+        outcome.source = source
+        outcome.conditions = tuple(rule.conditions) + item.notes
+        return outcome
+
+    if item.status != "RATED" or item.rates is None:
+        return result(
+            "NEEDS_REVIEW",
+            review_reasons=(f"the schedule prints no rate on this row: {item.instruction or item.description}",),
+        )
+    if inputs.sum_insured.amount <= 0:
+        return result("INVALID_INPUT", review_reasons=("sum insured must be greater than zero",))
+    if inputs.sum_insured.currency != "INR":
+        return result(
+            "NEEDS_REVIEW",
+            review_reasons=("the schedule applies up to Rs 100 crore, stated in rupees, and no exchange rate is given",),
+        )
+    period = whole_months(inputs.duration_count, inputs.duration_unit, "project_duration")
+    if period["status"] != "SUCCESS":
+        return result(period["status"], review_reasons=(period["reason"],))
+    months = period["months"]
+    if months == 0:
+        return result("INVALID_INPUT", review_reasons=("project duration must be greater than zero",))
+    if ear:
+        testing = _testing_months(inputs)
+        if testing["status"] != "SUCCESS":
+            return result(testing["status"], review_reasons=(testing["reason"],))
+        if testing["months"] > months:
+            return result("INVALID_INPUT", review_reasons=("the testing period is longer than the policy period",))
+        if testing["months"] > 12:
+            return result(
+                "NEEDS_REVIEW",
+                review_reasons=("the tariff says the testing period shall in no case exceed 12 months",),
+            )
+        calc = ear_basic_rate(item, months, testing["months"])
+    else:
+        calc = car_basic_rate(item, months)
+    rate = calc["rate"]
+    shown = {
+        "schedule_row": item.label,
+        "sum_insured": text(inputs.sum_insured.amount),
+        **calc["intermediates"],
+    }
+    warnings = list(item.warnings)
+    premium = None
+    formula = f"rate per mille = {calc['formula']}"
+    if inputs.sum_insured.amount <= _LARGE_PROJECT:
+        premium = text(inputs.sum_insured.amount * rate / PER_MILLE)
+        formula = f"{formula}; premium = sum insured × rate per mille / 1000"
+    else:
+        warnings.append(
+            "sum insured is above Rs 100 crore, so no premium is taken from this basic rate alone; the large-project net rate applies"
+        )
+    outcome = result(
+        "SUCCESS",
+        formula,
+        inputs=shown,
+        rate=text(rate),
+        rate_unit="per_mille",
+        premium=premium,
+        currency="INR" if premium is not None else None,
+        rounding=ROUNDING,
+        intermediates=calc["intermediates"],
+        warnings=tuple(warnings),
+    )
+    outcome.excess = _schedule_excess(item)
+    return outcome
+
+
+def _schedule_excess(item) -> str:
+    excess = item.excess or {}
+    if "as_printed" in excess:
+        return f"as printed in the schedule: {excess['as_printed']}"
+    names = [name for name in excess if name != "currency"]
+    parts = ", ".join(f"{name.replace('_', ' ')} minimum {excess[name]}" for name in names)
+    return f"5% of the claim amount, {parts}"
+
+
+def _rate_on_limit(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    rates = rule.rate_or_factor or {}
+    limit = getattr(inputs, rates["limit_input"])
+    name = rates["limit_name"]
+    factor = D(rates["factor_of_basic_rate"])
+    if limit is None:
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=(name,))
+    missing = []
+    if inputs.sum_insured is None:
+        missing.append("sum_insured")
+    if inputs.basic_rate_per_mille is None:
+        missing.append("basic_rate")
+    if missing:
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=tuple(missing))
+    assert inputs.sum_insured is not None
+    if limit.currency != "INR" or inputs.sum_insured.currency != "INR":
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            review_reasons=("the amounts are not all in INR and the tariff states no exchange rate",),
+        )
+    if limit.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=(f"{name} must be greater than zero",))
+    if inputs.sum_insured.amount > _LARGE_PROJECT:
+        return _base(
+            rule,
+            "NOT_APPLICABLE",
+            "not calculated",
+            review_reasons=(
+                "sum insured is above Rs 100 crore; the annex charges the net rate on the sum insured and not on the limits selected for additional covers",
+            ),
+        )
+    outcome = _base(
+        rule,
+        "SUCCESS",
+        f"{text(factor * 100)}% of the basic rate on the limit selected",
+        inputs={name: text(limit.amount)},
+        limit=text(limit.amount),
+    )
+    _at_basic_rate(inputs, limit.amount, outcome, factor)
+    return outcome

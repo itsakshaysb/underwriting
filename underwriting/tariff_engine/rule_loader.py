@@ -18,6 +18,8 @@ _METHODS = {
     "jurisdiction_india",
     "cpm_attachment_threshold",
     "fire_protection_excess",
+    "schedule_basic_rate",
+    "rate_on_limit",
     "recorded_only",
 }
 _STATUSES = {item.value for item in VerificationStatus}
@@ -112,8 +114,15 @@ def _source(raw: object, rule_id: str) -> SourceReference:
     for key in ("document", "page", "section", "excerpt", "pagination"):
         if key not in raw:
             raise RuleSchemaError(f"{rule_id} source_reference missing {key}")
-    if raw["page"] is not None:
-        raise RuleSchemaError(f"{rule_id} page must be null unless pagination was established")
+    page = raw["page"]
+    page_source = raw.get("page_source")
+    if page is not None:
+        if isinstance(page, bool) or not isinstance(page, int) or page < 1:
+            raise RuleSchemaError(f"{rule_id} page must be a positive whole number or null")
+        if not isinstance(page_source, str) or not page_source.startswith("knowledge/tariff/"):
+            raise RuleSchemaError(f"{rule_id} page must be null unless page_source names the converted tariff pages")
+    elif page_source is not None:
+        raise RuleSchemaError(f"{rule_id} page_source is given without a page")
     excerpt = _text(raw["excerpt"], "excerpt")
     extras = raw.get("excerpts", [])
     if not isinstance(extras, list) or not all(isinstance(item, str) and item for item in extras):
@@ -126,12 +135,13 @@ def _source(raw: object, rule_id: str) -> SourceReference:
         raise RuleSchemaError(f"{rule_id} section must be text or null")
     return SourceReference(
         document=_text(raw["document"], "document"),
-        page=None,
+        page=page,
         section=section,
         excerpt=excerpt,
         pagination=_text(raw["pagination"], "pagination"),
         version=version,
         excerpts=tuple(extras),
+        page_source=page_source,
     )
 
 
