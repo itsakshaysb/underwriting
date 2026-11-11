@@ -117,36 +117,44 @@ Every meaningful piece of functionality should have a test.
 
 Tests must not rely on an LLM unless explicitly required.
 
-### 10. Sprint 1 scope
+### 10. Current scope
 
-Sprint 1 is only the project foundation.
+The pipeline in `PROJECT_SPEC.md` is built end to end. `HANDOVER.md` maps the code, lists the rules it keeps, and says what is still open. Read it before changing anything.
 
-Sprint 1 includes:
+Built:
 
-- project structure
-- basic application
-- document upload
-- case creation
-- CAR/EAR selection
-- basic document metadata
-- basic data model
-- initial tests
-- README
+- cases, document upload, CAR/EAR selection, saved cases
+- document reading into structured risk with evidence
+- underwriter-entered inputs, kept apart from extracted facts
+- earthquake zone by pincode
+- policy type check, exposure list
+- deterministic tariff engine, including the basic rate schedules
+- add-on matching against the reference list and the tariff annex
+- premium summary, referral reasons, underwriting summary
+- optional language-model commentary, off by default
 
-Sprint 1 does NOT include:
+Still not allowed unless explicitly requested:
 
-- RAG
-- embeddings
-- vector databases
-- tariff calculation
-- add-on engine
-- machine-learning classifier
-- LLM agents
-- underwriting council
-- claims prediction
+- RAG, embeddings, vector databases
+- machine-learning classifiers
+- autonomous agents
 - automatic underwriting decisions
+- claims prediction
+- a database or cloud infrastructure
 
-Do not implement these features during Sprint 1.
+### 11. Derived data
+
+The files in `master-files/` are the sources. Do not edit them from code.
+
+Everything derived from them is rebuilt by `scripts/build_knowledge.py`: the converted tariffs under `knowledge/`, the rate schedules, the pincode zone list, and the add-on data. Do not edit derived files by hand. Change the source and rebuild. `tests/test_knowledge.py` compares the derived data with the sources.
+
+### 12. Entered and derived values
+
+A value a person enters is not a document fact. Record it as entered by the underwriter.
+
+A value the code works out from other values, such as a zone from a pincode, is not a document fact either. Record it as derived, with what it was derived from.
+
+When two sources disagree, do not choose one. Report the conflict and leave the value unset.
 
 ## Development philosophy
 

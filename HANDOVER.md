@@ -1,0 +1,175 @@
+# Handover
+
+This file is for whoever works on the project next, person or coding assistant. It says what was built, where each piece lives, the rules the code keeps, and what is still open. Read `AGENTS.md` for the project rules and `README.md` for how to run it.
+
+Last updated: 11 November 2026.
+
+## Where the project stands
+
+The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The one language-model step is optional, off by default, and cannot change a result.
+
+All 115 tests pass:
+
+```bash
+python3 -m pip install -e ".[dev]"
+```
+
+```bash
+python3 -m pytest -q
+```
+
+```bash
+python3 -m underwriting
+```
+
+## What changed in this round of work
+
+The work is on branch `claude/dreamy-dijkstra-2103jz`, on top of the earlier Sprint 1 to 3 work.
+
+### 1. Earthquake rates from the workbook
+
+The project owner chose the EQ Rate table in `master-files/EAR CAR Addons EQ Rate.xlsx` over the rates in the tariff text.
+
+- The rate depends on the zone and on an industrial or non-industrial occupancy, for CAR and EAR.
+- New extracted field `earthquake_occupancy`. Without it the earthquake rule returns `MISSING_INPUT`.
+- The CAR earthquake rule, held for review before, is now calculated.
+- Each result carries a warning that the workbook rates replace the tariff text rates.
+
+### 2. Basic premium from the rate schedules
+
+The earlier work read the legacy `.DOC` tariffs as raw bytes, which scrambled the tables, so the basic rate schedules were marked `SOURCE_UNCLEAR`. Converting the files with LibreOffice gives clean tables.
+
+- `scripts/build_knowledge.py` rebuilds all derived data from `master-files/`.
+- `knowledge/` holds the converted tariffs and their page text.
+- CAR and EAR basic rate rules are calculated from the schedule row selected for the case.
+- Escalation, debris removal, surrounding property, and third-party liability are charged at that basic rate.
+- Above Rs 100 crore the schedule rate feeds the large-project net rate, which now returns a premium.
+- Rules carry a page number from the converted tariff. Before, every page was null.
+
+### 3. The rest of the pipeline
+
+- Underwriter inputs: a form of values a person enters.
+- Earthquake zone by pincode.
+- Policy type check, exposure list, add-on engine, premium summary, referral reasons.
+- Underwriting summary on the case page and at `/cases/{id}/summary.json`.
+- Optional language-model commentary.
+- Cases are saved to `data/cases.json` and reloaded at start.
+- Case status now moves: `DRAFT` → `RECEIVED` on upload → `READY_FOR_ANALYSIS` after document analysis.
+
+## Map of the code
+
+```text
+underwriting/
+├── app.py                     HTTP server, pages, the input form. Standard library only.
+├── store.py                   CaseStore: cases, documents, entered values, saved to data/cases.json
+├── models.py                  Case, Document, PolicyType, CaseStatus, DocumentType
+├── manual_inputs.py           The fields a person may enter, their checks, how they apply to tariff inputs
+├── document_intelligence/     Parsers, label-based extraction, facts with evidence, conflict handling
+│   ├── extractor.py           LABELS (label → field) and the merge rules
+│   ├── values.py              Typed values and their parsers
+│   └── models.py              FIELD_LABELS, StructuredRisk, Fact, Evidence
+├── tariff_engine/
+│   ├── rules/car.json, ear.json     The rules: method, inputs, rates, conditions, source excerpt, page
+│   ├── data/*_basic_rates.json      DERIVED: the rate schedules
+│   ├── rule_loader.py         Validates rules. Rejects a page number without page_source
+│   ├── rule_evaluator.py      One function per calculation method
+│   ├── schedule.py            Loads a schedule, finds a row, suggests rows
+│   ├── basic_rate.py          CAR and EAR basic rate arithmetic
+│   ├── engine.py              evaluate(): eligibility first, schedule rate derived, then the rest
+│   ├── structured.py          StructuredRisk → EvaluationInputs. Only clean extracted values pass
+│   └── report.py              HTML for a tariff run
+├── exposure_engine/
+│   ├── zones.py               Pincode lookup, and resolve_zone() which never picks between sources
+│   ├── exposure.py            The exposure list
+│   └── data/eq_zones.csv      DERIVED: pincode → zone
+├── classifier/policy.py       Selected policy type against the CAR jurisdiction clause
+├── addon_engine/
+│   ├── engine.py              Matches requested covers to the reference list and the tariff annex
+│   └── data/*.json            DERIVED: reference positions, annex of additional covers
+├── referral/assessment.py     Referral reasons
+├── agents/commentary.py       Optional language-model note. Off unless UNDERWRITING_LLM=anthropic
+└── chair/
+    ├── summary.py             build_inputs() and build_summary(): runs every stage after document reading
+    ├── premium.py             Adds the premium lines the engine rated
+    ├── checklist.py           Documents generally asked for
+    └── report.py              HTML for the summary
+
+scripts/build_knowledge.py     Rebuilds everything marked DERIVED from master-files/. Needs LibreOffice.
+knowledge/                     Converted tariffs, page text, and the list of unusable pincode rows
+master-files/                  The sources. Never edit these from code.
+tests/                         One file per area; test_knowledge.py locks derived data to its source
+```
+
+The entry point for a full run is `CaseStore.run_underwriting(case_id)` in `store.py`, which calls `build_summary()` in `chair/summary.py`. Read that function first; it shows the order of the stages in about thirty lines.
+
+## Rules the code keeps
+
+These come from `AGENTS.md`. Please keep them when changing anything.
+
+1. **Nothing is invented.** A rate, excess, limit, or provision comes from a file in `master-files/`. If the source does not settle something, the result is `MISSING_INPUT`, `NEEDS_REVIEW`, `NOT_APPLICABLE`, or `INVALID_INPUT`, with the reason, and no premium.
+2. **Two sources that disagree are never chosen between.** Documents that give different values produce `CONFLICT`. A stated earthquake zone that differs from the pincode list blocks the zone. A risk code printed on two schedule rows returns neither. Two reference add-ons that match equally return neither.
+3. **Facts, entered values, and derived values are kept apart.** An extracted fact has evidence. A value a person enters is recorded in `EvaluationInputs.manual` and shown as entered by the underwriter. A value the code works out, such as a zone from a pincode or a basic rate from a schedule row, is recorded in `EvaluationInputs.derived`.
+4. **CAR and EAR are separate.** Separate rule files, separate schedules, separate add-on lists, separate annex rows. A CAR rule asked of an EAR case is `RULE_NOT_FOUND`.
+5. **Derived data is rebuilt, not edited.** Change the file in `master-files/`, then run `scripts/build_knowledge.py`. The tests in `tests/test_knowledge.py` compare the derived data with the sources and will fail if they drift.
+6. **Money and rates use `decimal.Decimal`.** No floats. Results are not rounded, because the tariff states no rounding method.
+7. **Every rule result names its source**: document, page, section, excerpt. A page is given only with `page_source` pointing at `knowledge/tariff/*/pages.json`.
+8. **The summary never accepts or declines.** Its status is `INFORMATION_INCOMPLETE`, `REFERRAL_TRIGGERS_PRESENT`, or `READY_FOR_UNDERWRITER_REVIEW`.
+9. **A language model is never a source.** The commentary step sees a brief without party names or document text, and its text is stored apart from every figure. No test calls a model.
+10. **Tests carry the arithmetic in a comment** next to each expected figure, so a reader can check it by hand.
+
+## How to do common changes
+
+**Add a label the extractor should recognise.** Add it to `LABELS` in `document_intelligence/extractor.py`.
+
+**Add an extracted field.** Add it to `FIELD_LABELS` and `StructuredRisk` in `document_intelligence/models.py`, give it a parser in `_PARSERS` and labels in `LABELS`, and map it in `tariff_engine/structured.py` if the tariff engine needs it.
+
+**Add a field a person can enter.** Add a `ManualField` to `FIELDS` in `manual_inputs.py` and a branch in `_set()`. The form picks it up.
+
+**Add a tariff rule.** Add an object to `rules/car.json` or `rules/ear.json` with an excerpt copied from the tariff. If it needs new arithmetic, add a method name to `_METHODS` in `rule_loader.py` and a function in `rule_evaluator.py`. Run `scripts/build_knowledge.py` to fill in the page. `test_rule_excerpts_occur_in_the_tariff_files` checks the excerpt is really in the source.
+
+**Add a premium line to the summary.** Add it to `_STANDARD` or `_LARGE` in `chair/premium.py`.
+
+**Change an add-on position or fix the pincode sheet.** Edit the workbook in `master-files/`, run `scripts/build_knowledge.py`, and run the tests.
+
+## Readings taken where the source is not explicit
+
+Each of these is recorded on the rule and shown with the result. The project owner should confirm them.
+
+| Reading | Where |
+| --- | --- |
+| The workbook's EQ Rate table states no unit; read as per mille per annum | `rules/*.json`, earthquake rules |
+| Earthquake premium is not calculated for a period longer than 12 months | `rate_calculator.year_fraction` |
+| EAR testing months beyond the first are charged at column 7 in addition to the period rates | `basic_rate.ear_basic_rate` |
+| A testing period of 28 days or fewer is the first testing month; longer in days needs review | `rule_evaluator._testing_months` |
+| A policy period in days needs review; periods are whole months | `basic_rate.whole_months` |
+| A provisional schedule rate is rated, with a warning | `rule_evaluator._schedule_rate` |
+| One times the minimum excess earns no discount | `rule_evaluator._excess_discount` |
+| The higher-excess discount applies to lines at the basic rate, not to earthquake | `chair/premium.py` |
+| Rate-on-limit covers apply up to Rs 100 crore; above it the annex net rate applies | `rule_evaluator._rate_on_limit` |
+
+## What is still open
+
+Decisions for the project owner:
+
+1. Confirm the readings in the table above. The two that change figures most are the earthquake premium beyond 12 months and the EAR testing-month reading.
+2. The Eq Zone sheet has 6 unusable rows (`knowledge/eq_zone/bad_rows.csv`) and 121 pincodes with more than one zone. Both are marked and give no zone until the sheet is corrected.
+3. Whether the language-model commentary should be used at all, and whether a brief of statuses and figures may leave the machine.
+
+Not built:
+
+1. Annex extra rates for additional covers whose group code depends on a limit (debris removal, escalation, third-party liability, customs duty, surrounding property, reinstatement above Rs 100 crore). They are listed for a person; there is no field to select the tier.
+2. Rates the tariff states without the amount they apply to: storage at fabricator's premises, maintenance cover, extension-period rates, dismantling, second-hand testing.
+3. Earthquake first-loss cover, and the earthquake higher-excess discount.
+4. Reading legacy `.DOC` uploads. `build_knowledge.py` shows the LibreOffice conversion that would do it.
+5. OCR for scanned PDFs.
+6. Sign-in, more than one user, or a database. Cases are one JSON file.
+7. A per-case override of an add-on reference position.
+8. The workbook's STFI rates. Its Terrorism and Installments sheets are empty.
+
+Known to be stale:
+
+- `CAR_EAR_Underwriting_Executive_Overview.pptx` and `.pdf`, and `scripts/generate_car_ear_executive_pptx.py`, describe the project before this round of work.
+
+Not verified:
+
+- `ClaudeCommentator` in `agents/commentary.py` is tested with a stand-in client and checked against the installed SDK's call signature. It has not been run against the live API.

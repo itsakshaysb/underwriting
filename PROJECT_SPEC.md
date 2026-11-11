@@ -1,5 +1,7 @@
 # CAR / EAR Underwriting Assistant
 
+> Status, November 2026: the long-term pipeline in section 9 is built. Sections 2 and 12 describe Sprint 1 as it was first specified and are kept as a record. See `HANDOVER.md` for the current state.
+
 ## 1. Purpose
 
 Build an AI-assisted underwriting workflow for Contractor’s All Risks (CAR) and Erection All Risks (EAR) insurance.

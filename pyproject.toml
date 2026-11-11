@@ -1,6 +1,6 @@
 [project]
 name = "underwriting"
-version = "0.2.0"
+version = "0.4.0"
 description = "CAR and EAR underwriting workbench"
 requires-python = ">=3.11"
 dependencies = [
@@ -11,12 +11,18 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+llm = ["anthropic"]
 
 [tool.setuptools.packages.find]
 include = ["underwriting*"]
 
 [tool.setuptools.package-data]
-underwriting = ["tariff_engine/rules/*.json"]
+underwriting = [
+    "tariff_engine/rules/*.json",
+    "tariff_engine/data/*.json",
+    "exposure_engine/data/*.csv",
+    "addon_engine/data/*.json",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
