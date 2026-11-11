@@ -8,6 +8,9 @@ from underwriting.document_intelligence.ingestion import build_analysis
 from underwriting.document_intelligence.limits import MAX_UPLOAD_BYTES
 from underwriting.document_intelligence.models import CaseAnalysis
 from underwriting.agents.commentary import Commentator
+from underwriting.agents.proposals import NoProseReader, ProposalSet, ProseReader, configured_prose_reader, propose
+from underwriting.document_intelligence.ingestion import parse_document
+from underwriting.document_intelligence.models import failed_parse
 from underwriting.chair.summary import UnderwritingSummary, build_inputs, build_summary
 from underwriting.manual_inputs import clean_manual
 from underwriting.tariff_engine.engine import evaluate
@@ -53,10 +56,13 @@ class CaseStore:
         root: Path,
         max_upload_bytes: int = MAX_UPLOAD_BYTES,
         commentator: Commentator | None = None,
+        prose_reader: ProseReader | None = None,
     ) -> None:
         self.root = root
         self.max_upload_bytes = max_upload_bytes
         self.commentator = commentator
+        self.prose_reader = prose_reader
+        self._proposals: dict[str, ProposalSet] = {}
         self._cases: dict[str, Case] = {}
         self._analyses: dict[str, CaseAnalysis] = {}
         self._tariffs: dict[str, TariffRun] = {}
@@ -114,6 +120,7 @@ class CaseStore:
             self._analyses.pop(case_id, None)
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
+            self._proposals.pop(case_id, None)
             self._log(case, "DOCUMENT_UPLOADED", f"{safe_name} as {document_type.value}")
             self._withdraw_decision(case, "a document was added")
             self._save()
@@ -179,6 +186,61 @@ class CaseStore:
     def take_manual_errors(self, case_id: str) -> dict[str, str]:
         with self._lock:
             return self._manual_errors.pop(case_id, {})
+
+    def prose_reading_enabled(self) -> bool:
+        return not isinstance(self.prose_reader or configured_prose_reader(), NoProseReader)
+
+    def get_proposals(self, case_id: str) -> ProposalSet | None:
+        with self._lock:
+            self.get_case(case_id)
+            return self._proposals.get(case_id)
+
+    def run_proposals(self, case_id: str) -> ProposalSet:
+        """Ask the language model, if it is switched on, to point to values written in prose. Proposals only."""
+        with self._lock:
+            case = self.get_case(case_id)
+            reader = self.prose_reader or configured_prose_reader()
+            if isinstance(reader, NoProseReader):
+                result = propose(case, None, [], reader)
+                self._proposals[case_id] = result
+                return result
+            analysis = self._analyses.get(case_id) or self.analyze(case_id)
+            parsed = []
+            for document in case.documents:
+                try:
+                    data = (self.root / document.file_reference).read_bytes()
+                except OSError:
+                    parsed.append((document, failed_parse("stored file is missing")))
+                    continue
+                parsed.append((document, parse_document(document.filename, data)))
+            result = propose(case, analysis, parsed, reader)
+            self._proposals[case_id] = result
+            self._log(
+                case,
+                "PROSE_READ_BY_LANGUAGE_MODEL",
+                f"{result.status}: {len(result.proposals)} proposals kept, {result.discarded} discarded",
+            )
+            self._save()
+            return result
+
+    def accept_proposal(self, case_id: str, index: int) -> None:
+        """Enter a proposed value as the underwriter's own. Only the person's acceptance makes it usable."""
+        with self._lock:
+            case = self.get_case(case_id)
+            held = self._proposals.get(case_id)
+            if held is None or not 0 <= index < len(held.proposals):
+                raise RejectedUpload("that proposal is no longer on the case")
+            chosen = held.proposals[index]
+            if chosen.manual_field is None or chosen.manual_value is None:
+                raise RejectedUpload("that proposal has no underwriter input to fill")
+            entered = dict(self._manual.get(case_id, {}))
+            entered[chosen.manual_field] = chosen.manual_value
+            self._log(
+                case,
+                "PROPOSAL_ACCEPTED",
+                f"{chosen.manual_field}={chosen.manual_value}, from {chosen.filename}: \"{chosen.quote}\"",
+            )
+            self.set_manual(case_id, entered)
 
     def get_summary(self, case_id: str) -> UnderwritingSummary | None:
         with self._lock:

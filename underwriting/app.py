@@ -44,6 +44,8 @@ def _handler(store: CaseStore):
                         manual=store.get_manual(case_id),
                         manual_errors=store.take_manual_errors(case_id),
                         summary=store.get_summary(case_id),
+                        proposals=store.get_proposals(case_id),
+                        prose_enabled=store.prose_reading_enabled(),
                     ),
                 )
                 return
@@ -126,6 +128,26 @@ def _handler(store: CaseStore):
                     store.set_manual(case_id, form)
                 except CaseNotFound:
                     self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/proposals":
+                try:
+                    store.run_proposals(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/proposals/accept":
+                fields = parse_qs(body.decode("utf-8", "replace"))
+                try:
+                    store.accept_proposal(case_id, int(fields.get("index", ["-1"])[0]))
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                except (ValueError, RejectedUpload) as error:
+                    self._send(400, str(error) or "that proposal cannot be accepted")
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
@@ -321,7 +343,53 @@ def _row_suggestions(policy: str, analysis) -> str:
     )
 
 
-def case_page(case, analysis=None, tariff=None, manual=None, manual_errors=None, summary=None) -> str:
+def proposals_html(case, proposals, enabled: bool) -> str:
+    if not enabled:
+        return (
+            '<p id="proposals-state">Language-model reading of prose is switched off. '
+            "Values written in sentences are entered by hand below.</p>"
+        )
+    run = f"""<form method="post" action="/cases/{html.escape(case.case_id)}/proposals">
+<p>This sends the text of this case's documents to the Anthropic API.</p>
+<button type="submit">Read prose with the language model</button>
+</form>"""
+    if proposals is None:
+        return run + '<p id="proposals-state">The language model has not been asked on this case.</p>'
+    rows = ""
+    for index, item in enumerate(proposals.proposals):
+        if item.manual_field:
+            action = f"""<form method="post" action="/cases/{html.escape(case.case_id)}/proposals/accept">
+<input type="hidden" name="index" value="{index}"><button type="submit">Accept as entered value</button></form>"""
+        else:
+            action = "For information"
+        page = f"page {item.page}" if item.page is not None else ""
+        rows += (
+            f'<tr class="proposal"><td>{html.escape(item.label)}</td><td>{html.escape(item.shown)}</td>'
+            f"<td>{html.escape(item.quote)}</td><td>{html.escape(item.filename)} {page}</td><td>{action}</td></tr>"
+        )
+    table = (
+        '<table id="proposals"><tr><th>Field</th><th>Proposed value</th><th>Quote from the document</th>'
+        f"<th>Document</th><th></th></tr>{rows}</table>"
+        if rows
+        else '<p id="proposals">No proposal was kept.</p>'
+    )
+    return f"""{run}
+<p>Status <span id="proposals-status">{html.escape(proposals.status)}</span>.
+<span id="proposals-note">{html.escape(proposals.note)}</span>
+Discarded because the quote or value could not be checked: <span id="proposals-discarded">{proposals.discarded}</span>.</p>
+{table}"""
+
+
+def case_page(
+    case,
+    analysis=None,
+    tariff=None,
+    manual=None,
+    manual_errors=None,
+    summary=None,
+    proposals=None,
+    prose_enabled=False,
+) -> str:
     types = "\n".join(
         f'<option value="{item.value}">{item.value}</option>' for item in DocumentType
     )
@@ -357,6 +425,8 @@ def case_page(case, analysis=None, tariff=None, manual=None, manual_errors=None,
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+<h2>Values proposed from prose</h2>
+{proposals_html(case, proposals, prose_enabled)}
 <h2>Underwriter inputs</h2>
 {manual_form(case, analysis, manual or {}, manual_errors or {})}
 <h2>Underwriting summary</h2>
