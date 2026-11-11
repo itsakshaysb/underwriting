@@ -12,10 +12,15 @@ from underwriting.chair.summary import UnderwritingSummary, build_inputs, build_
 from underwriting.manual_inputs import clean_manual
 from underwriting.tariff_engine.engine import evaluate
 from underwriting.tariff_engine.models import TariffRun
+from underwriting.document_intelligence.models import FieldStatus
+from underwriting.document_intelligence.values import format_value
 from underwriting.models import (
     USER_POLICY_TYPES,
+    AuditEvent,
     Case,
     CaseStatus,
+    Decision,
+    DecisionOutcome,
     Document,
     DocumentStatus,
     DocumentType,
@@ -74,6 +79,7 @@ class CaseStore:
                 updated_at=now,
             )
             self._cases[case.case_id] = case
+            self._log(case, "CASE_CREATED", f"{policy_type.value} case opened")
             self._save()
             return case
 
@@ -108,6 +114,8 @@ class CaseStore:
             self._analyses.pop(case_id, None)
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
+            self._log(case, "DOCUMENT_UPLOADED", f"{safe_name} as {document_type.value}")
+            self._withdraw_decision(case, "a document was added")
             self._save()
             return document
 
@@ -139,6 +147,8 @@ class CaseStore:
                 case.status = CaseStatus.READY_FOR_ANALYSIS
             else:
                 case.status = CaseStatus.DRAFT
+            read = sum(1 for _name, _label, fact in analysis.risk.named_fields() if fact.status is FieldStatus.EXTRACTED)
+            self._log(case, "DOCUMENTS_ANALYSED", f"{len(case.documents)} documents, {read} fields read")
             self._save()
             return analysis
 
@@ -152,11 +162,17 @@ class CaseStore:
         with self._lock:
             case = self.get_case(case_id)
             accepted, errors = clean_manual(form)
+            before = self._manual.get(case_id, {})
             self._manual[case_id] = accepted
             self._manual_errors[case_id] = errors
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
             case.updated_at = datetime.now(timezone.utc)
+            changed = sorted(name for name in set(before) | set(accepted) if before.get(name) != accepted.get(name))
+            if changed:
+                shown = ", ".join(f"{name}={accepted.get(name, 'cleared')}" for name in changed)
+                self._log(case, "INPUTS_ENTERED", shown)
+                self._withdraw_decision(case, "the entered values changed")
             self._save()
             return errors
 
@@ -177,7 +193,44 @@ class CaseStore:
             summary = build_summary(case, analysis, self._manual.get(case_id, {}), self.commentator)
             self._summaries[case_id] = summary
             self._tariffs[case_id] = summary.tariff
+            total = summary.premium.total
+            case.headline = {
+                "insured": _shown(analysis.risk.insured),
+                "summary_status": summary.status,
+                "premium_total": f"{summary.premium.currency} {total}" if total is not None else "",
+            }
+            if case.decision is None:
+                case.status = CaseStatus.UNDERWRITING_REVIEW
+            case.updated_at = datetime.now(timezone.utc)
+            self._log(case, "UNDERWRITING_RUN", f"{summary.status}; total {case.headline['premium_total'] or 'not given'}")
+            self._save()
             return summary
+
+    def record_decision(self, case_id: str, outcome: str, reviewer: str, notes: str) -> Decision:
+        """Record what the underwriter decided. A summary must have been run, and a reviewer must be named."""
+        with self._lock:
+            case = self.get_case(case_id)
+            summary = self._summaries.get(case_id)
+            if summary is None:
+                raise RejectedUpload("run the underwriting summary before recording a decision")
+            name = " ".join(reviewer.split())
+            if not name:
+                raise RejectedUpload("the reviewer's name is required")
+            try:
+                chosen = DecisionOutcome(outcome)
+            except ValueError as error:
+                raise RejectedUpload("the decision is not one of the listed outcomes") from error
+            now = datetime.now(timezone.utc)
+            decision = Decision(chosen, name[:120], notes.strip()[:4000], now, summary.status, summary.premium.total)
+            case.decision = decision
+            case.status = {
+                DecisionOutcome.REFER_TO_HIGHER_AUTHORITY: CaseStatus.REFERRED,
+                DecisionOutcome.AWAITING_INFORMATION: CaseStatus.UNDERWRITING_REVIEW,
+            }.get(chosen, CaseStatus.COMPLETED)
+            case.updated_at = now
+            self._log(case, "DECISION_RECORDED", f"{chosen.value} by {decision.reviewer}")
+            self._save()
+            return decision
 
     def get_tariff(self, case_id: str) -> TariffRun | None:
         with self._lock:
@@ -207,6 +260,16 @@ class CaseStore:
             self._tariffs[case_id] = run
             return run
 
+    def _log(self, case: Case, action: str, detail: str) -> None:
+        case.history.append(AuditEvent(datetime.now(timezone.utc), action, detail))
+
+    def _withdraw_decision(self, case: Case, why: str) -> None:
+        """A decision rests on the case as it stood. When the case changes, the decision no longer stands."""
+        if case.decision is None:
+            return
+        self._log(case, "DECISION_WITHDRAWN", f"{case.decision.outcome.value} by {case.decision.reviewer} no longer stands: {why}")
+        case.decision = None
+
     def _save(self) -> None:
         """Write the cases, their document records, and the entered values. Analyses are rebuilt on request."""
         body = {
@@ -218,6 +281,21 @@ class CaseStore:
                     "created_at": case.created_at.isoformat(),
                     "updated_at": case.updated_at.isoformat(),
                     "manual_inputs": self._manual.get(case.case_id, {}),
+                    "headline": case.headline,
+                    "decision": None
+                    if case.decision is None
+                    else {
+                        "outcome": case.decision.outcome.value,
+                        "reviewer": case.decision.reviewer,
+                        "notes": case.decision.notes,
+                        "decided_at": case.decision.decided_at.isoformat(),
+                        "summary_status": case.decision.summary_status,
+                        "premium_total": case.decision.premium_total,
+                    },
+                    "history": [
+                        {"at": event.at.isoformat(), "action": event.action, "detail": event.detail}
+                        for event in case.history
+                    ],
                     "documents": [
                         {
                             "document_id": document.document_id,
@@ -262,6 +340,21 @@ class CaseStore:
                     for item in raw["documents"]
                 ],
             )
+            case.headline = dict(raw.get("headline") or {})
+            case.history = [
+                AuditEvent(datetime.fromisoformat(item["at"]), item["action"], item["detail"])
+                for item in raw.get("history", [])
+            ]
+            decided = raw.get("decision")
+            if decided:
+                case.decision = Decision(
+                    DecisionOutcome(decided["outcome"]),
+                    decided["reviewer"],
+                    decided["notes"],
+                    datetime.fromisoformat(decided["decided_at"]),
+                    decided["summary_status"],
+                    decided["premium_total"],
+                )
             self._cases[case.case_id] = case
             if raw.get("manual_inputs"):
                 self._manual[case.case_id] = dict(raw["manual_inputs"])
@@ -275,6 +368,12 @@ class CaseStore:
         ):
             case_id = uuid.uuid4().hex
         return case_id
+
+
+def _shown(fact) -> str:
+    if fact.status is FieldStatus.EXTRACTED and fact.value is not None:
+        return format_value(fact.value)[:80]
+    return ""
 
 
 def _limit_label(size: int) -> str:

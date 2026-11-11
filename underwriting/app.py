@@ -10,8 +10,8 @@ from underwriting.document_intelligence.values import format_value
 from underwriting.manual_inputs import FIELDS
 from underwriting.tariff_engine.report import tariff_html
 from underwriting.tariff_engine.schedule import load_schedule, suggest_items
-from underwriting.models import USER_POLICY_TYPES, DocumentType, PolicyType
-from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload
+from underwriting.models import USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
+from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload, accepted_filename
 
 
 def serve(store: CaseStore, host: str, port: int) -> ThreadingHTTPServer:
@@ -47,6 +47,18 @@ def _handler(store: CaseStore):
                     ),
                 )
                 return
+            if case_id is not None and path == f"/cases/{case_id}/report":
+                try:
+                    case = store.get_case(case_id)
+                    summary = store.get_summary(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                if summary is None:
+                    self._send(404, "run the underwriting summary before opening the report")
+                    return
+                self._send(200, report_page(case, store.get_analysis(case_id), summary))
+                return
             if case_id is not None and path == f"/cases/{case_id}/summary.json":
                 try:
                     summary = store.get_summary(case_id)
@@ -80,8 +92,14 @@ def _handler(store: CaseStore):
                 try:
                     parts = parse_multipart(content_type, body)
                     document_type = DocumentType(_field(parts, "document_type"))
-                    filename, data = _file(parts, "file")
-                    store.add_document(case_id, filename, document_type, data)
+                    files = _files(parts, "file")
+                    store.get_case(case_id)
+                    for filename, data in files:
+                        accepted_filename(filename, data)
+                        if len(data) > store.max_upload_bytes:
+                            raise FileTooLarge(f"{filename} exceeds the upload limit")
+                    for filename, data in files:
+                        store.add_document(case_id, filename, document_type, data)
                 except CaseNotFound:
                     self._send(404, "case not found")
                     return
@@ -108,6 +126,23 @@ def _handler(store: CaseStore):
                     store.set_manual(case_id, form)
                 except CaseNotFound:
                     self._send(404, "case not found")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/decision":
+                fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+                try:
+                    store.record_decision(
+                        case_id,
+                        fields.get("outcome", [""])[0],
+                        fields.get("reviewer", [""])[0],
+                        fields.get("notes", [""])[0],
+                    )
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                except RejectedUpload as error:
+                    self._send(400, str(error))
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
@@ -163,21 +198,55 @@ def home_page(store: CaseStore) -> str:
         f'<label><input type="radio" name="policy_type" value="{item.value}" required> {item.value}</label>'
         for item in USER_POLICY_TYPES
     )
+    cases = store.list_cases()
+    by_status: dict[str, int] = {}
+    for case in cases:
+        by_status[case.status.value] = by_status.get(case.status.value, 0) + 1
+    tiles = [
+        ("Cases", len(cases), "count-total"),
+        ("CAR", sum(1 for case in cases if case.policy_type is PolicyType.CAR), "count-car"),
+        ("EAR", sum(1 for case in cases if case.policy_type is PolicyType.EAR), "count-ear"),
+        ("Awaiting review", by_status.get("UNDERWRITING_REVIEW", 0), "count-review"),
+        ("Referred", by_status.get("REFERRED", 0), "count-referred"),
+        ("Completed", by_status.get("COMPLETED", 0), "count-completed"),
+    ]
+    tile_html = "".join(
+        f'<div class="tile"><span class="tile-number" id="{element}">{number}</span><span>{html.escape(label)}</span></div>'
+        for label, number, element in tiles
+    )
     rows = "\n".join(
-        f'<li><a href="/cases/{html.escape(case.case_id)}">{html.escape(case.case_id)}</a> {case.policy_type.value}</li>'
-        for case in store.list_cases()
+        "<tr>"
+        f'<td><a href="/cases/{html.escape(case.case_id)}">{html.escape(case.case_id[:8])}</a></td>'
+        f"<td>{case.policy_type.value}</td>"
+        f"<td>{case.status.value}</td>"
+        f"<td>{html.escape(case.headline.get('insured', ''))}</td>"
+        f"<td>{html.escape(case.headline.get('summary_status', ''))}</td>"
+        f"<td>{html.escape(case.headline.get('premium_total', ''))}</td>"
+        f"<td>{html.escape(case.decision.outcome.value if case.decision else '')}</td>"
+        f"<td>{len(case.documents)}</td>"
+        f"<td>{_timestamp(case.updated_at)}</td>"
+        "</tr>"
+        for case in reversed(cases)
+    )
+    table = (
+        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Insured</th><th>Summary</th>'
+        f"<th>Indicative total</th><th>Decision</th><th>Documents</th><th>Updated</th></tr>{rows}</table>"
+        if cases
+        else '<p id="cases">No cases yet.</p>'
     )
     return f"""<!DOCTYPE html>
 <html>
 <head><title>Underwriting cases</title>{STYLE}</head>
 <body>
-<h1>Create case</h1>
+<h1>CAR / EAR underwriting workbench</h1>
+<div id="dashboard">{tile_html}</div>
+<h2>New case</h2>
 <form method="post" action="/cases">
 {options}
 <button type="submit">Create case</button>
 </form>
-<h2>Open a case</h2>
-<ul id="cases">{rows}</ul>
+<h2>Cases</h2>
+{table}
 </body>
 </html>
 """
@@ -190,6 +259,12 @@ table { border-collapse: collapse; margin: 0.5rem 0; }
 th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
 blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 0.75rem; }
 article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
+#dashboard { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.tile { border: 1px solid #bbb; padding: 0.5rem 1rem; min-width: 7rem; }
+.tile-number { display: block; font-size: 1.6rem; font-weight: 600; }
+#decision-form label { display: block; margin: 0.4rem 0; }
+#decision-form textarea { display: block; width: 100%; max-width: 40rem; height: 5rem; }
+@media print { form, .no-print { display: none; } body { max-width: none; margin: 0; } }
 #manual-inputs label { display: block; margin: 0.3rem 0; }
 #manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
 .field-error { color: #a00000; }
@@ -274,7 +349,7 @@ def case_page(case, analysis=None, tariff=None, manual=None, manual_errors=None,
 <ul id="documents">{documents}</ul>
 <form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
 <label>Document type <select name="document_type">{types}</select></label>
-<label>File <input type="file" name="file" required></label>
+<label>Files <input type="file" name="file" multiple required></label>
 <button type="submit">Upload document</button>
 </form>
 <h2>Document analysis</h2>
@@ -289,12 +364,99 @@ def case_page(case, analysis=None, tariff=None, manual=None, manual_errors=None,
 <button type="submit">Run underwriting</button>
 </form>
 {summary_html(summary)}
+{decision_html(case, summary)}
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
 <button type="submit">Run tariff evaluation</button>
 </form>
 {tariff_html(tariff)}
+<h2>History</h2>
+{history_html(case)}
 <p><a href="/">All cases</a></p>
+</body>
+</html>
+"""
+
+
+def decision_html(case, summary) -> str:
+    recorded = ""
+    if case.decision is not None:
+        decision = case.decision
+        total = decision.premium_total or "not given"
+        recorded = f"""<div id="decision">
+<p>Decision <span id="decision-outcome">{decision.outcome.value}</span> by
+<span id="decision-reviewer">{html.escape(decision.reviewer)}</span> at
+<span id="decision-at">{_timestamp(decision.decided_at)}</span>.</p>
+<p>Made on a summary of status {html.escape(decision.summary_status)} with an indicative total of {html.escape(total)}.</p>
+<p id="decision-notes">{html.escape(decision.notes)}</p>
+</div>"""
+    if summary is None:
+        form = '<p id="decision-state">Run the underwriting summary to record a decision.</p>'
+    else:
+        options = "".join(f'<option value="{item.value}">{item.value}</option>' for item in DecisionOutcome)
+        form = f"""<form id="decision-form" method="post" action="/cases/{html.escape(case.case_id)}/decision">
+<label>Decision <select name="outcome" required><option value=""></option>{options}</select></label>
+<label>Reviewer name <input name="reviewer" required size="30"></label>
+<label>Notes <textarea name="notes"></textarea></label>
+<button type="submit">Record decision</button>
+</form>
+<p class="no-print"><a id="report-link" href="/cases/{html.escape(case.case_id)}/report">Open the printable report</a></p>"""
+    return f"""<h2>Underwriter's decision</h2>
+<p>The decision is the underwriter's. The application records it and does not make it.</p>
+{recorded}
+{form}"""
+
+
+def history_html(case) -> str:
+    if not case.history:
+        return '<p id="history">No history.</p>'
+    rows = "".join(
+        f"<tr><td>{_timestamp(event.at)}</td><td>{html.escape(event.action)}</td><td>{html.escape(event.detail)}</td></tr>"
+        for event in case.history
+    )
+    return f'<table id="history"><tr><th>When</th><th>What</th><th>Detail</th></tr>{rows}</table>'
+
+
+def report_page(case, analysis, summary) -> str:
+    """One page to print or save as PDF: the case, the decision, the summary, the facts with evidence, the history."""
+    documents = "".join(
+        f"<tr><td>{html.escape(document.filename)}</td><td>{document.document_type.value}</td>"
+        f"<td>{_timestamp(document.uploaded_at)}</td></tr>"
+        for document in case.documents
+    )
+    decision = ""
+    if case.decision is None:
+        decision = '<p id="report-decision">No decision has been recorded.</p>'
+    else:
+        recorded = case.decision
+        decision = f"""<p id="report-decision">{recorded.outcome.value} by {html.escape(recorded.reviewer)}
+at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
+    facts = analysis_html(analysis) if analysis is not None else "<p>Document analysis is not available.</p>"
+    return f"""<!DOCTYPE html>
+<html>
+<head><title>Underwriting report {html.escape(case.case_id)}</title>{STYLE}</head>
+<body id="report">
+<h1>Underwriting report</h1>
+<p class="no-print"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
+<table>
+<tr><th>Case</th><td>{html.escape(case.case_id)}</td></tr>
+<tr><th>Policy type</th><td>{case.policy_type.value}</td></tr>
+<tr><th>Insured</th><td>{html.escape(case.headline.get("insured", ""))}</td></tr>
+<tr><th>Case status</th><td>{case.status.value}</td></tr>
+<tr><th>Created</th><td>{_timestamp(case.created_at)}</td></tr>
+</table>
+<h2>Underwriter's decision</h2>
+{decision}
+<h2>Underwriting summary</h2>
+{summary_html(summary)}
+<h2>Documents</h2>
+<table><tr><th>File</th><th>Type</th><th>Uploaded</th></tr>{documents}</table>
+<h2>Facts read from the documents</h2>
+{facts}
+<h2>Tariff rules</h2>
+{tariff_html(summary.tariff)}
+<h2>History</h2>
+{history_html(case)}
 </body>
 </html>
 """
@@ -363,8 +525,8 @@ def _field(parts: list[tuple[str, str | None, bytes]], name: str) -> str:
     raise KeyError(name)
 
 
-def _file(parts: list[tuple[str, str | None, bytes]], name: str) -> tuple[str, bytes]:
-    for key, filename, data in parts:
-        if key == name and filename:
-            return filename, data
-    raise KeyError(name)
+def _files(parts: list[tuple[str, str | None, bytes]], name: str) -> list[tuple[str, bytes]]:
+    found = [(filename, data) for key, filename, data in parts if key == name and filename]
+    if not found:
+        raise KeyError(name)
+    return found

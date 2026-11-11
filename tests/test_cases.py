@@ -182,7 +182,10 @@ def test_home_lists_saved_case(tmp_path: Path):
     case_id = _create(server, "CAR")
     status, _location, page = _request(server, "GET", "/")
     assert status == 200
-    assert f'href="/cases/{case_id}">{case_id}</a> CAR' in page
+    assert f'<a href="/cases/{case_id}">{case_id[:8]}</a></td><td>CAR</td><td>DRAFT</td>' in page
+    assert 'id="count-total">1</span>' in page
+    assert 'id="count-car">1</span>' in page
+    assert 'id="count-ear">0</span>' in page
     server.shutdown()
 
 

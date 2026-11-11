@@ -14,6 +14,18 @@ class CaseStatus(Enum):
     RECEIVED = "RECEIVED"
     PROCESSING = "PROCESSING"
     READY_FOR_ANALYSIS = "READY_FOR_ANALYSIS"
+    UNDERWRITING_REVIEW = "UNDERWRITING_REVIEW"
+    REFERRED = "REFERRED"
+    COMPLETED = "COMPLETED"
+
+
+class DecisionOutcome(Enum):
+    """What the underwriter decided. The application records it and never chooses it."""
+
+    PROCEED_TO_QUOTE = "PROCEED_TO_QUOTE"
+    REFER_TO_HIGHER_AUTHORITY = "REFER_TO_HIGHER_AUTHORITY"
+    AWAITING_INFORMATION = "AWAITING_INFORMATION"
+    DECLINE = "DECLINE"
 
 
 class DocumentType(Enum):
@@ -45,6 +57,23 @@ class Document:
     status: DocumentStatus
 
 
+@dataclass(frozen=True)
+class AuditEvent:
+    at: datetime
+    action: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class Decision:
+    outcome: DecisionOutcome
+    reviewer: str
+    notes: str
+    decided_at: datetime
+    summary_status: str
+    premium_total: str | None
+
+
 @dataclass
 class Case:
     case_id: str
@@ -53,3 +82,6 @@ class Case:
     created_at: datetime
     updated_at: datetime
     documents: list[Document] = field(default_factory=list)
+    history: list[AuditEvent] = field(default_factory=list)
+    decision: Decision | None = None
+    headline: dict[str, str] = field(default_factory=dict)

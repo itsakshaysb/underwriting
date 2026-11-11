@@ -76,7 +76,7 @@ def test_summary_rates_an_ear_case_from_its_documents(tmp_path: Path):
     assert summary.status == "INFORMATION_INCOMPLETE"
     assert summary.missing_information == ("Confirmation that the risk is located in India",)
     assert "accept" in summary.as_dict()["decision_note"]
-    assert store.get_case(case_id).status.value == "READY_FOR_ANALYSIS"
+    assert store.get_case(case_id).status.value == "UNDERWRITING_REVIEW"
 
 
 def test_entered_values_replace_extracted_ones_and_are_labelled(tmp_path: Path):
