@@ -55,6 +55,11 @@ class EarthquakeZone:
     code: str
 
 
+@dataclass(frozen=True)
+class Occupancy:
+    code: str
+
+
 _BLANK = ScalarParse(ScalarOutcome.BLANK)
 _CURRENCY = {
     "INR": "INR",
@@ -75,6 +80,7 @@ _MONEY = re.compile(
     re.IGNORECASE,
 )
 _YES = {"yes", "y", "true", "covered", "included"}
+_OCCUPANCY = {"industrial": "INDUSTRIAL", "non industrial": "NON_INDUSTRIAL"}
 _NO = {"no", "n", "false", "not covered", "excluded", "not included"}
 
 
@@ -201,6 +207,16 @@ def parse_zone(text: str) -> ScalarParse:
     return extracted(EarthquakeZone(cleaned))
 
 
+def parse_occupancy(text: str) -> ScalarParse:
+    cleaned = re.sub(r"[\s-]+", " ", text.strip().casefold())
+    if not cleaned:
+        return blank()
+    code = _OCCUPANCY.get(cleaned)
+    if code is None:
+        return needs_review()
+    return extracted(Occupancy(code))
+
+
 def parse_text_list(text: str) -> ScalarParse:
     return _parse_list(text, _text_token)
 
@@ -225,6 +241,8 @@ def canonical(value: object) -> object:
         return ("cover", value.included, amount)
     if isinstance(value, EarthquakeZone):
         return ("zone", value.code.casefold())
+    if isinstance(value, Occupancy):
+        return ("occupancy", value.code)
     if isinstance(value, date):
         return ("date", value.isoformat())
     if isinstance(value, tuple):
@@ -254,6 +272,8 @@ def format_value(value: object) -> str:
         return f"{state}: {format_value(value.amount)}"
     if isinstance(value, EarthquakeZone):
         return value.code
+    if isinstance(value, Occupancy):
+        return "Industrial" if value.code == "INDUSTRIAL" else "Non-industrial"
     if isinstance(value, date):
         return value.isoformat()
     if isinstance(value, tuple):

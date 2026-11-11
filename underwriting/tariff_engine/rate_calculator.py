@@ -14,7 +14,17 @@ def percent_amount(base: Decimal, percent_points: Decimal) -> Decimal:
     return base * percent_points / HUNDRED
 
 
-def year_fraction(count: int | None, unit: str | None, full_months: int) -> dict:
+_OVER_PERIOD = (
+    "the tariff says the earthquake rate should be reworked when the overall period exceeds 12 months and gives no formula"
+)
+
+
+def year_fraction(
+    count: int | None,
+    unit: str | None,
+    full_months: int,
+    over_period_reason: str = _OVER_PERIOD,
+) -> dict:
     if count is None or unit is None:
         return {"status": "MISSING_INPUT", "missing": ["project_duration"]}
     if count < 0:
@@ -37,7 +47,7 @@ def year_fraction(count: int | None, unit: str | None, full_months: int) -> dict
     if months > full:
         return {
             "status": "NEEDS_REVIEW",
-            "reason": "the tariff says the earthquake rate should be reworked when the overall period exceeds 12 months and gives no formula",
+            "reason": over_period_reason,
             "months": text(months),
         }
     fraction = months / full
@@ -49,14 +59,18 @@ def earthquake_premium(
     sum_insured: MoneyAmount | None,
     count: int | None,
     unit: str | None,
-    zones: dict[str, str],
+    zones: dict[str, dict[str, str]],
     full_months: int,
+    occupancy: str | None = None,
+    over_period_reason: str = _OVER_PERIOD,
 ) -> dict:
     missing = []
     if sum_insured is None:
         missing.append("sum_insured")
     if zone is None:
         missing.append("earthquake_zone")
+    if occupancy is None:
+        missing.append("earthquake_occupancy")
     if count is None or unit is None:
         missing.append("project_duration")
     if missing:
@@ -70,12 +84,18 @@ def earthquake_premium(
     if code not in zones:
         return {
             "status": "NEEDS_REVIEW",
-            "reason": f"earthquake zone {zone} is not Zone I, II, III, or IV in this tariff clause",
+            "reason": f"earthquake zone {zone} is not Zone I, II, III, or IV in the earthquake rate table",
         }
-    period = year_fraction(count, unit, full_months)
+    assert occupancy is not None
+    if occupancy not in zones[code]:
+        return {
+            "status": "INVALID_INPUT",
+            "reason": f"earthquake occupancy {occupancy} is not INDUSTRIAL or NON_INDUSTRIAL",
+        }
+    period = year_fraction(count, unit, full_months, over_period_reason)
     if period["status"] != "SUCCESS":
         return period
-    rate = Decimal(zones[code])
+    rate = Decimal(zones[code][occupancy])
     premium = per_mille_amount(sum_insured.amount, rate, period["fraction"])
     return {
         "status": "SUCCESS",
@@ -88,6 +108,7 @@ def earthquake_premium(
         "inputs": {
             "sum_insured": {"amount": text(sum_insured.amount), "currency": sum_insured.currency, "unit": sum_insured.currency},
             "earthquake_zone": code,
+            "earthquake_occupancy": occupancy,
             "project_duration": {"count": count, "unit": unit, "months": text(period["months"])},
             "rate_per_mille_per_annum": text(rate),
             "year_fraction": text(period["fraction"]),

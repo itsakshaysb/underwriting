@@ -36,43 +36,56 @@
     "required_inputs": [
       "sum_insured",
       "earthquake_zone",
+      "earthquake_occupancy",
       "project_duration"
     ],
     "rate_or_factor": {
       "rate_unit": "per_mille_per_annum",
       "zones": {
-        "I": "1.00",
-        "II": "0.50",
-        "III": "0",
-        "IV": "0"
+        "I": {
+          "INDUSTRIAL": "0.5",
+          "NON_INDUSTRIAL": "0.25"
+        },
+        "II": {
+          "INDUSTRIAL": "0.25",
+          "NON_INDUSTRIAL": "0.15"
+        },
+        "III": {
+          "INDUSTRIAL": "0.1",
+          "NON_INDUSTRIAL": "0.1"
+        },
+        "IV": {
+          "INDUSTRIAL": "0.05",
+          "NON_INDUSTRIAL": "0.05"
+        }
       },
-      "full_period_months": 12
+      "full_period_months": 12,
+      "over_period_reason": "the tariff says the earthquake rate should be reworked when the overall period exceeds 12 months and gives no formula"
     },
     "limits": null,
     "excess_conditions": [],
     "discounts_or_loadings": null,
     "exceptions": [
+      "These workbook rates are used in place of the rates in master-files/EAR.DOC section 9 (Zone I Rs 1.00, Zone II Re 0.50, Zones III and IV nil), as instructed by the project owner.",
       "Volume discount does not apply to this additional earthquake rate."
     ],
     "conditions": [
+      "The rate depends on the zone and on whether the occupancy is industrial or non-industrial.",
+      "The workbook table states no unit. The rate is read as per mille per annum, the unit of the tariff's earthquake clause.",
       "A period of 12 months takes the annual rate.",
-      "A shorter period is pro-rata by months over 12.",
-      "Longer than 12 months is not calculated."
+      "A shorter period is pro-rata by months over 12, as master-files/EAR.DOC section 9 states for a period shorter than one year.",
+      "Longer than 12 months is not calculated: master-files/EAR.DOC section 9 says the earthquake rate should be reworked and gives no formula."
     ],
     "rule_id": "ear_earthquake_additional_premium",
     "policy_type": "EAR",
     "topic": "earthquake",
     "calculation_method": "per_mille_per_annum_on_sum_insured",
     "source_reference": {
-      "document": "master-files/EAR.DOC",
+      "document": "master-files/EAR CAR Addons EQ Rate.xlsx",
       "page": null,
-      "section": "9. ADDITIONAL RATES FOR EARTHQUAKE (FIRE & SHOCK) PERILS",
-      "excerpt": "Zone I Rs. 1.00 per mille per annum Zone II Re. 0.50 per mille per annum Zone III Nil Zone IV Nil",
-      "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
-      "excerpts": [
-        "These additional rates are to be charged on pro-rata basis for period shorter than one year.",
-        "the earthquake rate should be reworked."
-      ]
+      "section": "Sheet 'Zone And STFI', EQ Rate table, cells A4:C9",
+      "excerpt": "EQ Rate | Industrial | Non Industrial | Zone 1 0.5 0.25 | Zone 2 0.25 0.15 | Zone 3 0.1 0.1 | Zone 4 0.05 0.05",
+      "pagination": "The source is a workbook sheet. A sheet and cell range are given; a workbook has no page numbers, so page is null."
     },
     "verification_status": "VERIFIED"
   },
@@ -350,14 +363,14 @@
     "source_reference": {
       "document": "master-files/EAR.DOC",
       "page": null,
-      "section": "ANNEXURE \u2013 I : NORMS FOR RATING OF LARGE MCE/EAR/SCE/CAR PROJECTS",
+      "section": "ANNEXURE – I : NORMS FOR RATING OF LARGE MCE/EAR/SCE/CAR PROJECTS",
       "excerpt": "Above 100 Crores & upto 350 Crs. 10",
       "pagination": "The source is a legacy Word .doc. This text was recovered from the file bytes. Original page numbers were not established, so page is null.",
       "excerpts": [
         "Above 350 Crs. & upto 700 Crs. 15",
         "Above 700 Crs. & upto 1500 Crs. 22",
         "No Volume discount should be granted for projects with Sum Insured upto Rs. 100 Crores.",
-        "upto 1500 Crs. 22 \u00bd"
+        "upto 1500 Crs. 22 ½"
       ]
     },
     "verification_status": "VERIFIED"

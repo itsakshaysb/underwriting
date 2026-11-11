@@ -80,7 +80,16 @@ Monetary and rate arithmetic uses `decimal.Decimal`. Per mille divides by 1000. 
 
 These rules calculate from the tariff text. A rupee premium is returned only where the formula and the base are both stated.
 
-- EAR earthquake fire and shock, Zones I–IV, for a period of up to 12 months. Zone I is Rs 1.00 per mille per annum on the sum insured. Zone II is Re 0.50 per mille. Zones III and IV are nil. A shorter period is pro-rata by months over 12. Longer than 12 months is not calculated, because the tariff says the rate should be reworked and gives no formula.
+- CAR and EAR earthquake fire and shock, Zones I–IV, for a period of up to 12 months. The rate comes from the EQ Rate table in `master-files/EAR CAR Addons EQ Rate.xlsx` (sheet `Zone And STFI`), which the project owner chose over the rates in the tariff text. It depends on the zone and on whether the occupancy is industrial or non-industrial:
+
+  | Zone | Industrial | Non-industrial |
+  | --- | --- | --- |
+  | I | 0.5 | 0.25 |
+  | II | 0.25 | 0.15 |
+  | III | 0.1 | 0.1 |
+  | IV | 0.05 | 0.05 |
+
+  The rate is per mille per annum on the sum insured. A shorter period is pro-rata by months over 12. Longer than 12 months is not calculated: the EAR tariff says the rate should be reworked and gives no formula, and the CAR tariff states pro-rata only for a period shorter than one year. Without an occupancy of industrial or non-industrial, no earthquake premium is produced. Each result carries a warning that the workbook rates replace the tariff text rates (Zone I 1.00, Zone II 0.50, Zones III and IV nil).
 - CAR and EAR escalation chargeable base. The worked example is sum insured Rs 4 crore and 10% escalation, charged on Rs 20 lakh. The request is capped at 50% of sum insured, and the chargeable base is 50% of that amount. The rupee premium is withheld because it needs the prescribed basic rate. EAR accepts a percentage only.
 - CAR storage excess of Rs 1,500 each claim. The CAR storage premium rate has no stated base, so that premium is not calculated.
 - EAR storage excess: 10% of the claim amount, minimum Rs 5,000, during storage. A testing-period storage claim is not calculated. The EAR storage premium rate is per month and is not the CAR per-annum rate; its base is not stated.
@@ -96,18 +105,19 @@ These rules calculate from the tariff text. A rupee premium is returned only whe
 
 ### Not calculated
 
-- CAR earthquake premium. The same clause says `%o`, percent, and per mille.
 - Earthquake first-loss cover. The percentages are written as alternatives.
 - Basic CAR and EAR rate schedules. The tables did not convert into a reliable grid. Status `SOURCE_UNCLEAR`.
 - Surrounding property, debris removal, dismantling, and second-hand testing premiums. The factors or minimum rates are visible, and the basic rate or the rating base is not.
 - Maintenance and EAR extension-period per-mille rates. The amount they apply to is not stated.
 - CAR fire protection. The located annex row does not state a project premium or excess.
 - The numeric marine import duty. Status `NOT_IMPLEMENTED`.
-- `master-files/EAR CAR Addons EQ Rate.xlsx` is not used. Add-on selection beyond these tariff clauses is Sprint 4.
+- The rest of `master-files/EAR CAR Addons EQ Rate.xlsx` is not used: the STFI rates, the pincode zone list, and the add-on sheets. Add-on selection beyond these tariff clauses is Sprint 4.
 
 ### Assumptions and limitations
 
 - Page numbers are unknown. Section labels are the headings recovered from the Word text.
+- The workbook's EQ Rate table states no unit. Its rates are read as per mille per annum, the unit of the tariff's earthquake clause.
+- The earthquake occupancy is read from a line labelled occupancy, nature of occupancy, or earthquake occupancy, and only the values industrial and non-industrial are accepted.
 - A supplied basic rate is not a verified schedule rate. The large-project arithmetic says so in a warning.
 - Pro-rata earthquake uses whole months or whole years. A duration in days is `NEEDS_REVIEW`.
 - Rupee thresholds are not converted from another currency.
@@ -131,4 +141,4 @@ These are not built:
 - `master-files/EAR.DOC` is the EAR tariff, titled All India Tariff, a legacy Word document.
 - `master-files/EAR CAR Addons EQ Rate.xlsx` is the add-on and earthquake rate workbook.
 
-These files can be stored on a case. The tariff engine does not modify them. Legacy DOC tariff files are not the Structured Risk parser’s input; the rules were taken from their text and checked against the clauses named above.
+These files can be stored on a case. The tariff engine does not modify them. Legacy DOC tariff files are not the Structured Risk parser’s input; the rules were taken from their text and checked against the clauses named above. The earthquake rates are the exception: they are taken from the workbook and checked against its cells by a test.

@@ -519,3 +519,16 @@ def test_extract_candidates_do_not_copy_contract_value_into_sum_insured():
     risk = assemble_risk(extract_candidates(document, parsed))
     assert risk.contract_value.status is FieldStatus.EXTRACTED
     assert risk.sum_insured.status is FieldStatus.NOT_PROVIDED
+
+
+def test_earthquake_occupancy_is_read_only_when_it_is_industrial_or_non_industrial():
+    from underwriting.document_intelligence.extractor import parse_field, resolve_label
+    from underwriting.document_intelligence.values import Occupancy, ScalarOutcome
+
+    assert resolve_label("Nature of occupancy:") == ("earthquake_occupancy", None)
+    assert parse_field("earthquake_occupancy", "Industrial").value == Occupancy("INDUSTRIAL")
+    assert parse_field("earthquake_occupancy", "Non-Industrial").value == Occupancy("NON_INDUSTRIAL")
+    assert parse_field("earthquake_occupancy", "non industrial").value == Occupancy("NON_INDUSTRIAL")
+    warehouse = parse_field("earthquake_occupancy", "Standalone warehouse")
+    assert warehouse.outcome is ScalarOutcome.NEEDS_REVIEW
+    assert warehouse.value is None

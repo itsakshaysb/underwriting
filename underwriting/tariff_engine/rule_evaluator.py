@@ -98,8 +98,13 @@ def _earthquake(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         inputs.duration_unit,
         rates["zones"],
         int(rates["full_period_months"]),
+        occupancy=inputs.earthquake_occupancy,
+        over_period_reason=rates["over_period_reason"],
     )
-    return _from_calc(rule, found, premium=True)
+    outcome = _from_calc(rule, found, premium=True)
+    if found["status"] == "SUCCESS":
+        outcome.warnings = tuple(rule.exceptions) + outcome.warnings
+    return outcome
 
 
 def _escalation(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:

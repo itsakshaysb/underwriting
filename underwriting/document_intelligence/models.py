@@ -149,6 +149,7 @@ FIELD_LABELS = (
     ("testing_period", "Testing period"),
     ("maintenance_period", "Maintenance period"),
     ("earthquake_zone", "Earthquake zone"),
+    ("earthquake_occupancy", "Earthquake occupancy"),
     ("fire_protection", "Fire protection"),
     ("flood_exposure", "Flood exposure"),
     ("surrounding_property", "Surrounding property"),
@@ -184,6 +185,7 @@ class StructuredRisk:
     testing_period: Fact
     maintenance_period: Fact
     earthquake_zone: Fact
+    earthquake_occupancy: Fact
     fire_protection: Fact
     flood_exposure: Fact
     surrounding_property: Fact

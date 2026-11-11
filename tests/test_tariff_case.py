@@ -76,6 +76,7 @@ def test_tariff_page_explains_a_missing_analysis_and_rates_structured_risk(tmp_p
                     [
                         "Sum insured: INR 10000000",
                         "Earthquake zone: Zone I",
+                        "Nature of occupancy: Industrial",
                         "Project duration: 12 months",
                         "Contract value: INR 10000000",
                     ]
@@ -92,8 +93,9 @@ def test_tariff_page_explains_a_missing_analysis_and_rates_structured_risk(tmp_p
     assert 'id="tariff-completeness">This evaluation is not a complete premium.</p>' in page
     assert 'id="rule-ear_earthquake_additional_premium"' in page
     assert "per_mille_per_annum" in page
-    assert "10000.00" in page
-    assert "master-files/EAR.DOC" in page
+    # 10,000,000 × 0.5 / 1000.
+    assert "5000.0" in page
+    assert "master-files/EAR CAR Addons EQ Rate.xlsx" in page
     assert "page null" in page
     assert "car_storage_excess" not in page
     server.shutdown()

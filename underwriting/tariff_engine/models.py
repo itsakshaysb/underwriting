@@ -82,6 +82,7 @@ class EvaluationInputs:
     duration_count: int | None = None
     duration_unit: str | None = None
     earthquake_zone: str | None = None
+    earthquake_occupancy: str | None = None
     escalation_percent: Decimal | None = None
     escalation_amount: MoneyAmount | None = None
     claim_amount: MoneyAmount | None = None

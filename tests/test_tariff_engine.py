@@ -77,6 +77,7 @@ def test_missing_sum_insured_does_not_use_contract_value():
         "ear_earthquake_additional_premium",
         contract_value=money("10000000"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
@@ -91,6 +92,7 @@ def test_invalid_duration_unit_and_negative_sum_insured():
         "ear_earthquake_additional_premium",
         sum_insured=money("10000000"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="week",
     )
@@ -100,6 +102,7 @@ def test_invalid_duration_unit_and_negative_sum_insured():
         "ear_earthquake_additional_premium",
         sum_insured=money("-1"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
@@ -115,81 +118,156 @@ def test_invalid_duration_unit_and_negative_sum_insured():
 
 
 def test_ear_earthquake_uses_per_mille_not_percent():
-    # 10,000,000 × 1.00 / 1000 = 10,000. Dividing by 100 would be 100,000.
+    # 10,000,000 × 0.5 / 1000 = 5,000. Dividing by 100 would be 50,000.
     outcome = one(
         "EAR",
         "ear_earthquake_additional_premium",
         sum_insured=money("10000000"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
     assert outcome.status == "SUCCESS"
     assert outcome.rate_unit == "per_mille_per_annum"
-    assert Decimal(outcome.premium) == Decimal("10000")
-    assert outcome.source["document"] == "master-files/EAR.DOC"
+    assert Decimal(outcome.premium) == Decimal("5000")
+    assert outcome.rate == "0.5"
+    assert outcome.source["document"] == "master-files/EAR CAR Addons EQ Rate.xlsx"
     assert outcome.source["page"] is None
-    assert "1.00 per mille" in outcome.source["excerpt"]
+    assert "Zone 1 0.5 0.25" in outcome.source["excerpt"]
+    assert any("in place of the rates in master-files/EAR.DOC" in item for item in outcome.warnings)
     zone_ii = one(
         "EAR",
         "ear_earthquake_additional_premium",
         sum_insured=money("10000000"),
         earthquake_zone="II",
+        earthquake_occupancy="NON_INDUSTRIAL",
         duration_count=6,
         duration_unit="month",
     )
-    # Half of 10,000,000 × 0.50 / 1000.
-    assert Decimal(zone_ii.premium) == Decimal("2500")
+    # Half of 10,000,000 × 0.15 / 1000, the non-industrial Zone II rate.
+    assert Decimal(zone_ii.premium) == Decimal("750")
     nil = one(
         "EAR",
         "ear_earthquake_additional_premium",
         sum_insured=money("10000000"),
         earthquake_zone="III",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
-    assert Decimal(nil.premium) == Decimal("0")
+    # 10,000,000 × 0.1 / 1000.
+    assert Decimal(nil.premium) == Decimal("1000")
     zone_iv = one(
         "EAR",
         "ear_earthquake_additional_premium",
         sum_insured=money("10000000"),
         earthquake_zone="IV",
+        earthquake_occupancy="NON_INDUSTRIAL",
         duration_count=1,
         duration_unit="year",
     )
-    assert Decimal(zone_iv.premium) == Decimal("0")
+    # 10,000,000 × 0.05 / 1000.
+    assert Decimal(zone_iv.premium) == Decimal("500")
+
+
+def test_earthquake_rate_follows_the_workbook_table_by_zone_and_occupancy():
+    expected = {
+        ("I", "INDUSTRIAL"): "0.5",
+        ("I", "NON_INDUSTRIAL"): "0.25",
+        ("II", "INDUSTRIAL"): "0.25",
+        ("II", "NON_INDUSTRIAL"): "0.15",
+        ("III", "INDUSTRIAL"): "0.1",
+        ("III", "NON_INDUSTRIAL"): "0.1",
+        ("IV", "INDUSTRIAL"): "0.05",
+        ("IV", "NON_INDUSTRIAL"): "0.05",
+    }
+    for policy, rule_id in (("EAR", "ear_earthquake_additional_premium"), ("CAR", "car_earthquake_additional_rate")):
+        for (zone, occupancy), rate in expected.items():
+            outcome = one(
+                policy,
+                rule_id,
+                sum_insured=money("1000000"),
+                earthquake_zone=zone,
+                earthquake_occupancy=occupancy,
+                duration_count=12,
+                duration_unit="month",
+            )
+            assert outcome.status == "SUCCESS", (rule_id, zone, occupancy)
+            assert Decimal(outcome.rate) == Decimal(rate)
+            # 1,000,000 × rate / 1000.
+            assert Decimal(outcome.premium) == Decimal(rate) * 1000
+
+
+def test_earthquake_needs_the_occupancy_and_does_not_assume_one():
+    missing = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="II",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert missing.status == "MISSING_INPUT"
+    assert "earthquake_occupancy" in missing.missing_inputs
+    assert "premium" not in missing.as_dict()
+    unknown = one(
+        "EAR",
+        "ear_earthquake_additional_premium",
+        sum_insured=money("10000000"),
+        earthquake_zone="II",
+        earthquake_occupancy="WAREHOUSE",
+        duration_count=12,
+        duration_unit="month",
+    )
+    assert unknown.status == "INVALID_INPUT"
+    assert "premium" not in unknown.as_dict()
 
 
 def test_ear_earthquake_period_boundaries():
-    base = dict(sum_insured=money("12000"), earthquake_zone="I")
+    base = dict(sum_insured=money("12000"), earthquake_zone="I", earthquake_occupancy="INDUSTRIAL")
     eleven = one("EAR", "ear_earthquake_additional_premium", duration_count=11, duration_unit="month", **base)
-    # 12,000 × 1 / 1000 × 11/12 = 11.
-    assert Decimal(eleven.premium) == Decimal("11")
+    # 12,000 × 0.5 / 1000 × 11/12 = 5.5.
+    assert Decimal(eleven.premium) == Decimal("5.5")
     twelve = one("EAR", "ear_earthquake_additional_premium", duration_count=12, duration_unit="month", **base)
-    assert Decimal(twelve.premium) == Decimal("12")
+    assert Decimal(twelve.premium) == Decimal("6")
     thirteen = one("EAR", "ear_earthquake_additional_premium", duration_count=13, duration_unit="month", **base)
     assert thirteen.status == "NEEDS_REVIEW"
     assert "premium" not in thirteen.as_dict()
     days = one("EAR", "ear_earthquake_additional_premium", duration_count=30, duration_unit="day", **base)
     assert days.status == "NEEDS_REVIEW"
-    unknown = one("EAR", "ear_earthquake_additional_premium", duration_count=12, duration_unit="month", sum_insured=money("12000"), earthquake_zone="V")
+    unknown = one("EAR", "ear_earthquake_additional_premium", duration_count=12, duration_unit="month", sum_insured=money("12000"), earthquake_zone="V", earthquake_occupancy="INDUSTRIAL")
     assert unknown.status == "NEEDS_REVIEW"
 
 
-def test_car_earthquake_contradiction_produces_no_premium():
+def test_car_earthquake_uses_the_workbook_rate_and_stops_past_twelve_months():
     outcome = one(
         "CAR",
         "car_earthquake_additional_rate",
         sum_insured=money("10000000"),
         earthquake_zone="I",
-        duration_count=12,
+        earthquake_occupancy="NON_INDUSTRIAL",
+        duration_count=6,
         duration_unit="month",
     )
-    assert outcome.status == "NEEDS_REVIEW"
-    assert "premium" not in outcome.as_dict()
-    joined = " ".join(outcome.source["excerpts"])
-    assert "% per annum" in joined
-    assert "per mille" in joined
+    assert outcome.status == "SUCCESS"
+    assert outcome.rate_unit == "per_mille_per_annum"
+    # 10,000,000 × 0.25 / 1000 × 6/12.
+    assert Decimal(outcome.premium) == Decimal("1250")
+    assert outcome.source["document"] == "master-files/EAR CAR Addons EQ Rate.xlsx"
+    assert any("in place of the rates in master-files/CAR.DOC" in item for item in outcome.warnings)
+    longer = one(
+        "CAR",
+        "car_earthquake_additional_rate",
+        sum_insured=money("10000000"),
+        earthquake_zone="I",
+        earthquake_occupancy="NON_INDUSTRIAL",
+        duration_count=18,
+        duration_unit="month",
+    )
+    assert longer.status == "NEEDS_REVIEW"
+    assert "premium" not in longer.as_dict()
+    assert "CAR tariff" in longer.review_reasons[0]
 
 
 def test_escalation_chargeable_base_matches_the_worked_example_and_the_cap():
@@ -456,13 +534,14 @@ def test_car_eligibility_threshold_and_ear_does_not_use_it():
             location_in_india=True,
             sum_insured=money("10000000"),
             earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
             duration_count=12,
             duration_unit="month",
         ),
         requested=("ear_jurisdiction", "ear_earthquake_additional_premium"),
     )
     assert ear.results[0].status == "SUCCESS"
-    assert Decimal(ear.results[1].premium) == Decimal("10000")
+    assert Decimal(ear.results[1].premium) == Decimal("5000")
     abroad = one("EAR", "ear_jurisdiction", location_in_india=False)
     assert abroad.status == "INELIGIBLE"
 
@@ -470,7 +549,8 @@ def test_car_eligibility_threshold_and_ear_does_not_use_it():
 def test_unverified_and_unclear_rules_do_not_price():
     groups = inventory()
     assert "ear_earthquake_additional_premium" in groups["verified"]
-    assert "car_earthquake_additional_rate" in groups["needs_review"]
+    assert "car_earthquake_additional_rate" in groups["verified"]
+    assert "car_earthquake_first_loss" in groups["needs_review"]
     assert "car_basic_rate_schedule" in groups["source_unclear"]
     assert "ear_marine_duty" in groups["not_implemented"]
     storage = one("EAR", "ear_storage_rate", sum_insured=money("10000000"))
@@ -489,6 +569,7 @@ def test_unverified_and_unclear_rules_do_not_price():
             location_in_india=True,
             sum_insured=money("10000000"),
             earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
             duration_count=12,
             duration_unit="month",
         ),
@@ -501,6 +582,7 @@ def test_ten_crore_per_mille_is_not_one_percent():
     from underwriting.tariff_engine.rate_calculator import per_mille_amount, percent_amount
 
     # ₹10,00,00,000 is 100,000,000. One per mille is 100,000. One percent is 1,000,000.
+    # The Zone I industrial rate is 0.5 per mille, so the premium is half of one per mille.
     base = Decimal("100000000")
     per_mille = per_mille_amount(base, Decimal("1"), Decimal("1"))
     percent = percent_amount(base, Decimal("1"))
@@ -511,22 +593,24 @@ def test_ten_crore_per_mille_is_not_one_percent():
         "ear_earthquake_additional_premium",
         sum_insured=money("100000000"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
-    assert Decimal(outcome.premium) == per_mille
+    assert Decimal(outcome.premium) == per_mille / 2
     assert outcome.rate_unit == "per_mille_per_annum"
     assert outcome.policy_type == "EAR"
     assert outcome.topic == "earthquake"
     assert outcome.verification_status == "VERIFIED"
 
 
-def test_zero_sum_insured_is_invalid_and_a_nil_zone_premium_is_zero():
+def test_zero_sum_insured_is_invalid_and_zone_three_is_rated():
     zero = one(
         "EAR",
         "ear_earthquake_additional_premium",
         sum_insured=money("0"),
         earthquake_zone="I",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
@@ -536,10 +620,12 @@ def test_zero_sum_insured_is_invalid_and_a_nil_zone_premium_is_zero():
         "ear_earthquake_additional_premium",
         sum_insured=money("100000000"),
         earthquake_zone="III",
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=12,
         duration_unit="month",
     )
-    assert Decimal(nil.premium) == Decimal("0")
+    # 100,000,000 × 0.1 / 1000.
+    assert Decimal(nil.premium) == Decimal("10000")
     negative_rate = one(
         "EAR",
         "ear_large_project_net_rate",
@@ -589,6 +675,7 @@ def test_conflicting_sum_insured_is_not_replaced_by_contract_value():
         sum_insured=inputs.sum_insured,
         contract_value=inputs.contract_value,
         earthquake_zone=inputs.earthquake_zone,
+        earthquake_occupancy="INDUSTRIAL",
         duration_count=inputs.duration_count,
         duration_unit=inputs.duration_unit,
         blocked=inputs.blocked,
@@ -742,8 +829,11 @@ def test_rule_excerpts_occur_in_the_tariff_files():
         "master-files/CAR.DOC": normalize(Path("master-files/CAR.DOC").read_bytes().decode("latin-1", "replace")),
         "master-files/EAR.DOC": normalize(Path("master-files/EAR.DOC").read_bytes().decode("latin-1", "replace")),
     }
+    workbook = "master-files/EAR CAR Addons EQ Rate.xlsx"
     for rule in load_rules():
         source = rule.source_reference
+        if source.document == workbook:
+            continue
         assert normalize(source.excerpt) in documents[source.document], rule.rule_id
         for extra in source.excerpts:
             assert normalize(extra) in documents[source.document], rule.rule_id
@@ -755,3 +845,24 @@ def test_source_resolver_keeps_the_excerpt_with_the_result():
     assert "Rs. 1500" in outcome.source["excerpt"]
     assert outcome.source["page"] is None
     assert "page is null" in outcome.source["pagination"]
+
+
+def test_earthquake_rules_match_the_workbook_cells():
+    import openpyxl
+
+    sheet = openpyxl.load_workbook("master-files/EAR CAR Addons EQ Rate.xlsx", read_only=True, data_only=True)["Zone And STFI "]
+    cells = [[cell.value for cell in row] for row in sheet.iter_rows(min_row=5, max_row=9, max_col=3)]
+    assert [str(value).strip() for value in cells[0][1:]] == ["Industrial", "Non Industrial"]
+    table = {}
+    for (label, industrial, non_industrial), zone in zip(cells[1:], ("I", "II", "III", "IV")):
+        assert label.strip() == f"Zone {('I', 'II', 'III', 'IV').index(zone) + 1}"
+        table[zone] = {"INDUSTRIAL": Decimal(str(industrial)), "NON_INDUSTRIAL": Decimal(str(non_industrial))}
+    rules = {rule.rule_id: rule for rule in load_rules()}
+    for rule_id in ("car_earthquake_additional_rate", "ear_earthquake_additional_premium"):
+        rule = rules[rule_id]
+        assert rule.source_reference.document == "master-files/EAR CAR Addons EQ Rate.xlsx"
+        zones = {
+            zone: {name: Decimal(rate) for name, rate in rates.items()}
+            for zone, rates in rule.rate_or_factor["zones"].items()
+        }
+        assert zones == table
