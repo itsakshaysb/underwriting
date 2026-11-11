@@ -61,7 +61,8 @@
         }
       },
       "full_period_months": 12,
-      "over_period_reason": "the tariff says the earthquake rate should be reworked when the overall period exceeds 12 months and gives no formula"
+      "over_period_reason": "the tariff says the earthquake rate should be reworked when the overall period exceeds 12 months and gives no formula",
+      "beyond_full_period": "REVIEW"
     },
     "limits": null,
     "excess_conditions": [],
@@ -609,7 +610,9 @@
       "project_duration",
       "testing_period"
     ],
-    "rate_or_factor": null,
+    "rate_or_factor": {
+      "testing_days_per_month": null
+    },
     "limits": {
       "maximum_sum_insured_inr": "1000000000"
     },

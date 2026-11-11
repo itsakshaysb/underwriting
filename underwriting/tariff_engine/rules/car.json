@@ -62,7 +62,8 @@
         }
       },
       "full_period_months": 12,
-      "over_period_reason": "the CAR tariff charges the earthquake rate for the total CAR period and states pro-rata only for a period shorter than one year, so a period longer than 12 months is not calculated"
+      "over_period_reason": "the CAR tariff charges the earthquake rate for the total CAR period and states pro-rata only for a period shorter than one year, so a period longer than 12 months is not calculated",
+      "beyond_full_period": "REVIEW"
     },
     "limits": null,
     "excess_conditions": [],

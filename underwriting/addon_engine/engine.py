@@ -39,6 +39,40 @@ _SYNONYMS = (
 )
 
 
+_CRORE = Decimal("10000000")
+_LAKH = Decimal("100000")
+# The annex row, the case input that settles its tier, and each tier as (upper bound, group code).
+# The bounds are the ones printed in the row's Limits column; a test checks them against that text.
+TIERS: dict[str, tuple[str, str, tuple[tuple[Decimal | None, str], ...]]] = {
+    "f)": ("debris_limit", "amount", ((50 * _LAKH, "O"), (10 * _CRORE, "A"), (25 * _CRORE, "B"), (None, "C"))),
+    "i)": ("requested_tpl", "amount", ((10 * _CRORE, "A"), (25 * _CRORE, "B"))),
+    "k)": ("escalation_percent", "percent", ((Decimal(10), "A"), (Decimal(50), "B"))),
+    "r)": ("customs_amount", "amount", ((10 * _CRORE, "O"), (30 * _CRORE, "A"), (None, "C"))),
+}
+
+
+def resolve_tier(letter: str, inputs: EvaluationInputs) -> tuple[str | None, str]:
+    """The group code for a tiered annex row, from the limit on the case. None when the limit does not settle it."""
+    if letter not in TIERS:
+        return None, "the case holds no input that settles the group code"
+    name, kind, tiers = TIERS[letter]
+    held = getattr(inputs, name)
+    if held is None:
+        return None, "the limit that settles the group code is not on the case"
+    if kind == "amount":
+        if held.currency != "INR":
+            return None, "the limit is not in INR"
+        value = held.amount
+        shown = f"Rs {text(value)}"
+    else:
+        value = held
+        shown = f"{text(value)}%"
+    for bound, code in tiers:
+        if bound is None or value <= bound:
+            return code, f"group {code} for {shown}"
+    return None, f"{shown} is above the highest tier printed for this cover"
+
+
 @dataclass(frozen=True)
 class AddOn:
     requested: str
@@ -179,7 +213,13 @@ def assess_addons(policy_type: str, risk: StructuredRisk, inputs: EvaluationInpu
                 if large:
                     total += Decimal(rate)
             elif large:
-                pending.append(f"{row['cover']}: group code depends on the limit ({row['limits']}: {' / '.join(codes) or 'none printed'})")
+                code, why = resolve_tier(row["letter"], inputs)
+                if code is not None and code in extras:
+                    rate = extras[code]
+                    total += Decimal(rate)
+                    notes.append(f"{why}, from the limits printed in the annex: {row['limits']}")
+                else:
+                    pending.append(f"{row['cover']}: {why} ({row['limits']}: {' / '.join(codes) or 'none printed'})")
             if not large:
                 notes.append("the annex extra rates apply only above Rs 100 crore")
         elif large:

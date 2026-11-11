@@ -106,10 +106,11 @@ def _earthquake(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         int(rates["full_period_months"]),
         occupancy=inputs.earthquake_occupancy,
         over_period_reason=rates["over_period_reason"],
+        beyond_full_period=rates.get("beyond_full_period", "REVIEW"),
     )
     outcome = _from_calc(rule, found, premium=True)
     if found["status"] == "SUCCESS":
-        outcome.warnings = tuple(rule.exceptions) + outcome.warnings
+        outcome.warnings = tuple(rule.exceptions) + tuple(found.get("notes", ())) + outcome.warnings
     return outcome
 
 
@@ -765,12 +766,15 @@ def _at_basic_rate(inputs: EvaluationInputs, base: Decimal, outcome: RuleOutcome
     return True
 
 
-def _testing_months(inputs: EvaluationInputs) -> dict:
+def _testing_months(inputs: EvaluationInputs, days_per_month: int | None = None) -> dict:
     if inputs.testing_count is None or inputs.testing_unit is None:
         return {"status": "MISSING_INPUT", "missing": ["testing_period"]}
     if inputs.testing_unit.casefold().rstrip("s") == "day":
         if inputs.testing_count < 0:
             return {"status": "INVALID_INPUT", "reason": "testing_period cannot be negative"}
+        if days_per_month:
+            # A month or part thereof: every started block of days counts as one month.
+            return {"status": "SUCCESS", "months": -(-inputs.testing_count // days_per_month)}
         if inputs.testing_count <= 28:
             return {"status": "SUCCESS", "months": 1 if inputs.testing_count else 0}
         return {
@@ -834,7 +838,8 @@ def _schedule_rate(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     if months == 0:
         return result("INVALID_INPUT", review_reasons=("project duration must be greater than zero",))
     if ear:
-        testing = _testing_months(inputs)
+        days = (rule.rate_or_factor or {}).get("testing_days_per_month")
+        testing = _testing_months(inputs, int(days) if days else None)
         if testing["status"] != "SUCCESS":
             return result(testing["status"], review_reasons=(testing["reason"],))
         if testing["months"] > months:
