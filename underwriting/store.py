@@ -155,7 +155,10 @@ class CaseStore:
             self._analyses[case_id] = analysis
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
-            if case.documents:
+            if case.decision is not None:
+                # Reading the same documents again changes nothing the decision rested on.
+                case.status = self._decided_status(case.decision.outcome)
+            elif case.documents:
                 case.status = CaseStatus.READY_FOR_ANALYSIS
             else:
                 case.status = CaseStatus.DRAFT
@@ -325,10 +328,7 @@ class CaseStore:
             now = datetime.now(timezone.utc)
             decision = Decision(chosen, name[:120], notes.strip()[:4000], now, summary.status, summary.premium.total)
             case.decision = decision
-            case.status = {
-                DecisionOutcome.REFER_TO_HIGHER_AUTHORITY: CaseStatus.REFERRED,
-                DecisionOutcome.AWAITING_INFORMATION: CaseStatus.UNDERWRITING_REVIEW,
-            }.get(chosen, CaseStatus.COMPLETED)
+            case.status = self._decided_status(chosen)
             case.updated_at = now
             self._log(case, "DECISION_RECORDED", f"{chosen.value} by {decision.reviewer}")
             self._save()
@@ -361,6 +361,13 @@ class CaseStore:
                 run = evaluate(case.policy_type.value, inputs, case_id=case.case_id)
             self._tariffs[case_id] = run
             return run
+
+    @staticmethod
+    def _decided_status(outcome: DecisionOutcome) -> CaseStatus:
+        return {
+            DecisionOutcome.REFER_TO_HIGHER_AUTHORITY: CaseStatus.REFERRED,
+            DecisionOutcome.AWAITING_INFORMATION: CaseStatus.UNDERWRITING_REVIEW,
+        }.get(outcome, CaseStatus.COMPLETED)
 
     def _log(self, case: Case, action: str, detail: str) -> None:
         case.history.append(AuditEvent(datetime.now(timezone.utc), action, detail))

@@ -29,6 +29,8 @@ _EXPOSURE_WORDS = {
     "EARTHQUAKE_PERIOD": "policy period long construction period",
 }
 _EXCERPT = 420
+_MOST_COMPANY = 12
+_MOST_TARIFF = 6
 
 
 @dataclass(frozen=True)
@@ -122,8 +124,10 @@ def retrieve_guidance(
                 held[2].append(topic)
                 if hit.score > held[1]:
                     best[hit.clause.clause_id] = (held[0], hit.score, held[2])
-    hits = [GuidanceHit(clause, score, tuple(dict.fromkeys(topics))) for clause, score, topics in best.values()]
-    hits.sort(key=lambda hit: (hit.clause.kind == "TARIFF", -hit.score, hit.clause.clause_id))
+    ranked = [GuidanceHit(clause, score, tuple(dict.fromkeys(topics))) for clause, score, topics in best.values()]
+    ranked.sort(key=lambda hit: (-hit.score, hit.clause.clause_id))
+    hits = [hit for hit in ranked if hit.clause.kind != "TARIFF"][:_MOST_COMPANY]
+    hits += [hit for hit in ranked if hit.clause.kind == "TARIFF"][:_MOST_TARIFF]
     folder = company_dir()
     company = [clause for clause in clauses if clause.kind != "TARIFF"]
     return GuidanceResult(

@@ -2,7 +2,7 @@
 
 Everything here is waiting on the project owner. For each one the list gives the question, what the application does today, and what an answer would change. Nothing on this list was guessed: where a default is in place it is the cautious one, and the result says so.
 
-Last updated: 11 November 2026.
+Last updated: 12 November 2026.
 
 ## A. Tariff readings
 
@@ -80,14 +80,17 @@ After any change, run `python3 scripts/build_knowledge.py` and then the tests.
 
 ### C1. Use of a language model
 
-Two optional steps exist. Both are off. Neither has been run against the live API.
+**Answered on 12 November 2026.** The ideal is a model hosted on the company's own server, so that nothing confidential leaves it. For this project, which is a demonstration, a commercial model is used through its API.
+
+Three optional steps exist. All are off until switched on, and none has been run against the live API: they are tested with stand-in replies. An API key is needed to see them work.
 
 | Step | What leaves the machine | Switch |
 | --- | --- | --- |
 | Commentary on a finished summary | Statuses, premium lines, referral reasons. No names, no document text. | `UNDERWRITING_LLM=anthropic` |
-| Reading values written in prose | The full text of the case's documents, names included. | `UNDERWRITING_LLM_EXTRACTION=anthropic` |
+| Reading values written in prose | The text of the case's documents, with contact details and known party names replaced by placeholders. | `UNDERWRITING_LLM_EXTRACTION=anthropic` |
+| The council | Case details, the text of inspection and engineering reports, and the retrieved company clauses, with names and contact details replaced by placeholders. | `UNDERWRITING_LLM_COUNCIL=anthropic` |
 
-- **Decide** whether either may be used, and for prose reading, whether document text may be sent to an outside provider.
+- **Still open:** a first run against the live API, and for real use, a model on the company's server. The call is made in one place, `underwriting/agents/claude_client.py`.
 
 ### C2. The words for the underwriter's decision
 
@@ -104,14 +107,21 @@ Two optional steps exist. Both are off. Neither has been run against the live AP
 - Document reading has been measured only on fictional submissions written for the test (`tests/realistic.py`).
 - **Needed:** two or three real submissions with the names removed, to see how the reader does in practice.
 
-### C5. Machine learning, RAG, and a council of agents
+### C5. Retrieval, the council, and machine learning
 
-- Not built, on purpose. There are no past cases with outcomes to learn from, the whole library is two tariffs and one workbook, and three of the five proposed agents would only restate what the application already works out.
-- **Confirm** this, or say which of them the project needs for a demonstration.
+**Retrieval and the council were asked for on 12 November 2026 and are built.** The reason given: every insurer has its own guidelines and reinsurance treaties, which are confidential and stay on its server.
+
+- **Retrieval** searches the tariff pages and a company's own documents on the machine. It is lexical (BM25): it finds a clause by shared words, not by meaning.
+  - **Open:** whether to add meaning-based search with an embedding model. That needs a model download and more memory, and would run on the same machine.
+- **Company documents** are a fictional sample for now, in `underwriting/knowledge_base/sample/`. Every limit in it is invented.
+  - **Needed for real use:** the company's own guidelines, authority matrix, and treaty terms, placed in a folder outside the repository.
+- **The council** has three roles: engineering analyst, guidelines and treaty analyst, chair. Completeness, tariff, and coverage stay with the rules, which work them out exactly.
+  - **Confirm** three roles is right, or say which other role the demonstration needs.
+- **Machine learning** is not built. There are no past cases with outcomes to learn from. A model trained on made-up cases would only learn the rules used to make them up.
 
 ### C6. A working tool or a demonstration
 
-- The answer sets the order of what is built next. For a working tool: real-document testing and the reviewer's workflow. For a demonstration: small, clearly labelled versions of the items in C5.
+**Answered on 12 November 2026:** a demonstration project for the owner's CV. `python3 scripts/seed_demo.py` fills it with five fictional cases.
 
 ## D. Not built
 
@@ -119,6 +129,8 @@ Two optional steps exist. Both are off. Neither has been run against the live AP
 - Reading scanned documents. OCR is not used.
 - Annex extra rates for covers whose group depends on something the case does not hold: surrounding property (with or without FLEXA), automatic reinstatement (percentage of sum insured), expediting cost (share of the claim).
 - Earthquake first-loss cover.
+- Meaning-based (embedding) search, and machine-learning classifiers. See C5.
+- Company documents in Word or PDF. The knowledge folder takes Markdown or text files.
 - Sign-in, more than one user, or a database. Cases are saved in one file.
 - A per-case change to an add-on reference position.
 - The executive overview deck in the repository root describes an earlier state of the project.
