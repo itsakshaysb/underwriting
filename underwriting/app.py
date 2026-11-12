@@ -46,6 +46,8 @@ def _handler(store: CaseStore):
                         summary=store.get_summary(case_id),
                         proposals=store.get_proposals(case_id),
                         prose_enabled=store.prose_reading_enabled(),
+                        council=store.get_council(case_id),
+                        council_available=store.council_available(),
                     ),
                 )
                 return
@@ -59,7 +61,7 @@ def _handler(store: CaseStore):
                 if summary is None:
                     self._send(404, "run the underwriting summary before opening the report")
                     return
-                self._send(200, report_page(case, store.get_analysis(case_id), summary))
+                self._send(200, report_page(case, store.get_analysis(case_id), summary, store.get_council(case_id)))
                 return
             if case_id is not None and path == f"/cases/{case_id}/summary.json":
                 try:
@@ -148,6 +150,17 @@ def _handler(store: CaseStore):
                     return
                 except (ValueError, RejectedUpload) as error:
                     self._send(400, str(error) or "that proposal cannot be accepted")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/council":
+                try:
+                    store.run_council(case_id)
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                except RejectedUpload as error:
+                    self._send(400, str(error))
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
@@ -390,6 +403,8 @@ def case_page(
     summary=None,
     proposals=None,
     prose_enabled=False,
+    council=None,
+    council_available=False,
 ) -> str:
     types = "\n".join(
         f'<option value="{item.value}">{item.value}</option>' for item in DocumentType
@@ -435,6 +450,8 @@ def case_page(
 <button type="submit">Run underwriting</button>
 </form>
 {summary_html(summary)}
+<h2>Language-model council</h2>
+{council_html(case, council, council_available, summary)}
 {decision_html(case, summary)}
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
@@ -447,6 +464,83 @@ def case_page(
 </body>
 </html>
 """
+
+
+def council_findings_html(council) -> str:
+    """The council's checked findings. Shown on the case page and in the report."""
+    blocks = ""
+    for report in council.reports:
+        rows = "".join(
+            f'<tr class="council-finding"><td>{html.escape(finding.topic)}</td><td>{html.escape(finding.text)}</td>'
+            f"<td>{'<br>'.join(html.escape(item) for item in finding.basis)}</td></tr>"
+            for finding in report.findings
+        )
+        table = (
+            f"<table><tr><th>Topic</th><th>Finding</th><th>Rests on</th></tr>{rows}</table>"
+            if rows
+            else "<p>No finding was kept.</p>"
+        )
+        questions = "".join(f"<li>{html.escape(question)}</li>" for question in report.questions)
+        blocks += f"""<section class="council-report" id="council-{report.role.lower()}">
+<h4>{html.escape(report.title)}</h4>
+<p>Status <span class="council-status">{html.escape(report.status)}</span>.
+Dropped because the basis could not be checked: <span class="council-dropped">{report.dropped}</span>.
+{html.escape(report.note)}</p>
+{table if report.status == "OK" else ""}
+{f"<p>Questions</p><ul>{questions}</ul>" if questions else ""}
+</section>"""
+    chair = council.chair
+    chair_html = ""
+    if chair is not None:
+        def listing(title: str, lines) -> str:
+            if not lines:
+                return ""
+            return f"<p>{title}</p><ul>" + "".join(f"<li>{html.escape(line)}</li>" for line in lines) + "</ul>"
+
+        warning = ""
+        if chair.unsupported_figures:
+            warning = (
+                '<p id="chair-warning"><strong>Check these figures:</strong> '
+                f"{html.escape(', '.join(chair.unsupported_figures))} do not appear in the material the chair was given.</p>"
+            )
+        chair_html = f"""<section class="council-report" id="council-chair">
+<h4>Chair</h4>
+<p>Status <span id="chair-status">{html.escape(chair.status)}</span>. {html.escape(chair.note)}</p>
+{warning}
+<p id="chair-summary">{html.escape(chair.summary)}</p>
+{listing("Where the sources agree", chair.agreements)}
+{listing("Where they differ or something is unresolved", chair.tensions)}
+{listing("Questions to ask next", chair.questions)}
+</section>"""
+    sent = council.sent
+    sent_line = ""
+    if sent:
+        replaced = ", ".join(f"{count} {kind.lower()}" for kind, count in sent["replaced_with_placeholders"].items()) or "nothing"
+        sent_line = (
+            f'<p id="council-sent">Sent: {len(sent["reports_sent"])} report(s), {sent["company_clauses_sent"]} company '
+            f'clause(s), {sent["confidential_clauses_sent"]} of them confidential. Replaced with placeholders first: '
+            f"{html.escape(replaced)}.</p>"
+        )
+    return f"""<p>Council <span id="council-status">{html.escape(council.status)}</span>.
+<span id="council-note">{html.escape(council.note)}</span></p>
+{sent_line}
+{blocks}
+{chair_html}"""
+
+
+def council_html(case, council, available: bool, summary) -> str:
+    if not available:
+        return '<p id="council-state">The language-model council is switched off.</p>'
+    if summary is None:
+        return '<p id="council-state">Run the underwriting summary before asking the council.</p>'
+    run = f"""<form method="post" action="/cases/{html.escape(case.case_id)}/council">
+<p>This sends the case details, the text of inspection and engineering reports, and the retrieved company
+clauses to the Anthropic API. Party names and contact details are replaced with placeholders first.</p>
+<button type="submit">Ask the council</button>
+</form>"""
+    if council is None:
+        return run + '<p id="council-state">The council has not been asked on this summary.</p>'
+    return run + council_findings_html(council)
 
 
 def decision_html(case, summary) -> str:
@@ -488,7 +582,7 @@ def history_html(case) -> str:
     return f'<table id="history"><tr><th>When</th><th>What</th><th>Detail</th></tr>{rows}</table>'
 
 
-def report_page(case, analysis, summary) -> str:
+def report_page(case, analysis, summary, council=None) -> str:
     """One page to print or save as PDF: the case, the decision, the summary, the facts with evidence, the history."""
     documents = "".join(
         f"<tr><td>{html.escape(document.filename)}</td><td>{document.document_type.value}</td>"
@@ -521,6 +615,7 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 {decision}
 <h2>Underwriting summary</h2>
 {summary_html(summary)}
+{"<h2>Language-model council</h2>" + council_findings_html(council) if council is not None and council.status != "DISABLED" else ""}
 <h2>Documents</h2>
 <table><tr><th>File</th><th>Type</th><th>Uploaded</th></tr>{documents}</table>
 <h2>Facts read from the documents</h2>

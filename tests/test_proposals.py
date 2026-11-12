@@ -224,3 +224,21 @@ def test_case_page_keeps_proposals_apart_and_accepts_one(tmp_path: Path):
         text = response.read().decode("utf-8")
     assert 'id="proposals-state">Language-model reading of prose is switched off.' in text
     other.shutdown()
+
+
+def test_known_names_and_contact_details_are_masked_before_prose_is_sent(tmp_path: Path):
+    from samples import build_pdf
+
+    quote = "The contract price agreed with Sunrise Compressors Ltd is Rs. 12 Crores."
+    reader = FakeReader([{"field": "contract_value", "value": "Rs. 12 Crores", "quote": "The contract price agreed with [PARTY_1] is Rs. 12 Crores."}])
+    store = CaseStore(tmp_path, prose_reader=reader)
+    case = store.create_case(PolicyType.EAR)
+    text = f"Insured: Sunrise Compressors Ltd\nWrite to accounts@sunrise.example.\n{quote}"
+    store.add_document(case.case_id, "letter.pdf", DocumentType.RFQ, build_pdf([text]))
+    result = store.run_proposals(case.case_id)
+    _wanted, sent = reader.asked[0]
+    assert "Sunrise" not in sent and "accounts@sunrise.example" not in sent
+    assert "[PARTY_1]" in sent and "[EMAIL_1]" in sent
+    # The quote comes back with the placeholder, is restored here, and is then checked against the document.
+    assert [item.quote for item in result.proposals] == [quote]
+    assert result.proposals[0].shown == "INR 120000000"
