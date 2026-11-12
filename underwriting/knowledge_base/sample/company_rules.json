@@ -1,0 +1,32 @@
+{
+  "company": "Fictional sample insurer",
+  "fictional": true,
+  "note": "Invented for demonstration. Replace with your company's own limits, each pointing at the clause that states it.",
+  "treaty_capacity": {"sum_insured_inr": "5000000000", "clause_id": "TRY-2.1"},
+  "treaty_period": {"max_months": 48, "clause_id": "TRY-1.2"},
+  "third_party_limit": {"max_inr": "100000000", "clause_id": "TRY-2.2"},
+  "authority": [
+    {"level": "Underwriter", "max_sum_insured_inr": "500000000", "clause_id": "AUT-1.1"},
+    {"level": "Senior Underwriter", "max_sum_insured_inr": "2000000000", "clause_id": "AUT-1.2"},
+    {"level": "Head of Engineering Underwriting", "max_sum_insured_inr": "5000000000", "clause_id": "AUT-1.3"}
+  ],
+  "schedule_rows": {
+    "CAR": [
+      {"item_id": "CAR-059", "effect": "EXCLUDED_FROM_TREATY", "why": "tunnels below water", "clause_id": "TRY-3.1"},
+      {"item_id": "CAR-060", "effect": "REFER", "why": "tunnels", "clause_id": "UWG-1.3"},
+      {"item_id": "CAR-049", "effect": "REFER", "why": "bridges on rivers, dams, and works in water", "clause_id": "UWG-1.3"},
+      {"item_id": "CAR-010", "effect": "REFER", "why": "buildings above 25 storeys", "clause_id": "UWG-5.2"},
+      {"item_id": "CAR-011", "effect": "REFER", "why": "buildings above 25 storeys", "clause_id": "UWG-5.2"},
+      {"item_id": "CAR-012", "effect": "REFER", "why": "buildings above 25 storeys", "clause_id": "UWG-5.2"},
+      {"item_id": "CAR-013", "effect": "REFER", "why": "buildings above 25 storeys", "clause_id": "UWG-5.2"}
+    ],
+    "EAR": [
+      {"item_id": "EAR-126", "effect": "REFER", "why": "gas turbine power plants above 100 MW", "clause_id": "UWG-1.3"},
+      {"item_id": "EAR-127", "effect": "REFER", "why": "gas turbine power plants above 100 MW", "clause_id": "UWG-1.3"},
+      {"item_id": "EAR-128", "effect": "REFER", "why": "gas turbine power plants above 100 MW", "clause_id": "UWG-1.3"},
+      {"item_id": "EAR-129", "effect": "REFER", "why": "gas turbine power plants above 100 MW", "clause_id": "UWG-1.3"}
+    ]
+  },
+  "testing_period": {"refer_above_months": 3, "clause_id": "UWG-4.1"},
+  "escalation": {"refer_above_percent": "20", "clause_id": "UWG-6.3"}
+}

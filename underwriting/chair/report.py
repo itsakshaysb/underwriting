@@ -44,6 +44,10 @@ Total <span id="premium-total">{_e(total)}</span>.</p>
 {_list("checklist-missing", summary.checklist.missing)}
 <p>Cannot be checked by document type</p>
 {_list("checklist-unchecked", summary.checklist.not_checkable)}
+<h3>Company rules</h3>
+{_company(summary)}
+<h3>Guidance retrieved</h3>
+{_guidance(summary)}
 <h3>Referral reasons</h3>
 <p>Referral <span id="referral-status">{_e(summary.referral.status)}</span></p>
 {_referral(summary)}
@@ -109,6 +113,62 @@ def _addons(summary: UnderwritingSummary) -> str:
 <details id="addon-reference"><summary>Full reference list for {_e(addons.policy_type)} ({len(addons.reference_list)} entries)</summary>
 <table><tr><th>Cover</th><th>Position</th><th>Remark</th></tr>{reference_rows}</table>
 </details>"""
+
+
+def _company(summary: UnderwritingSummary) -> str:
+    company = summary.company
+    if company is None:
+        return '<p id="company-rules">No company rules are loaded.</p>'
+    sample = (
+        '<p id="company-sample-notice"><strong>Fictional sample.</strong> These limits are invented for '
+        "demonstration. Replace them with your company's own.</p>"
+        if company.fictional
+        else ""
+    )
+    level = company.authority_level or "not established"
+    rows = "".join(
+        f'<tr class="company-finding"><td>{_e(finding.code)}</td><td>{_e(finding.detail)}</td>'
+        f"<td>{_e(finding.clause_id)}</td><td>{'yes' if finding.refers else 'no'}</td></tr>"
+        for finding in company.findings
+    )
+    table = (
+        f'<table id="company-rules"><tr><th>Check</th><th>Finding</th><th>Clause</th><th>Raises a referral</th></tr>{rows}</table>'
+        if rows
+        else '<p id="company-rules">No company limit bears on this case as it stands.</p>'
+    )
+    return f"""{sample}<p>{_e(company.company)}. Authority level needed:
+<span id="authority-level">{_e(level)}</span>.</p>
+{table}"""
+
+
+def _guidance(summary: UnderwritingSummary) -> str:
+    guidance = summary.guidance
+    if guidance is None:
+        return '<p id="guidance">Guidance was not retrieved.</p>'
+    rows = ""
+    for hit in guidance.hits:
+        clause = hit.clause
+        marks = []
+        if clause.confidential:
+            marks.append("confidential")
+        if clause.fictional:
+            marks.append("fictional sample")
+        where = f"{clause.source}, {clause.section}"
+        rows += (
+            f'<tr class="guidance-hit"><td>{_e(clause.clause_id)}</td><td>{_e(clause.kind)}</td>'
+            f"<td>{_e(hit.excerpt)}</td><td>{_e(where)}{'<br>' + _e(', '.join(marks)) if marks else ''}</td>"
+            f"<td>{_e('; '.join(hit.topics))}</td><td>{hit.score}</td></tr>"
+        )
+    table = (
+        '<table id="guidance"><tr><th>Clause</th><th>Kind</th><th>Text</th><th>Source</th>'
+        f"<th>Retrieved for</th><th>Score</th></tr>{rows}</table>"
+        if rows
+        else '<p id="guidance">Nothing relevant was found.</p>'
+    )
+    return f"""<p>Searched {guidance.clauses_indexed} clauses, {guidance.company_clauses_indexed} of them from company
+documents (<span id="guidance-source">{_e(guidance.company_source)}</span>). The search runs on this machine.
+The clauses are shown as found; the application does not interpret them.</p>
+{table}"""
 
 
 def _referral(summary: UnderwritingSummary) -> str:
