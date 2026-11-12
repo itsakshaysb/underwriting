@@ -14,8 +14,11 @@ from underwriting.document_intelligence.models import (
     Table,
     not_provided,
 )
+from underwriting.document_intelligence.proposal_form import read_form
 from underwriting.document_intelligence.values import (
+    Identifier,
     ScalarOutcome,
+    TextValue,
     ScalarParse,
     canonical,
     parse_cover,
@@ -164,6 +167,43 @@ def extract_candidates(document: Document, parsed: ParseResult) -> list[Candidat
         found.extend(_from_text(document, span.text, span.location))
     for table in parsed.tables:
         found.extend(_from_table(document, table))
+    found.extend(_pincodes_in_locations(found))
+    return found
+
+
+_PINCODE = re.compile(r"(?<!\d)[1-9]\d{5}(?!\d)")
+
+
+def _pincodes_in_locations(found: list[Candidate]) -> list[Candidate]:
+    """A site address that carries exactly one six-digit number gives the pincode, unless one was stated."""
+    if any(candidate.field == "pincode" for candidate in found):
+        return []
+    derived = []
+    for candidate in found:
+        if candidate.field != "project_location" or not isinstance(candidate.value, TextValue):
+            continue
+        codes = set(_PINCODE.findall(candidate.value.text))
+        if len(codes) == 1:
+            derived.append(Candidate("pincode", Identifier(codes.pop()), False, 0.6, candidate.evidence))
+    return derived
+
+
+def _from_form(document: Document, table: Table, answers) -> list[Candidate]:
+    found: list[Candidate] = []
+    for answer in answers:
+        location = Location(
+            sheet=table.sheet or answer.cell.sheet,
+            cell=answer.cell.reference,
+            table=table.reference,
+            section=f"{answer.printed_in} tariff proposal form: {answer.question}",
+        )
+        evidence = link_evidence(document, location, f"{answer.question}: {answer.text}")
+        hint = "INR" if re.match(r"\s*Rs\b", answer.text, re.IGNORECASE) else None
+        parsed = parse_field(answer.field, answer.text, hint)
+        if parsed.outcome is ScalarOutcome.BLANK:
+            continue
+        review = parsed.outcome is ScalarOutcome.NEEDS_REVIEW
+        found.append(Candidate(answer.field, parsed.value, review, None if review else 0.8, (evidence,)))
     return found
 
 
@@ -231,6 +271,9 @@ def _from_text(document: Document, text: str, location: Location) -> list[Candid
 
 
 def _from_table(document: Document, table: Table) -> list[Candidate]:
+    form = read_form(table.rows)
+    if form is not None:
+        return _from_form(document, table, form)
     found: list[Candidate] = []
     consumed: set[tuple[int, int]] = set()
     header_index = 0

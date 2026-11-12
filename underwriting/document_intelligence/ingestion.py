@@ -1,3 +1,7 @@
+import shutil
+import subprocess
+import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 from underwriting.document_intelligence.docx_parser import parse_docx
@@ -22,10 +26,61 @@ _PARSERS = {
 }
 
 
-def parse_document(filename: str, data: bytes):
+_WORD_STREAM = "WordDocument".encode("utf-16-le")
+_CONVERSION_SECONDS = 120
+
+
+def convert_legacy_doc(data: bytes) -> bytes | None:
+    """Convert a legacy Word file to DOCX with LibreOffice. None when LibreOffice is not installed or fails."""
+    program = shutil.which("soffice") or shutil.which("libreoffice")
+    if program is None:
+        return None
+    with tempfile.TemporaryDirectory() as raw:
+        work = Path(raw)
+        source = work / "in" / "document.doc"
+        source.parent.mkdir()
+        source.write_bytes(data)
+        subprocess.run(
+            [
+                program,
+                "--headless",
+                f"-env:UserInstallation={(work / 'profile').as_uri()}",
+                "--convert-to",
+                "docx",
+                "--outdir",
+                str(work / "out"),
+                str(source),
+            ],
+            capture_output=True,
+            timeout=_CONVERSION_SECONDS,
+            check=False,
+        )
+        converted = work / "out" / "document.docx"
+        return converted.read_bytes() if converted.is_file() else None
+
+
+def _parse_legacy_doc(data: bytes, convert):
+    if _WORD_STREAM not in data:
+        return unsupported_parse("legacy DOC is stored but not parsed: the file does not hold a Word document")
+    try:
+        converted = convert(data)
+    except (OSError, subprocess.SubprocessError):
+        converted = None
+    if converted is None:
+        return unsupported_parse(
+            "legacy DOC is stored but not parsed: LibreOffice is needed to convert it and was not available"
+        )
+    parsed = parse_docx(converted)
+    if parsed.status is not ParseStatus.PARSED:
+        return parsed
+    note = "Read through a LibreOffice conversion of the legacy DOC file."
+    return replace(parsed, message=f"{note} {parsed.message}" if parsed.message else note)
+
+
+def parse_document(filename: str, data: bytes, convert_doc=convert_legacy_doc):
     suffix = Path(filename).suffix.lower()
     if suffix == ".doc":
-        return unsupported_parse("legacy DOC is stored but not parsed")
+        return _parse_legacy_doc(data, convert_doc)
     parser = _PARSERS.get(suffix)
     if parser is None:
         return unsupported_parse("file type is not supported for parsing")

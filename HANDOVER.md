@@ -8,7 +8,7 @@ Last updated: 11 November 2026.
 
 The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The one language-model step is optional, off by default, and cannot change a result.
 
-All 115 tests pass:
+All 147 tests pass. `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
 
 ```bash
 python3 -m pip install -e ".[dev]"
@@ -56,6 +56,20 @@ The earlier work read the legacy `.DOC` tariffs as raw bytes, which scrambled th
 - Cases are saved to `data/cases.json` and reloaded at start.
 - Case status now moves: `DRAFT` → `RECEIVED` on upload → `READY_FOR_ANALYSIS` after document analysis.
 
+### 4. Reading the tariff proposal forms
+
+A test on fictional submissions laid out on the tariff's own proposal forms showed the reader took 0 of 57 facts from them. `document_intelligence/proposal_form.py` now reads those forms question by question. See "Document reading" below for the figures.
+
+### 5. The reviewer's side and the remaining gaps
+
+- The underwriter's decision is recorded with reviewer, notes, and time. Case status moves to `UNDERWRITING_REVIEW`, `REFERRED`, or `COMPLETED`. A decision no longer stands once the case changes.
+- Every case keeps a history, saved with the case.
+- A printable report at `/cases/{id}/report`, and a dashboard on the home page.
+- Several files per upload. Legacy `.doc` files are read through LibreOffice where it is installed.
+- Above Rs 100 crore, the annex group for debris removal, escalation, third-party liability, and additional customs duty is taken from the limit on the case.
+- Two pending tariff readings are switches on the rules, off by default.
+- Optional language-model reading of prose, as proposals that a person must accept.
+
 ## Map of the code
 
 ```text
@@ -66,6 +80,7 @@ underwriting/
 ├── manual_inputs.py           The fields a person may enter, their checks, how they apply to tariff inputs
 ├── document_intelligence/     Parsers, label-based extraction, facts with evidence, conflict handling
 │   ├── extractor.py           LABELS (label → field) and the merge rules
+│   ├── proposal_form.py       Reads the proposal forms printed in the tariffs, question by question
 │   ├── values.py              Typed values and their parsers
 │   └── models.py              FIELD_LABELS, StructuredRisk, Fact, Evidence
 ├── tariff_engine/
@@ -87,7 +102,11 @@ underwriting/
 │   ├── engine.py              Matches requested covers to the reference list and the tariff annex
 │   └── data/*.json            DERIVED: reference positions, annex of additional covers
 ├── referral/assessment.py     Referral reasons
-├── agents/commentary.py       Optional language-model note. Off unless UNDERWRITING_LLM=anthropic
+├── agents/
+│   ├── claude_client.py       The one Messages API call both optional steps share
+│   ├── commentary.py          Optional note on a summary. Off unless UNDERWRITING_LLM=anthropic
+│   └── proposals.py           Optional reading of prose, as checked proposals. Off unless
+│                              UNDERWRITING_LLM_EXTRACTION=anthropic
 └── chair/
     ├── summary.py             build_inputs() and build_summary(): runs every stage after document reading
     ├── premium.py             Adds the premium lines the engine rated
@@ -98,6 +117,8 @@ scripts/build_knowledge.py     Rebuilds everything marked DERIVED from master-fi
 knowledge/                     Converted tariffs, page text, and the list of unusable pincode rows
 master-files/                  The sources. Never edit these from code.
 tests/                         One file per area; test_knowledge.py locks derived data to its source
+tests/realistic.py             Fictional submissions on the tariff's own proposal forms, with known answers
+scripts/evaluate_extraction.py Prints what the reader gets right, flags, and leaves unread on those submissions
 ```
 
 The entry point for a full run is `CaseStore.run_underwriting(case_id)` in `store.py`, which calls `build_summary()` in `chair/summary.py`. Read that function first; it shows the order of the stages in about thirty lines.
@@ -146,21 +167,32 @@ Each of these is recorded on the rule and shown with the result. The project own
 | One times the minimum excess earns no discount | `rule_evaluator._excess_discount` |
 | The higher-excess discount applies to lines at the basic rate, not to earthquake | `chair/premium.py` |
 | Rate-on-limit covers apply up to Rs 100 crore; above it the annex net rate applies | `rule_evaluator._rate_on_limit` |
+| CAR form: `TOTAL VALUE OF CONSTRUCTION` is the sum insured | `proposal_form.QUESTIONS` |
+| EAR form: `Completely Erected value` is the sum insured for rating; the form's `TOTAL SUM INSURED` is not used | `proposal_form.QUESTIONS` |
+| A six-digit number in the site address is the pincode, when there is exactly one | `extractor._pincodes_in_locations` |
 
 ## What is still open
 
 Decisions for the project owner:
 
-1. Confirm the readings in the table above. The two that change figures most are the earthquake premium beyond 12 months and the EAR testing-month reading.
+0. `OPEN_QUESTIONS.md` is the full list, with the default in place for each and how to apply an answer. The points below are the main ones.
+1. Confirm the readings in the table above. The two that change figures most are the earthquake premium beyond 12 months and the EAR testing-month reading. Earthquake beyond 12 months and testing days are already switches on the rules.
 2. The Eq Zone sheet has 6 unusable rows (`knowledge/eq_zone/bad_rows.csv`) and 121 pincodes with more than one zone. Both are marked and give no zone until the sheet is corrected.
 3. Whether the language-model commentary should be used at all, and whether a brief of statuses and figures may leave the machine.
 
+Document reading, measured on the fictional submissions in `tests/realistic.py`:
+
+- Before the form reader, the app read 0 of 57 facts from the tariff's own proposal forms. It now reads 65 correctly, misreads none, and leaves 8 unread.
+- All 8 unread facts are in a request letter written in running prose. Reading prose is the next gap. It is the one place a language model would earn its keep: asked to quote the sentence for each value, with the quote checked against the document before the value is accepted.
+- A proposal form saved as PDF loses its table and is not read as a form.
+- These documents were written for the test. Real submissions, with names removed, are still needed to know how the reader does in practice.
+
 Not built:
 
-1. Annex extra rates for additional covers whose group code depends on a limit (debris removal, escalation, third-party liability, customs duty, surrounding property, reinstatement above Rs 100 crore). They are listed for a person; there is no field to select the tier.
+1. Annex extra rates for covers whose group depends on something the case does not hold: surrounding property (with or without FLEXA), automatic reinstatement, expediting cost. They are listed for a person. The tiers that a limit settles are in `addon_engine.engine.TIERS`.
 2. Rates the tariff states without the amount they apply to: storage at fabricator's premises, maintenance cover, extension-period rates, dismantling, second-hand testing.
 3. Earthquake first-loss cover, and the earthquake higher-excess discount.
-4. Reading legacy `.DOC` uploads. `build_knowledge.py` shows the LibreOffice conversion that would do it.
+4. Reading a proposal form saved as PDF. The table is lost in the PDF text.
 5. OCR for scanned PDFs.
 6. Sign-in, more than one user, or a database. Cases are one JSON file.
 7. A per-case override of an add-on reference position.
@@ -172,4 +204,4 @@ Known to be stale:
 
 Not verified:
 
-- `ClaudeCommentator` in `agents/commentary.py` is tested with a stand-in client and checked against the installed SDK's call signature. It has not been run against the live API.
+- The two language-model steps (`agents/commentary.py` and `agents/proposals.py`) are tested with stand-in clients, and the call in `agents/claude_client.py` was checked against the installed SDK's signature. Neither has been run against the live API.

@@ -532,3 +532,46 @@ def test_earthquake_occupancy_is_read_only_when_it_is_industrial_or_non_industri
     warehouse = parse_field("earthquake_occupancy", "Standalone warehouse")
     assert warehouse.outcome is ScalarOutcome.NEEDS_REVIEW
     assert warehouse.value is None
+
+
+def test_legacy_doc_is_read_only_through_a_conversion():
+    from samples import document_bytes
+    from underwriting.document_intelligence.ingestion import parse_document
+
+    word = b"\xd0\xcf\x11\xe0" + b"\x00" * 16 + "WordDocument".encode("utf-16-le") + b"\x00" * 16
+
+    def converted(_data: bytes) -> bytes:
+        return document_bytes(lambda document: document.add_paragraph("Sum insured: INR 5000000"))
+
+    read = parse_document("proposal.doc", word, convert_doc=converted)
+    assert read.status is ParseStatus.PARSED
+    assert "LibreOffice conversion" in read.message
+    assert any("Sum insured" in span.text for span in read.spans)
+    unavailable = parse_document("proposal.doc", word, convert_doc=lambda _data: None)
+    assert unavailable.status is ParseStatus.UNSUPPORTED
+    assert "LibreOffice" in unavailable.message
+
+    def broken(_data: bytes) -> bytes:
+        raise OSError("no such program")
+
+    assert parse_document("proposal.doc", word, convert_doc=broken).status is ParseStatus.UNSUPPORTED
+    not_word = parse_document("proposal.doc", b"\xd0\xcf\x11\xe0" + b"\x00" * 64, convert_doc=converted)
+    assert not_word.status is ParseStatus.UNSUPPORTED
+    assert "does not hold a Word document" in not_word.message
+
+
+def test_a_real_legacy_doc_converts_when_libreoffice_is_installed():
+    import shutil
+    from pathlib import Path
+
+    import pytest
+
+    from underwriting.document_intelligence.ingestion import parse_document
+
+    if shutil.which("soffice") is None and shutil.which("libreoffice") is None:
+        pytest.skip("LibreOffice is not installed")
+    read = parse_document("CAR.DOC", Path("master-files/CAR.DOC").read_bytes())
+    assert read.status is ParseStatus.PARSED
+    assert "LibreOffice conversion" in read.message
+    assert len(read.tables) > 10
+    assert any("CONTRACTOR" in span.text.upper() for span in read.spans)

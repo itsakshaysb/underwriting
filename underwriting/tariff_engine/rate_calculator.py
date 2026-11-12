@@ -24,6 +24,7 @@ def year_fraction(
     unit: str | None,
     full_months: int,
     over_period_reason: str = _OVER_PERIOD,
+    beyond_full_period: str = "REVIEW",
 ) -> dict:
     if count is None or unit is None:
         return {"status": "MISSING_INPUT", "missing": ["project_duration"]}
@@ -44,6 +45,15 @@ def year_fraction(
     else:
         return {"status": "INVALID_INPUT", "reason": f"duration unit {unit} is not a month, year, or day"}
     full = Decimal(full_months)
+    if months > full and beyond_full_period == "PRO_RATA":
+        fraction = months / full
+        return {
+            "status": "SUCCESS",
+            "months": months,
+            "fraction": fraction,
+            "formula": f"{text(months)} / {full_months}",
+            "note": f"the period is longer than {full_months} months and is charged pro-rata for the whole period, as the rule is set to do",
+        }
     if months > full:
         return {
             "status": "NEEDS_REVIEW",
@@ -63,6 +73,7 @@ def earthquake_premium(
     full_months: int,
     occupancy: str | None = None,
     over_period_reason: str = _OVER_PERIOD,
+    beyond_full_period: str = "REVIEW",
 ) -> dict:
     missing = []
     if sum_insured is None:
@@ -92,7 +103,7 @@ def earthquake_premium(
             "status": "INVALID_INPUT",
             "reason": f"earthquake occupancy {occupancy} is not INDUSTRIAL or NON_INDUSTRIAL",
         }
-    period = year_fraction(count, unit, full_months, over_period_reason)
+    period = year_fraction(count, unit, full_months, over_period_reason, beyond_full_period)
     if period["status"] != "SUCCESS":
         return period
     rate = Decimal(zones[code][occupancy])
@@ -117,6 +128,7 @@ def earthquake_premium(
             "annual_premium": text(per_mille_amount(sum_insured.amount, rate, Decimal(1))),
             "year_fraction": text(period["fraction"]),
         },
+        "notes": [period["note"]] if "note" in period else [],
     }
 
 

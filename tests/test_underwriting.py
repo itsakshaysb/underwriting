@@ -76,7 +76,7 @@ def test_summary_rates_an_ear_case_from_its_documents(tmp_path: Path):
     assert summary.status == "INFORMATION_INCOMPLETE"
     assert summary.missing_information == ("Confirmation that the risk is located in India",)
     assert "accept" in summary.as_dict()["decision_note"]
-    assert store.get_case(case_id).status.value == "READY_FOR_ANALYSIS"
+    assert store.get_case(case_id).status.value == "UNDERWRITING_REVIEW"
 
 
 def test_entered_values_replace_extracted_ones_and_are_labelled(tmp_path: Path):
@@ -221,11 +221,12 @@ def test_large_project_uses_the_annex_and_its_single_group_extras(tmp_path: Path
     assert summary.premium.regime == "LARGE_PROJECT"
     # Row CAR-007 for 24 months: 2.00 + 0.03 × 21 = 2.63. Volume discount 10%: 2.367. On Rs 200 crore.
     assert line(summary, "car_large_project_net_rate").premium == "4734000"
-    # Two requested covers in group A: 0.05 + 0.05 per mille on Rs 200 crore.
-    assert summary.addons.extras_per_mille == "0.10"
-    assert line(summary, "annex_additional_cover_extras").premium == "200000"
-    assert summary.premium.total == "4934000"
-    assert any("Escalation costs" in item for item in summary.addons.extras_pending)
+    # Two requested covers in group A, and escalation of 10% which the annex also puts in group A:
+    # 0.05 + 0.05 + 0.05 per mille on Rs 200 crore.
+    assert summary.addons.extras_per_mille == "0.15"
+    assert line(summary, "annex_additional_cover_extras").premium == "300000"
+    assert summary.premium.total == "5034000"
+    assert summary.addons.extras_pending == ()
     assert any(item.code == "LARGE_PROJECT" for item in summary.exposures)
     assert summary.classification.status == "CONSISTENT"
 
@@ -366,3 +367,76 @@ def test_case_page_and_json_show_the_summary(tmp_path: Path):
     assert body["tariff"]["manual_inputs"] == {"location_in_india": "YES", "project_months": "12"}
     assert body["ai_commentary"]["status"] == "DISABLED"
     server.shutdown()
+
+
+def test_annex_tiers_match_the_limits_printed_in_both_tariffs():
+    from underwriting.addon_engine.engine import TIERS, _annex
+
+    expected_text = {
+        "f)": ("50 lacs", "10 Crs", "25 Crs"),
+        "i)": ("10 cr", "25 Cr"),
+        "k)": ("10%", "50%"),
+        "r)": ("10Cr", "30 Cr"),
+    }
+    for policy in ("CAR", "EAR"):
+        rows = {row["letter"]: row for row in _annex()[policy]["rows"]}
+        for letter, (_name, _kind, tiers) in TIERS.items():
+            row = rows[letter]
+            printed_codes = [code for code in row["group_codes"] if code != "--"]
+            assert [code for _bound, code in tiers] == printed_codes, (policy, letter)
+            for figure in expected_text[letter]:
+                assert figure in row["limits"], (policy, letter, figure)
+
+
+def test_annex_tier_is_taken_from_the_limit_on_the_case():
+    from underwriting.addon_engine.engine import resolve_tier
+
+    crore = Decimal("10000000")
+
+    def debris(amount: Decimal):
+        return resolve_tier("f)", EvaluationInputs(debris_limit=MoneyAmount(amount, "INR")))[0]
+
+    # Upto Rs.50 lacs: O. Above 50 lacs and upto Rs.10 Crs: A. Above 10 and upto 25 Crs: B. Above 25 Crs: C.
+    assert debris(Decimal("5000000")) == "O"
+    assert debris(Decimal("5000001")) == "A"
+    assert debris(10 * crore) == "A"
+    assert debris(25 * crore) == "B"
+    assert debris(26 * crore) == "C"
+    assert resolve_tier("k)", EvaluationInputs(escalation_percent=Decimal("10")))[0] == "A"
+    assert resolve_tier("k)", EvaluationInputs(escalation_percent=Decimal("30")))[0] == "B"
+    beyond, why = resolve_tier("k)", EvaluationInputs(escalation_percent=Decimal("60")))
+    assert beyond is None and "above the highest tier" in why
+    assert resolve_tier("i)", EvaluationInputs(requested_tpl=MoneyAmount(30 * crore, "INR")))[0] is None
+    assert resolve_tier("f)", EvaluationInputs())[0] is None
+    assert resolve_tier("a)", EvaluationInputs(surrounding_limit=MoneyAmount(crore, "INR")))[0] is None
+    assert resolve_tier("f)", EvaluationInputs(debris_limit=MoneyAmount(crore, "USD")))[0] is None
+
+
+def test_large_project_adds_the_tiered_extras_the_case_settles(tmp_path: Path):
+    store = CaseStore(tmp_path)
+    case = store.create_case(PolicyType.CAR)
+    store.add_document(case.case_id, "contract.pdf", DocumentType.CONTRACT, build_pdf(["Contract Agreement"]))
+    store.set_manual(
+        case.case_id,
+        {
+            "tariff_risk_code": "CAR-007",
+            "sum_insured": "2000000000",
+            "project_months": "24",
+            "location_in_india": "YES",
+            "excess_multiple": "1",
+            "escalation_percent": "10",
+            "debris_removal_limit": "200000000",
+            "third_party_limit": "50000000",
+        },
+    )
+    summary = store.run_underwriting(case.case_id)
+    by_name = {item.requested: item for item in summary.addons.requested}
+    # Escalation 10%: group A, 0.05. Debris Rs 20 crore: group B, 0.10. Third party Rs 5 crore: group A, 0.05.
+    assert by_name["Escalation costs"].extra_rate_per_mille == "0.05"
+    assert by_name["Removal of debris"].extra_rate_per_mille == "0.10"
+    assert by_name["Third party liability"].extra_rate_per_mille == "0.05"
+    assert summary.addons.extras_per_mille == "0.20"
+    assert summary.addons.extras_pending == ()
+    lines = {line.rule_id: line for line in summary.premium.lines}
+    # 0.20 per mille on Rs 200 crore.
+    assert lines["annex_additional_cover_extras"].premium == "400000"

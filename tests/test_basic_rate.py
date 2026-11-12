@@ -272,3 +272,58 @@ def test_large_project_takes_the_schedule_rate_into_the_annex_order():
         voluntary_excess_multiple=Decimal("2"),
     )
     assert any("entered by a person" in line for line in entered.warnings)
+
+
+def _with_option(rule_id: str, key: str, value):
+    import copy
+
+    from underwriting.tariff_engine.rule_loader import load_rules
+
+    changed = []
+    for rule in load_rules():
+        if rule.rule_id == rule_id:
+            factors = copy.deepcopy(rule.rate_or_factor or {})
+            factors[key] = value
+            rule = rule.__class__(**{**rule.__dict__, "rate_or_factor": factors})
+        changed.append(rule)
+    return tuple(changed)
+
+
+def test_earthquake_beyond_twelve_months_is_a_switch_that_is_off_by_default():
+    inputs = EvaluationInputs(
+        sum_insured=money("20000000"),
+        earthquake_zone="II",
+        earthquake_occupancy="INDUSTRIAL",
+        duration_count=18,
+        duration_unit="month",
+    )
+    default = evaluate("EAR", inputs, requested=("ear_earthquake_additional_premium",)).results[0]
+    assert default.status == "NEEDS_REVIEW"
+    assert "premium" not in default.as_dict()
+    rules = _with_option("ear_earthquake_additional_premium", "beyond_full_period", "PRO_RATA")
+    switched = evaluate("EAR", inputs, rules=rules, requested=("ear_earthquake_additional_premium",)).results[0]
+    assert switched.status == "SUCCESS"
+    # 2,00,00,000 × 0.25 / 1000 × 18/12 = 7,500.
+    assert Decimal(switched.premium) == Decimal("7500")
+    assert any("pro-rata for the whole period" in line for line in switched.warnings)
+
+
+def test_testing_days_per_month_is_a_switch_that_is_off_by_default():
+    inputs = EvaluationInputs(
+        tariff_risk_code="010102",
+        sum_insured=money("10000000"),
+        duration_count=7,
+        duration_unit="month",
+        testing_count=45,
+        testing_unit="day",
+    )
+    default = evaluate("EAR", inputs, requested=("ear_basic_rate_schedule",)).results[0]
+    assert default.status == "NEEDS_REVIEW"
+    rules = _with_option("ear_basic_rate_schedule", "testing_days_per_month", 30)
+    switched = evaluate("EAR", inputs, rules=rules, requested=("ear_basic_rate_schedule",)).results[0]
+    assert switched.status == "SUCCESS"
+    # 45 days is 2 months at 30 days a month or part: 2.25 + 0.05 × 5 + 0.30 × 1 = 2.80.
+    assert Decimal(switched.rate) == Decimal("2.80")
+    thirty = EvaluationInputs(**{**inputs.__dict__, "testing_count": 30})
+    one_month = evaluate("EAR", thirty, rules=rules, requested=("ear_basic_rate_schedule",)).results[0]
+    assert Decimal(one_month.rate) == Decimal("2.50")
