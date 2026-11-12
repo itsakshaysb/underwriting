@@ -289,7 +289,8 @@ def home_page(store: CaseStore) -> str:
 
 
 STYLE = """<style>
-body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 70rem; padding: 0 1rem; line-height: 1.45; }
+body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 84rem; padding: 0 1rem; line-height: 1.45; }
+#cases { display: block; overflow-x: auto; font-size: 0.92rem; }
 h2 { border-top: 1px solid #bbb; padding-top: 1rem; margin-top: 2rem; }
 table { border-collapse: collapse; margin: 0.5rem 0; }
 th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
