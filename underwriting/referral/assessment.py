@@ -9,6 +9,7 @@ from underwriting.classifier.policy import PolicyClassification
 from underwriting.document_intelligence.models import CaseAnalysis, FieldStatus, ParseStatus
 from underwriting.exposure_engine.exposure import Exposure
 from underwriting.exposure_engine.zones import ZoneResolution
+from underwriting.knowledge_base.company_rules import CompanyCheck
 from underwriting.tariff_engine.models import EvaluationInputs, TariffRun
 
 
@@ -41,6 +42,7 @@ def assess_referral(
     addons: AddOnResult,
     premium: PremiumSummary,
     checklist: DocumentChecklist,
+    company: CompanyCheck | None = None,
 ) -> ReferralAssessment:
     reasons: list[ReferralReason] = []
 
@@ -94,6 +96,11 @@ def assess_referral(
             add("ADDON_REFER", f"{addon.requested}: {addon.reference['remark'] if addon.reference else ''}", _cell(addon.reference))
         elif addon.status in ("NOT_IN_REFERENCE_LIST", "REFERENCE_AMBIGUOUS", "REFERENCE_HAS_NO_REMARK"):
             add("ADDON_NO_REFERENCE_POSITION", f"{addon.requested}: no single reference position was found", "add-on reference list")
+    if company is not None:
+        label = "company rule (FICTIONAL SAMPLE)" if company.fictional else "company rule"
+        for finding in company.findings:
+            if finding.refers:
+                add(f"COMPANY_{finding.code}", finding.detail, f"{label}, clause {finding.clause_id}")
     if not premium.basic_premium_rated:
         add("PREMIUM_NOT_RATED", "the basic premium was not rated", "tariff evaluation")
     for line in premium.attention:

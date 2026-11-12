@@ -33,7 +33,13 @@ Referral reasons               from recorded states and tariff clauses
     ↓
 Language-model commentary      optional, off by default, changes nothing
     ↓
+Company limits                 treaty capacity, authority levels, referred risks; each cites its clause
+    ↓
+Guidance retrieval             the tariff pages and company clauses that bear on the case, with sources
+    ↓
 Underwriting summary           on the case page and as JSON
+    ↓
+Language-model council         optional, off by default: engineering, guidelines and treaty, chair
     ↓
 Underwriter's decision         recorded with reviewer, notes, and time; never made by the application
     ↓
@@ -72,6 +78,14 @@ The home page is a dashboard: counts of cases by policy type and review state, a
 Several files can be uploaded in one go. If one of them is refused, none is added.
 
 Cases, their documents, the entered values, the decision, and the history are saved under `data/` and reloaded at the next start. Analyses and summaries are rebuilt when you run them again.
+
+## Demonstration data
+
+```bash
+python3 scripts/seed_demo.py
+```
+
+This fills `data/` with five fictional cases so every screen has something to show: an erection risk with an inspection report, a building with a recorded decision, a case where two documents disagree on the sum insured, a tunnel that crosses the sample treaty limits, and a request letter whose facts are in prose. Add `--reset` to delete `data/` first. Then start the application, open a case, and choose **Run underwriting**.
 
 ## Tests
 
@@ -147,6 +161,24 @@ The Eq Zone sheet gives 20,645 usable pincodes. Six rows are not used and are li
 
 The `EAR Addone` and `CAR Addone` sheets say which add-ons are generally given and on what terms. They are reference only. The summary shows the matching entry beside each requested cover and raises a referral reason where the reference says not agreed or refer. It decides nothing, because these positions change from case to case.
 
+## Company knowledge and retrieval
+
+Every insurer has its own underwriting guidelines, authority matrix, and reinsurance treaties. They are confidential, so the application reads them from a folder on the machine it runs on and searches them there. Nothing in this step is sent anywhere.
+
+```bash
+UNDERWRITING_COMPANY_KNOWLEDGE=/path/to/folder python3 -m underwriting
+```
+
+- With the variable unset, the application uses `./company-knowledge` if it exists, and otherwise a **fictional sample** shipped with it. Everything that comes from the sample is labelled as fictional.
+- `UNDERWRITING_COMPANY_KNOWLEDGE=none` uses no company documents.
+- `company-knowledge/` is ignored by git, so real documents are not committed by accident.
+
+**Documents.** Markdown or text files. Each is split into clauses at its headings, and a numbered heading gives the clause its id (`UWG-4.1`). A short header sets the title, the kind (`GUIDELINE`, `TREATY`, `AUTHORITY`), an id prefix, and whether the document is confidential. A heading that ends in `[CAR]` or `[EAR]` limits its clauses to that policy type. See `underwriting/knowledge_base/sample/` for the layout.
+
+**Retrieval.** For each topic a case raises (the nature of the project, each exposure, each add-on asked for, authority and capacity), the application runs one search over the tariff pages and the company clauses, filtered by policy type. The search is Okapi BM25, a standard lexical ranking, written in plain Python. The summary lists the clauses found with their source, the topic they were found for, and the score. The application shows them and does not interpret them.
+
+**Hard limits.** A limit must be applied exactly, so it is a rule and not a search result. `company_rules.json` in the same folder holds the treaty capacity, the treaty period, the third-party limit, the authority levels, and the rate schedule rows that are referred or excluded. Each names the clause that states it. A limit that is crossed becomes a referral reason; nothing is accepted or declined.
+
 ## Tariff engine
 
 Rules live in `underwriting/tariff_engine/rules/car.json` and `ear.json`. CAR rules are never applied to an EAR case. Every result carries its inputs, formula, source document, page, section, and excerpt.
@@ -210,7 +242,7 @@ Two readings that await the project owner are switches on the rules, off by defa
 
 ## Language-model steps
 
-Both are off by default, and neither has been run against the live API. They are tested with stand-in clients.
+All three are off by default, and none has been run against the live API. They are tested with stand-in clients.
 
 ### Commentary on a summary
 
@@ -232,12 +264,33 @@ It needs Anthropic API credentials in the environment. It runs only when the det
 UNDERWRITING_LLM_EXTRACTION=anthropic python3 -m underwriting
 ```
 
-This sends the full text of a case's documents, names included, to the API, so switch it on only if that is acceptable. A button on the case page asks the model about the fields the rule-based reader left empty. The model must return the exact words of each value with the sentence around them. An item is kept only if the quote is in the document, the value is inside the quote, and the value parses with the same parsers the rule-based reader uses. The rest are discarded and counted.
+This sends the text of a case's documents to the API, so switch it on only if that is acceptable. Contact details, and the party names the rule-based reader already found, are replaced with placeholders first; a name it has not found cannot be masked. A button on the case page asks the model about the fields the rule-based reader left empty. The model must return the exact words of each value with the sentence around them. An item is kept only if the quote is in the document, the value is inside the quote, and the value parses with the same parsers the rule-based reader uses. The rest are discarded and counted.
 
 What is kept is a proposal, shown in its own table. It is not a fact and is not used in any calculation. When a person chooses **Accept as entered value**, it becomes an underwriter input, and the quote is written to the case history.
 
+### The council
+
+```bash
+UNDERWRITING_LLM_COUNCIL=anthropic python3 -m underwriting
+```
+
+A button on the case page asks three language-model roles to comment on a finished summary.
+
+| Role | Reads | A finding is kept only if |
+| --- | --- | --- |
+| Engineering analyst | the inspection and engineering reports on the case | it quotes words that are in the report |
+| Guidelines and treaty analyst | the company clauses retrieval found | it cites a clause it was given |
+| Chair | the rule-based results and the checked findings | a figure that is not in its material is flagged |
+
+Completeness, tariff, and coverage are not given to a model, because the rules already work them out exactly.
+
+Before anything is sent, party names and contact details are replaced with placeholders, and nothing is sent if a known name is still found afterwards. The page shows what was sent. A role with nothing to read is skipped. The council changes nothing in the summary and does not decide.
+
+Sending retrieved clauses to an outside model means their text leaves the machine. For a real treaty, use a model hosted on the company's own server; `agents/claude_client.py` is the one place the call is made.
+
 ## Limits
 
+- Retrieval is lexical. It finds a clause by the words it shares with the case, not by meaning, so a clause written in different words can be missed.
 - One user, on one machine, with no sign-in. `data/cases.json` and the uploaded files are plain files.
 - Legacy `.doc` uploads are read only where LibreOffice is installed.
 - A proposal form saved as PDF is not read as a form.

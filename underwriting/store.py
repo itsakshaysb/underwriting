@@ -8,6 +8,7 @@ from underwriting.document_intelligence.ingestion import build_analysis
 from underwriting.document_intelligence.limits import MAX_UPLOAD_BYTES
 from underwriting.document_intelligence.models import CaseAnalysis
 from underwriting.agents.commentary import Commentator
+from underwriting.agents.council import CouncilResult, council_enabled, run_council
 from underwriting.agents.proposals import NoProseReader, ProposalSet, ProseReader, configured_prose_reader, propose
 from underwriting.document_intelligence.ingestion import parse_document
 from underwriting.document_intelligence.models import failed_parse
@@ -57,11 +58,14 @@ class CaseStore:
         max_upload_bytes: int = MAX_UPLOAD_BYTES,
         commentator: Commentator | None = None,
         prose_reader: ProseReader | None = None,
+        council_asker=None,
     ) -> None:
         self.root = root
         self.max_upload_bytes = max_upload_bytes
         self.commentator = commentator
         self.prose_reader = prose_reader
+        self.council_asker = council_asker
+        self._councils: dict[str, CouncilResult] = {}
         self._proposals: dict[str, ProposalSet] = {}
         self._cases: dict[str, Case] = {}
         self._analyses: dict[str, CaseAnalysis] = {}
@@ -121,6 +125,7 @@ class CaseStore:
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
             self._proposals.pop(case_id, None)
+            self._councils.pop(case_id, None)
             self._log(case, "DOCUMENT_UPLOADED", f"{safe_name} as {document_type.value}")
             self._withdraw_decision(case, "a document was added")
             self._save()
@@ -150,7 +155,10 @@ class CaseStore:
             self._analyses[case_id] = analysis
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
-            if case.documents:
+            if case.decision is not None:
+                # Reading the same documents again changes nothing the decision rested on.
+                case.status = self._decided_status(case.decision.outcome)
+            elif case.documents:
                 case.status = CaseStatus.READY_FOR_ANALYSIS
             else:
                 case.status = CaseStatus.DRAFT
@@ -174,6 +182,7 @@ class CaseStore:
             self._manual_errors[case_id] = errors
             self._tariffs.pop(case_id, None)
             self._summaries.pop(case_id, None)
+            self._councils.pop(case_id, None)
             case.updated_at = datetime.now(timezone.utc)
             changed = sorted(name for name in set(before) | set(accepted) if before.get(name) != accepted.get(name))
             if changed:
@@ -205,15 +214,7 @@ class CaseStore:
                 self._proposals[case_id] = result
                 return result
             analysis = self._analyses.get(case_id) or self.analyze(case_id)
-            parsed = []
-            for document in case.documents:
-                try:
-                    data = (self.root / document.file_reference).read_bytes()
-                except OSError:
-                    parsed.append((document, failed_parse("stored file is missing")))
-                    continue
-                parsed.append((document, parse_document(document.filename, data)))
-            result = propose(case, analysis, parsed, reader)
+            result = propose(case, analysis, self._parsed_documents(case), reader)
             self._proposals[case_id] = result
             self._log(
                 case,
@@ -242,6 +243,46 @@ class CaseStore:
             )
             self.set_manual(case_id, entered)
 
+    def _parsed_documents(self, case: Case) -> list:
+        parsed = []
+        for document in case.documents:
+            try:
+                data = (self.root / document.file_reference).read_bytes()
+            except OSError:
+                parsed.append((document, failed_parse("stored file is missing")))
+                continue
+            parsed.append((document, parse_document(document.filename, data)))
+        return parsed
+
+    def council_available(self) -> bool:
+        return self.council_asker is not None or council_enabled()
+
+    def get_council(self, case_id: str) -> CouncilResult | None:
+        with self._lock:
+            self.get_case(case_id)
+            return self._councils.get(case_id)
+
+    def run_council(self, case_id: str) -> CouncilResult:
+        """Ask the language-model council to comment on the current summary. It changes nothing in the summary."""
+        with self._lock:
+            case = self.get_case(case_id)
+            summary = self._summaries.get(case_id)
+            analysis = self._analyses.get(case_id)
+            if summary is None or analysis is None:
+                raise RejectedUpload("run the underwriting summary before asking the council")
+            if not self.council_available():
+                result = run_council(summary.as_dict(), analysis, [], [], None)
+                self._councils[case_id] = result
+                return result
+            hits = list(summary.guidance.hits) if summary.guidance else []
+            result = run_council(summary.as_dict(), analysis, self._parsed_documents(case), hits, self.council_asker)
+            self._councils[case_id] = result
+            kept = sum(len(report.findings) for report in result.reports)
+            dropped = sum(report.dropped for report in result.reports)
+            self._log(case, "COUNCIL_ASKED", f"{result.status}: {kept} findings kept, {dropped} dropped")
+            self._save()
+            return result
+
     def get_summary(self, case_id: str) -> UnderwritingSummary | None:
         with self._lock:
             self.get_case(case_id)
@@ -255,6 +296,7 @@ class CaseStore:
             summary = build_summary(case, analysis, self._manual.get(case_id, {}), self.commentator)
             self._summaries[case_id] = summary
             self._tariffs[case_id] = summary.tariff
+            self._councils.pop(case_id, None)
             total = summary.premium.total
             case.headline = {
                 "insured": _shown(analysis.risk.insured),
@@ -286,10 +328,7 @@ class CaseStore:
             now = datetime.now(timezone.utc)
             decision = Decision(chosen, name[:120], notes.strip()[:4000], now, summary.status, summary.premium.total)
             case.decision = decision
-            case.status = {
-                DecisionOutcome.REFER_TO_HIGHER_AUTHORITY: CaseStatus.REFERRED,
-                DecisionOutcome.AWAITING_INFORMATION: CaseStatus.UNDERWRITING_REVIEW,
-            }.get(chosen, CaseStatus.COMPLETED)
+            case.status = self._decided_status(chosen)
             case.updated_at = now
             self._log(case, "DECISION_RECORDED", f"{chosen.value} by {decision.reviewer}")
             self._save()
@@ -322,6 +361,13 @@ class CaseStore:
                 run = evaluate(case.policy_type.value, inputs, case_id=case.case_id)
             self._tariffs[case_id] = run
             return run
+
+    @staticmethod
+    def _decided_status(outcome: DecisionOutcome) -> CaseStatus:
+        return {
+            DecisionOutcome.REFER_TO_HIGHER_AUTHORITY: CaseStatus.REFERRED,
+            DecisionOutcome.AWAITING_INFORMATION: CaseStatus.UNDERWRITING_REVIEW,
+        }.get(outcome, CaseStatus.COMPLETED)
 
     def _log(self, case: Case, action: str, detail: str) -> None:
         case.history.append(AuditEvent(datetime.now(timezone.utc), action, detail))

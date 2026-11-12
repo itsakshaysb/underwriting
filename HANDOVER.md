@@ -2,13 +2,13 @@
 
 This file is for whoever works on the project next, person or coding assistant. It says what was built, where each piece lives, the rules the code keeps, and what is still open. Read `AGENTS.md` for the project rules and `README.md` for how to run it.
 
-Last updated: 11 November 2026.
+Last updated: 12 November 2026.
 
 ## Where the project stands
 
 The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The one language-model step is optional, off by default, and cannot change a result.
 
-All 147 tests pass. `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
+All 172 tests pass. `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
 
 ```bash
 python3 -m pip install -e ".[dev]"
@@ -70,6 +70,16 @@ A test on fictional submissions laid out on the tariff's own proposal forms show
 - Two pending tariff readings are switches on the rules, off by default.
 - Optional language-model reading of prose, as proposals that a person must accept.
 
+### 6. Company knowledge, retrieval, and the council
+
+The project owner asked for retrieval because every insurer has its own guidelines and reinsurance treaties, which are confidential and stay on its server. The project is a demonstration for the owner's CV, and uses a commercial model through its API; the ideal is a model on the company's server.
+
+- `knowledge_base/` reads a company's documents from a folder on the machine, splits them into clauses, and searches them with BM25 beside the tariff pages. A fictional sample ships with the application.
+- `knowledge_base/company_rules.py` applies the company's hard limits exactly and cites the clause for each.
+- `agents/council.py` is three language-model roles, off by default: engineering analyst, guidelines and treaty analyst, chair.
+- `privacy/masking.py` replaces names and contact details with placeholders before anything is sent.
+- `scripts/seed_demo.py` fills `data/` with five fictional cases.
+
 ## Map of the code
 
 ```text
@@ -105,8 +115,16 @@ underwriting/
 ├── agents/
 │   ├── claude_client.py       The one Messages API call both optional steps share
 │   ├── commentary.py          Optional note on a summary. Off unless UNDERWRITING_LLM=anthropic
-│   └── proposals.py           Optional reading of prose, as checked proposals. Off unless
-│                              UNDERWRITING_LLM_EXTRACTION=anthropic
+│   ├── proposals.py           Optional reading of prose, as checked proposals. Off unless
+│   │                          UNDERWRITING_LLM_EXTRACTION=anthropic
+│   └── council.py             Optional three-role council. Off unless UNDERWRITING_LLM_COUNCIL=anthropic
+├── knowledge_base/
+│   ├── corpus.py              Clauses from the tariff pages and from a company's folder of documents
+│   ├── retriever.py           Okapi BM25 in plain Python; runs in the process
+│   ├── guidance.py            One search per topic the case raises; returns clauses with sources
+│   ├── company_rules.py       Hard limits (treaty capacity, authority, referred risks), applied exactly
+│   └── sample/                FICTIONAL guidelines, treaty summary, authority matrix, and limits
+├── privacy/masking.py         Placeholders for names and contact details before text leaves the machine
 └── chair/
     ├── summary.py             build_inputs() and build_summary(): runs every stage after document reading
     ├── premium.py             Adds the premium lines the engine rated
@@ -119,6 +137,7 @@ master-files/                  The sources. Never edit these from code.
 tests/                         One file per area; test_knowledge.py locks derived data to its source
 tests/realistic.py             Fictional submissions on the tariff's own proposal forms, with known answers
 scripts/evaluate_extraction.py Prints what the reader gets right, flags, and leaves unread on those submissions
+scripts/seed_demo.py           Fills data/ with five fictional demonstration cases
 ```
 
 The entry point for a full run is `CaseStore.run_underwriting(case_id)` in `store.py`, which calls `build_summary()` in `chair/summary.py`. Read that function first; it shows the order of the stages in about thirty lines.
@@ -135,7 +154,10 @@ These come from `AGENTS.md`. Please keep them when changing anything.
 6. **Money and rates use `decimal.Decimal`.** No floats. Results are not rounded, because the tariff states no rounding method.
 7. **Every rule result names its source**: document, page, section, excerpt. A page is given only with `page_source` pointing at `knowledge/tariff/*/pages.json`.
 8. **The summary never accepts or declines.** Its status is `INFORMATION_INCOMPLETE`, `REFERRAL_TRIGGERS_PRESENT`, or `READY_FOR_UNDERWRITER_REVIEW`.
-9. **A language model is never a source.** The commentary step sees a brief without party names or document text, and its text is stored apart from every figure. No test calls a model.
+9. **A language model is never a source.** Its output is stored apart from every fact and figure, and each kind is checked before it is shown: a prose proposal must quote the document, an engineering finding must quote the report, a guidelines finding must cite a clause it was given, and a figure that is not in the material is dropped or flagged. No test calls a model.
+9a. **Names are masked before text leaves the machine.** `privacy/masking.py` replaces party names and contact details with placeholders, and nothing is sent if a known name survives.
+9b. **A company limit is a rule, not a search result.** Retrieval finds and cites clauses; `company_rules.json` holds the limits that must be applied exactly, each with its clause id.
+9c. **Sample company content is labelled fictional** wherever it appears. Real company documents go in a folder outside the repository.
 10. **Tests carry the arithmetic in a comment** next to each expected figure, so a reader can check it by hand.
 
 ## How to do common changes
@@ -204,4 +226,4 @@ Known to be stale:
 
 Not verified:
 
-- The two language-model steps (`agents/commentary.py` and `agents/proposals.py`) are tested with stand-in clients, and the call in `agents/claude_client.py` was checked against the installed SDK's signature. Neither has been run against the live API.
+- The three language-model steps (`agents/commentary.py`, `agents/proposals.py`, `agents/council.py`) are tested with stand-in replies, and the call in `agents/claude_client.py` was checked against the installed SDK's signature. None has been run against the live API.

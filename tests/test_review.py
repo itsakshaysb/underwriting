@@ -194,3 +194,23 @@ def test_several_files_upload_together_or_not_at_all(tmp_path: Path):
     assert status == 400
     assert len(store.get_case(case.case_id).documents) == 2
     server.shutdown()
+
+
+def test_a_recorded_decision_keeps_its_status_when_the_summary_is_rebuilt_after_a_restart(tmp_path: Path):
+    store, case_id = ear_case(tmp_path)
+    store.run_underwriting(case_id)
+    store.record_decision(case_id, "PROCEED_TO_QUOTE", "A. Underwriter", "")
+    fresh = CaseStore(tmp_path)
+    assert fresh.get_case(case_id).status.value == "COMPLETED"
+    # The summary is not saved, so it is rebuilt. Nothing the decision rested on has changed.
+    fresh.run_underwriting(case_id)
+    assert fresh.get_case(case_id).status.value == "COMPLETED"
+    assert fresh.get_case(case_id).decision.outcome.value == "PROCEED_TO_QUOTE"
+    fresh.analyze(case_id)
+    assert fresh.get_case(case_id).status.value == "COMPLETED"
+    referred, referred_id = ear_case(tmp_path / "referred")
+    referred.run_underwriting(referred_id)
+    referred.record_decision(referred_id, "REFER_TO_HIGHER_AUTHORITY", "A. Underwriter", "")
+    again = CaseStore(tmp_path / "referred")
+    again.run_underwriting(referred_id)
+    assert again.get_case(referred_id).status.value == "REFERRED"

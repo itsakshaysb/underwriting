@@ -137,10 +137,13 @@ Built:
 - reading of the proposal forms printed in the tariffs
 - optional language-model commentary, off by default
 - optional language-model reading of prose, off by default, as proposals a person must accept
+- retrieval over the tariff pages and a company's own documents, on the machine, with sources
+- a company's hard limits as rules, each citing its clause
+- an optional three-role language-model council, off by default, with masking and checked findings
 
 Still not allowed unless explicitly requested:
 
-- RAG, embeddings, vector databases
+- embedding models or vector databases (retrieval is lexical and runs in the process)
 - machine-learning classifiers
 - autonomous agents
 - automatic underwriting decisions
@@ -160,6 +163,24 @@ A value a person enters is not a document fact. Record it as entered by the unde
 A value the code works out from other values, such as a zone from a pincode, is not a document fact either. Record it as derived, with what it was derived from.
 
 When two sources disagree, do not choose one. Report the conflict and leave the value unset.
+
+### 13. Company knowledge
+
+A company's guidelines and treaties are confidential. Read them from a folder on the machine. Do not commit real company documents; `company-knowledge/` is ignored by git.
+
+The documents under `underwriting/knowledge_base/sample/` are fictional. Keep them labelled as fictional wherever their content is shown.
+
+Retrieval finds and cites clauses. It does not interpret them. A limit that must be applied exactly belongs in `company_rules.json` with the id of the clause that states it.
+
+### 14. Language-model steps
+
+Every language-model step is off by default and optional. The rule-based workflow must work without any of them.
+
+Before text is sent to a model, replace party names and contact details with placeholders. If a known name is still present, send nothing.
+
+Check what a model returns before showing it. A value or finding must point to words in the material the model was given. Drop what cannot be checked.
+
+A model's output never changes a fact, a rate, a premium, a referral reason, a status, or a decision.
 
 ## Development philosophy
 

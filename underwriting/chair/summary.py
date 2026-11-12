@@ -11,6 +11,8 @@ from underwriting.classifier.policy import PolicyClassification, classify_policy
 from underwriting.document_intelligence.models import CaseAnalysis, FieldStatus
 from underwriting.exposure_engine.exposure import Exposure, analyse_exposures
 from underwriting.exposure_engine.zones import ZoneResolution, apply_zone, resolve_zone
+from underwriting.knowledge_base.company_rules import CompanyCheck, check_company_rules
+from underwriting.knowledge_base.guidance import GuidanceResult, retrieve_guidance
 from underwriting.manual_inputs import apply_manual
 from underwriting.models import Case
 from underwriting.referral.assessment import ReferralAssessment, assess_referral
@@ -72,6 +74,8 @@ class UnderwritingSummary:
     missing_information: tuple[str, ...]
     referral: ReferralAssessment
     commentary: Commentary
+    guidance: GuidanceResult | None = None
+    company: CompanyCheck | None = None
 
     def as_dict(self) -> dict:
         body = self._core()
@@ -93,6 +97,8 @@ class UnderwritingSummary:
             "document_checklist": self.checklist.as_dict(),
             "missing_information": list(self.missing_information),
             "referral": self.referral.as_dict(),
+            "company_rules": self.company.as_dict() if self.company else None,
+            "guidance": self.guidance.as_dict() if self.guidance else None,
             "tariff": self.tariff.as_dict(),
         }
 
@@ -112,7 +118,11 @@ def build_summary(
     premium = summarise_premium(run, inputs, addons)
     checklist = check_documents(case)
     missing = _missing(policy, analysis, manual, zone)
-    referral = assess_referral(analysis, inputs, classification, zone, exposures, run, addons, premium, checklist)
+    company = check_company_rules(policy, inputs)
+    guidance = retrieve_guidance(policy, analysis.risk, inputs, exposures, addons)
+    referral = assess_referral(
+        analysis, inputs, classification, zone, exposures, run, addons, premium, checklist, company
+    )
     if missing or not premium.basic_premium_rated:
         status = "INFORMATION_INCOMPLETE"
     elif referral.reasons:
@@ -134,6 +144,8 @@ def build_summary(
         missing_information=missing,
         referral=referral,
         commentary=Commentary("NOT_REQUESTED", None, None, ""),
+        guidance=guidance,
+        company=company,
     )
     commentary = commentary_for(draft._core(), commentator)
     return UnderwritingSummary(**{**draft.__dict__, "commentary": commentary})

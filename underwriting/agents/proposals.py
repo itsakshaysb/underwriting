@@ -1,7 +1,8 @@
 """Optional: a language model points to values written in running prose, which the rule-based reader cannot take.
 
 It is off unless UNDERWRITING_LLM_EXTRACTION=anthropic is set, because it sends the text of the case's documents
-to the API. What comes back is a proposal and never a fact:
+to the API. Contact details, and the party names the rule-based reader already found, are replaced with
+placeholders first; a name it has not found cannot be masked. What comes back is a proposal and never a fact:
 
 - the quote must appear in the document, and the value must appear inside the quote, or the item is discarded;
 - the value is turned into a number, period, or code by the same parsers the rule-based reader uses, not by the model;
@@ -16,6 +17,7 @@ from typing import Protocol
 from underwriting.agents.claude_client import ask, switched_on
 from underwriting.document_intelligence.extractor import parse_field
 from underwriting.document_intelligence.models import CaseAnalysis, FieldStatus, ParseResult, ParseStatus
+from underwriting.privacy.masking import Masker, MaskingFailed, party_names
 from underwriting.document_intelligence.values import (
     Duration,
     EarthquakeZone,
@@ -246,14 +248,31 @@ def propose(case, analysis: CaseAnalysis, parsed_documents: list[tuple[object, P
     kept: list[Proposal] = []
     discarded = 0
     failures = 0
+    known = [
+        format_value(getattr(analysis.risk, name).value)
+        for name in ("insured", "principal", "contractor", "subcontractors")
+        if getattr(analysis.risk, name).status is FieldStatus.EXTRACTED and getattr(analysis.risk, name).value is not None
+    ]
+    masker = Masker(party_names(known))
     for document, parsed in parsed_documents:
         if parsed.status is not ParseStatus.PARSED:
             continue
         text = "\n".join(span.text for span in parsed.spans)[:_MAX_TEXT]
-        status, items = reader.read(wanted, text)
+        try:
+            masked = masker.mask_or_fail(text)
+        except MaskingFailed:
+            failures += 1
+            continue
+        status, items = reader.read(wanted, masked)
         if status != "OK":
             failures += 1
             continue
+        items = [
+            {**item, "value": masker.unmask(item["value"]), "quote": masker.unmask(item["quote"])}
+            if isinstance(item, dict) and isinstance(item.get("value"), str) and isinstance(item.get("quote"), str)
+            else item
+            for item in items
+        ]
         found, dropped = check_items(items, wanted, document.document_id, document.filename, parsed, labels)
         kept.extend(found)
         discarded += dropped

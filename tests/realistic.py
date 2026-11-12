@@ -9,11 +9,15 @@ Each submission lists the facts a careful reader would take from it, so the extr
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import lru_cache
+from pathlib import Path
 
 import docx
 
 from samples import build_pdf, document_bytes, workbook_bytes
 from underwriting.document_intelligence.values import CoverFlag, Duration, Identifier, Money
+
+
+_REPO = Path(__file__).resolve().parent.parent
 
 
 def inr(amount: str) -> Money:
@@ -40,7 +44,7 @@ class Submission:
 @lru_cache(maxsize=None)
 def tariff_form_rows(policy_type: str) -> tuple[tuple[str, ...], ...]:
     """The rows of the proposal form printed in the tariff, with merged cells counted once."""
-    document = docx.Document(f"knowledge/tariff/{policy_type}/{policy_type}.docx")
+    document = docx.Document(str(_REPO / "knowledge" / "tariff" / policy_type / f"{policy_type}.docx"))
     for table in document.tables:
         head = [" ".join(cell.text.split()) for cell in table.rows[0].cells]
         if head[:2] == ["S. No.", "Details"] and len(table.rows) > 60:
