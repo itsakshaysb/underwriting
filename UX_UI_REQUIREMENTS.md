@@ -10,6 +10,8 @@ An underwriter opens one case for each CAR or EAR submission, uploads the docume
 
 It is also a demonstration project for the owner's CV. A visitor will run `python3 scripts/seed_demo.py`, open the dashboard, click a case, and read the report. Those three screens matter most.
 
+**Desktop only.** The pages are for a laptop or desktop screen, 1280px wide and up. Phones are not a target (the owner's decision, 23 November 2026), so no time should go on phone layouts. The few phone rules already in `STYLE` may stay or go.
+
 ## 2. Where the pages are made
 
 | File | What it holds |
@@ -74,18 +76,18 @@ The look came from Cursor's restyle (light canvas, white panels, translucent bar
 
 Which state gets which tone is set in `ui.py` (`_GOOD`, `_WARN`, `_BAD`). Anything not listed is plain. Keep badge backgrounds solid: a translucent background breaks the contrast check.
 
-**Type:** system font. h1 48px (34 on a phone), h2 28px (24), h3 21px, body 17px, labels 15px, table headings 12px uppercase. Nothing smaller than 12px.
+**Type:** system font. h1 48px, h2 28px, h3 21px, body 17px, labels 15px, table headings 12px uppercase. Nothing smaller than 12px.
 
-**Shape:** panels 18px radius (14 on a phone), inputs 12px, buttons and badges fully rounded.
+**Shape:** panels 18px radius, inputs 12px, buttons and badges fully rounded.
 
-**Width:** content 1060px; the dashboard uses `wide=True` for 1440px, because its table has twelve columns. One breakpoint at 720px.
+**Width:** content 1060px; the dashboard uses `wide=True` for 1440px, because its table has twelve columns. Below 1440px the table scrolls inside its panel; the page itself does not.
 
 **Parts:**
 
 | Class | What it is |
 | --- | --- |
 | `.nav`, `.mark` | Top bar, sticky |
-| `.localnav` | Case section bar, sticky under the top bar; its links scroll sideways on a phone |
+| `.localnav` | Case section bar, sticky under the top bar; its links scroll sideways if the window is narrow |
 | `.panel` | White section. Scrolls its own wide tables (`overflow-x: auto`), so the page never does |
 | `.eyebrow`, `.lede` | Small line above an h1; larger grey line below it |
 | `.case-hero`, `.facts`, `.label` | The case overview: name, then a grid of labelled facts |
@@ -112,7 +114,7 @@ Which state gets which tone is set in `ui.py` (`_GOOD`, `_WARN`, `_BAD`). Anythi
 
 ## 7. Checks a change must pass
 
-`node scripts/audit_pages.js` checks these on the dashboard, three cases, their reports and the not-found page, at 1440px and 390px:
+`node scripts/audit_pages.js` checks these on the dashboard, three cases, their reports and the not-found page, at 1440px and 1280px:
 
 - the page never scrolls sideways
 - `<html lang="en">`, a viewport meta, a title, and exactly one meaningful h1
@@ -164,8 +166,7 @@ In order of value. None of these changes a test unless noted.
 1. **Shorter case page.** It is about 29,000px tall. Put the full tariff evaluation, the analysis evidence and the history in `<details>` blocks, closed by default. The content stays in the HTML, so the tests still find it.
 2. **Plain words beside status codes.** For example, "Referral triggers present" under `REFERRAL_TRIGGERS_PRESENT` on the overview. Keep the code in its badge (rule 4).
 3. **A step guide on the case page.** Upload → Analyze → Inputs → Run underwriting → Decide, with the current step marked. It can be worked out from the case status, without scripts.
-4. **Dashboard on a phone.** The table scrolls inside its panel. A stacked card per case under 720px would read better; keep the table markup for the tests, or update them.
-5. **New case control.** The CAR/EAR radios are small; style the labels as a two-part segmented control (CSS only, the radio stays for the form).
-6. **Friendlier times** beside the ISO ones, for example "23 Nov 2026, 10:02 UTC". The `created-at` and `updated-at` spans must still end in `+00:00`, or the test changes with them.
-7. **Upload hints.** Say which file types are accepted (PDF, DOC, DOCX, XLSX) and the size limit, next to the file field.
-8. **Dark mode**, only if wanted. Every badge pair must pass the contrast check again.
+4. **New case control.** The CAR/EAR radios are small; style the labels as a two-part segmented control (CSS only, the radio stays for the form).
+5. **Friendlier times** beside the ISO ones, for example "23 Nov 2026, 10:02 UTC". The `created-at` and `updated-at` spans must still end in `+00:00`, or the test changes with them.
+6. **Upload hints.** Say which file types are accepted (PDF, DOC, DOCX, XLSX) and the size limit, next to the file field.
+7. **Dark mode**, only if wanted. Every badge pair must pass the contrast check again.

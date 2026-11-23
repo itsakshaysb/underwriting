@@ -1,4 +1,5 @@
-// Check the pages in a real browser, at a desktop and a phone width, for problems a person would see.
+// Check the pages in a real browser, at two desktop widths, for problems a person would see.
+// Phones are not a target (UX_UI_REQUIREMENTS.md, section 1).
 //
 //   python3 scripts/seed_demo.py          (once, if data/ is empty)
 //   python3 -m underwriting               (in another terminal)
@@ -12,7 +13,7 @@ const fs = require('fs');
 
 const base = process.argv[2] || 'http://127.0.0.1:8765';
 const shots = process.argv[3] || '';
-const widths = [[1440, 900, 'desktop'], [390, 844, 'phone']];
+const widths = [[1440, 900, 'desktop'], [1280, 800, 'laptop']];
 
 function check() {
   const problems = [];

@@ -93,8 +93,8 @@ The project owner asked for retrieval because every insurer has its own guidelin
 ### 8. The restyle from Cursor, merged
 
 - Cursor's Apple-style look is now the one style sheet in `ui.py`, and every page goes through `ui.page()`. It is light only.
-- Fixed from a browser check: sideways scrolling on phones, a missing `lang`, an h1 that said only "EAR", no way to move around the long case page (now a sticky section bar), and links under 24px.
-- `UX_UI_REQUIREMENTS.md` holds the rules for the pages, the ids the tests read, the design in place, and the next improvements. `scripts/audit_pages.js` checks the pages in a browser at desktop and phone widths.
+- Fixed from a browser check: sideways scrolling, a missing `lang`, an h1 that said only "EAR", no way to move around the long case page (now a sticky section bar), and links under 24px.
+- `UX_UI_REQUIREMENTS.md` holds the rules for the pages, the ids the tests read, the design in place, and the next improvements. `scripts/audit_pages.js` checks the pages in a browser at 1440px and 1280px. The pages are for desktop screens only; phones are not a target.
 - After a restart, a case's analysis and summary are worked out again from the saved documents and entered values (`CaseStore._restore`). The history says what had been run. If the result differs from the saved one, the dashboard is updated and the history records it.
 - Errors are pages with a link back.
 

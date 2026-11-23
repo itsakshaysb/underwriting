@@ -50,11 +50,39 @@ No stage calls a language model unless you switch the last one on.
 
 ## Install
 
+You need Python 3.11 or newer and Git. On a Mac or Linux:
+
+```bash
+git clone https://github.com/itsakshaysb/underwriting.git
+```
+
+```bash
+cd underwriting
+```
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+source .venv/bin/activate
+```
+
 ```bash
 python3 -m pip install -e ".[dev]"
 ```
 
-Python 3.11 or newer. The libraries are pypdf, openpyxl, and python-docx. Pytest runs the tests. No API key is needed.
+On Windows, use `py -m venv .venv` and `.venv\Scripts\activate` for the two middle steps; the rest is the same. (Tested on Linux with Python 3.11 and 3.13; not tried on Windows.)
+
+The libraries are pypdf, openpyxl, and python-docx. The `dev` extra adds pytest, and the anthropic library that the language-model tests import; nothing is sent to an API unless you switch a step on. No API key is needed.
+
+To fill the application with five fictional cases to look at:
+
+```bash
+python3 scripts/seed_demo.py
+```
+
+Old Word `.doc` uploads need LibreOffice installed; PDF, DOCX and XLSX do not.
 
 ## Run
 

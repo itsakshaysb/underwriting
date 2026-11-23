@@ -115,7 +115,7 @@ def main() -> None:
     for case_id, what, status in seed(root):
         print(f"{case_id[:8]}  {status:28}  {what}")
     print("\nStart the application with: python3 -m underwriting")
-    print("Open a case and choose Run underwriting to see its summary.")
+    print("Then open http://127.0.0.1:8765 in a browser.")
 
 
 if __name__ == "__main__":
