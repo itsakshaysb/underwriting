@@ -14,6 +14,38 @@ from underwriting.models import USER_POLICY_TYPES, DecisionOutcome, DocumentType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload, accepted_filename
 
 
+MAX_FILES_PER_REQUEST = 10
+_FORM_OVERHEAD = 256 * 1024
+SECURITY_HEADERS = (
+    ("X-Content-Type-Options", "nosniff"),
+    ("X-Frame-Options", "DENY"),
+    ("Referrer-Policy", "no-referrer"),
+    (
+        "Content-Security-Policy",
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    ),
+)
+
+
+def request_limit(store: CaseStore) -> int:
+    """The largest request body accepted: a full upload of the most files allowed, and room for the form."""
+    return store.max_upload_bytes * MAX_FILES_PER_REQUEST + _FORM_OVERHEAD
+
+
+def cross_site(headers, host: str | None) -> bool:
+    """True when a browser says the request came from another site. A form on this application sends its own origin."""
+    if (headers.get("Sec-Fetch-Site") or "").strip().lower() == "cross-site":
+        return True
+    origin = (headers.get("Origin") or "").strip()
+    if not origin:
+        return False
+    if origin == "null" or not host:
+        return True
+    parsed = urlparse(origin)
+    return parsed.netloc.lower() != host.strip().lower()
+
+
 def serve(store: CaseStore, host: str, port: int) -> ThreadingHTTPServer:
     handler = _handler(store)
     server = ThreadingHTTPServer((host, port), handler)
@@ -78,7 +110,25 @@ def _handler(store: CaseStore):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            if cross_site(self.headers, self.headers.get("Host")):
+                self.close_connection = True
+                self._send(403, "requests from another site are refused")
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self.close_connection = True
+                self._send(400, "the request length is not a number")
+                return
+            if length < 0:
+                self.close_connection = True
+                self._send(400, "the request length is not a number")
+                return
+            if length > request_limit(store):
+                self.close_connection = True
+                self._send(413, "the request is larger than the upload limit allows")
+                return
+            body = self.rfile.read(length)
             content_type = self.headers.get("Content-Type", "")
             if path == "/cases":
                 fields = parse_qs(body.decode("utf-8", "replace"))
@@ -98,6 +148,8 @@ def _handler(store: CaseStore):
                     document_type = DocumentType(_field(parts, "document_type"))
                     files = _files(parts, "file")
                     store.get_case(case_id)
+                    if len(files) > MAX_FILES_PER_REQUEST:
+                        raise RejectedUpload(f"at most {MAX_FILES_PER_REQUEST} files can be uploaded at once")
                     for filename, data in files:
                         accepted_filename(filename, data)
                         if len(data) > store.max_upload_bytes:
@@ -110,7 +162,13 @@ def _handler(store: CaseStore):
                 except FileTooLarge as error:
                     self._send(400, str(error))
                     return
-                except (ValueError, RejectedUpload, KeyError):
+                except RejectedUpload as error:
+                    message = str(error)
+                    if "at most" not in message:
+                        message = "file must be a PDF, DOC, DOCX, or XLSX with a document type"
+                    self._send(400, message)
+                    return
+                except (ValueError, KeyError):
                     self._send(400, "file must be a PDF, DOC, DOCX, or XLSX with a document type")
                     return
                 self._redirect(f"/cases/{case_id}")
@@ -201,6 +259,11 @@ def _handler(store: CaseStore):
 
         def log_message(self, fmt: str, *args) -> None:
             return
+
+        def end_headers(self) -> None:
+            for name, value in SECURITY_HEADERS:
+                self.send_header(name, value)
+            super().end_headers()
 
         def _redirect(self, location: str) -> None:
             self.send_response(303)
