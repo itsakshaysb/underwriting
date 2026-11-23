@@ -48,11 +48,37 @@ TIERS: dict[str, tuple[str, str, tuple[tuple[Decimal | None, str], ...]]] = {
     "i)": ("requested_tpl", "amount", ((10 * _CRORE, "A"), (25 * _CRORE, "B"))),
     "k)": ("escalation_percent", "percent", ((Decimal(10), "A"), (Decimal(50), "B"))),
     "r)": ("customs_amount", "amount", ((10 * _CRORE, "O"), (30 * _CRORE, "A"), (None, "C"))),
+    "d)": ("reinstatement_percent", "percent", ((Decimal(10), "O"), (Decimal(50), "A"), (Decimal(100), "B"))),
+    "m)": ("expediting_claim_percent", "percent", ((Decimal(30), "O"), (None, "A"))),
 }
+# Surrounding property: the group follows the limit as a share of the sum insured and whether FLEXA perils are covered.
+SURROUNDING_TIERS = {
+    (False, False): "A",  # up to 10% of the policy sum insured, without FLEXA
+    (False, True): "B",  # up to 10%, with FLEXA
+    (True, False): "C",  # above 10%, without FLEXA
+    (True, True): "D",  # above 10%, with FLEXA
+}
+_SURROUNDING_SHARE = Decimal(10)
+
+
+def _surrounding_tier(inputs: EvaluationInputs) -> tuple[str | None, str]:
+    limit, insured = inputs.surrounding_limit, inputs.sum_insured
+    if limit is None or insured is None:
+        return None, "the surrounding property limit and the sum insured settle the group code"
+    if inputs.surrounding_flexa is None:
+        return None, "whether the surrounding property is covered for FLEXA perils settles the group code"
+    if limit.currency != "INR" or insured.currency != "INR" or insured.amount <= 0:
+        return None, "the limit and the sum insured are not both in INR"
+    share = limit.amount * 100 / insured.amount
+    code = SURROUNDING_TIERS[(share > _SURROUNDING_SHARE, inputs.surrounding_flexa)]
+    flexa = "with" if inputs.surrounding_flexa else "without"
+    return code, f"group {code} for a limit of {text(share.normalize())}% of the sum insured, {flexa} FLEXA"
 
 
 def resolve_tier(letter: str, inputs: EvaluationInputs) -> tuple[str | None, str]:
     """The group code for a tiered annex row, from the limit on the case. None when the limit does not settle it."""
+    if letter == "a)":
+        return _surrounding_tier(inputs)
     if letter not in TIERS:
         return None, "the case holds no input that settles the group code"
     name, kind, tiers = TIERS[letter]
@@ -175,6 +201,8 @@ def requested_covers(risk: StructuredRisk, inputs: EvaluationInputs) -> list[tup
         (inputs.surrounding_limit is not None, "Owner surrounding property"),
         (inputs.air_freight_selected is True, "Expediting cost including air freight"),
         (inputs.customs_selected is True, "Additional customs duty"),
+        (inputs.reinstatement_percent is not None, "Free automatic reinstatement clause"),
+        (inputs.expediting_claim_percent is not None or inputs.expediting_limit is not None, "Expediting cost including air freight"),
         (inputs.cpm_selected is True, "CPM cover"),
         (risk.maintenance_period.status is FieldStatus.EXTRACTED, "Extended maintenance cover"),
     )

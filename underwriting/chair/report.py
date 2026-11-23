@@ -32,6 +32,8 @@ tariff indication <span id="classification-indicated">{_e(classification.indicat
 Total <span id="premium-total">{_e(total)}</span>.</p>
 <p id="premium-statement">{_e(premium.statement)}</p>
 {_premium_lines(summary)}
+<h4>Excesses</h4>
+{_excesses(summary)}
 <h4>Needs attention</h4>
 {_list("premium-attention", premium.attention)}
 <h3>Add-ons</h3>
@@ -82,6 +84,16 @@ def _premium_lines(summary: UnderwritingSummary) -> str:
         '<table id="premium-lines"><tr><th>Line</th><th>Rule status</th><th>Premium (INR)</th>'
         f"<th>After higher-excess discount</th><th>In total</th><th>Basis</th></tr>{rows}</table>"
     )
+
+
+def _excesses(summary: UnderwritingSummary) -> str:
+    rows = "".join(
+        f'<tr class="excess-line"><td>{_e(label)}</td><td>{_e(excess)}</td><td>{_e(rule_id)}</td></tr>'
+        for label, excess, rule_id in summary.premium.excesses
+    )
+    if not rows:
+        return '<p id="excesses">No excess was established. The rate schedule row is needed for most of them.</p>'
+    return f'<table id="excesses"><tr><th>Applies to</th><th>Excess</th><th>Rule</th></tr>{rows}</table>'
 
 
 def _addons(summary: UnderwritingSummary) -> str:

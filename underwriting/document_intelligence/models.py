@@ -152,6 +152,7 @@ FIELD_LABELS = (
     ("maintenance_period", "Maintenance period"),
     ("earthquake_zone", "Earthquake zone"),
     ("earthquake_occupancy", "Earthquake occupancy"),
+    ("earthquake_cover", "Earthquake cover"),
     ("fire_protection", "Fire protection"),
     ("flood_exposure", "Flood exposure"),
     ("surrounding_property", "Surrounding property"),
@@ -160,6 +161,7 @@ FIELD_LABELS = (
     ("erected_value", "Completely erected value"),
     ("third_party_liability", "Third party liability"),
     ("air_freight", "Air freight"),
+    ("expediting_limit", "Express freight and overtime limit"),
     ("customs_duty", "Customs duty"),
     ("cpm", "CPM"),
     ("requested_covers", "Requested covers"),
@@ -193,6 +195,7 @@ class StructuredRisk:
     maintenance_period: Fact
     earthquake_zone: Fact
     earthquake_occupancy: Fact
+    earthquake_cover: Fact
     fire_protection: Fact
     flood_exposure: Fact
     surrounding_property: Fact
@@ -201,6 +204,7 @@ class StructuredRisk:
     erected_value: Fact
     third_party_liability: Fact
     air_freight: Fact
+    expediting_limit: Fact
     customs_duty: Fact
     cpm: Fact
     requested_covers: Fact

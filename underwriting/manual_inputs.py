@@ -32,6 +32,13 @@ FIELDS: tuple[ManualField, ...] = (
     ManualField("pincode", "Site pincode", "pincode", None),
     ManualField("earthquake_zone", "Earthquake zone", "choice", "earthquake_zone", _ZONES),
     ManualField("earthquake_occupancy", "Earthquake occupancy", "choice", "earthquake_occupancy", _OCCUPANCIES),
+    ManualField("earthquake_cover", "Earthquake cover asked for", "choice", "earthquake_cover", _FLAGS),
+    ManualField(
+        "earthquake_excess_multiple",
+        "Earthquake excess opted, as a multiple of the minimum (1 = minimum)",
+        "decimal",
+        None,
+    ),
     ManualField("escalation_percent", "Escalation (% of sum insured)", "decimal", "escalation_percentage"),
     ManualField("third_party_limit", "Third-party liability limit requested (INR)", "money", "third_party_liability"),
     ManualField("debris_removal_limit", "Debris removal limit (INR)", "money", "debris_removal_limit"),
@@ -39,6 +46,13 @@ FIELDS: tuple[ManualField, ...] = (
     ManualField("air_freight_indemnity", "Air freight indemnity selected (INR)", "money", "air_freight"),
     ManualField("additional_customs_duty", "Additional customs duty amount selected (INR)", "money", "customs_duty"),
     ManualField("cpm_sum_insured", "Contractor's plant and machinery sum insured (INR)", "money", "cpm"),
+    ManualField("expediting_limit", "Express freight, overtime and holiday wages limit (INR)", "money", "expediting_limit"),
+    ManualField("glass_breakage", "Breakage of glass covered (CAR)", "choice", None, _FLAGS),
+    ManualField("cross_liability", "Cross liability asked for (EAR)", "choice", None, _FLAGS),
+    ManualField("catalyst_value", "Value of catalyst covered during hot testing (EAR, INR)", "money", None),
+    ManualField("surrounding_flexa", "Surrounding property includes FLEXA perils", "choice", None, _FLAGS),
+    ManualField("reinstatement_percent", "Automatic reinstatement, as % of the sum insured", "decimal", None),
+    ManualField("expediting_claim_percent", "Expediting cost limit, as % of the net claim", "decimal", None),
     ManualField("excess_multiple", "Excess opted, as a multiple of the tariff minimum (1 = minimum)", "decimal", None),
     ManualField("site_unprotected", "Site is unprotected against fire (EAR)", "choice", None, _FLAGS),
     ManualField("basic_rate_per_mille", "Basic rate per mille, where the schedule row refers elsewhere", "decimal", None),
@@ -117,6 +131,24 @@ def _set(inputs: EvaluationInputs, name: str, value: str) -> None:
         inputs.location_in_india = value == "YES"
     elif name == "earthquake_occupancy":
         inputs.earthquake_occupancy = value
+    elif name == "earthquake_cover":
+        inputs.earthquake_cover = value == "YES"
+    elif name == "earthquake_excess_multiple":
+        inputs.earthquake_excess_multiple = Decimal(value)
+    elif name == "expediting_limit":
+        inputs.expediting_limit = _inr(value)
+    elif name == "glass_breakage":
+        inputs.glass_breakage = value == "YES"
+    elif name == "cross_liability":
+        inputs.cross_liability = value == "YES"
+    elif name == "catalyst_value":
+        inputs.catalyst_value = _inr(value)
+    elif name == "surrounding_flexa":
+        inputs.surrounding_flexa = value == "YES"
+    elif name == "reinstatement_percent":
+        inputs.reinstatement_percent = Decimal(value)
+    elif name == "expediting_claim_percent":
+        inputs.expediting_claim_percent = Decimal(value)
     elif name == "escalation_percent":
         inputs.escalation_percent = Decimal(value)
     elif name == "third_party_limit":

@@ -1,7 +1,7 @@
 import re
 
 from underwriting.document_intelligence.models import Fact, FieldStatus, StructuredRisk
-from underwriting.document_intelligence.values import CoverFlag, Duration, EarthquakeZone, Identifier, Money, Occupancy, Percentage
+from underwriting.document_intelligence.values import CoverFlag, Duration, EarthquakeZone, Identifier, Money, Occupancy, Percentage, YesNo
 from underwriting.tariff_engine.models import EvaluationInputs, MoneyAmount
 
 _ZONES = {"I": "I", "II": "II", "III": "III", "IV": "IV", "1": "I", "2": "II", "3": "III", "4": "IV"}
@@ -24,6 +24,8 @@ def inputs_from_risk(risk: StructuredRisk) -> EvaluationInputs:
     inputs.duration_unit = unit
     inputs.earthquake_zone = _zone(risk.earthquake_zone, inputs)
     inputs.earthquake_occupancy = _occupancy(risk.earthquake_occupancy, inputs)
+    inputs.earthquake_cover = _flag(risk.earthquake_cover, "earthquake_cover", inputs)
+    inputs.expediting_limit = _money(risk.expediting_limit, "expediting_limit", inputs)
     inputs.air_freight_selected, inputs.indemnity_amount = _cover(risk.air_freight, "air_freight", inputs)
     inputs.customs_selected, inputs.customs_amount = _cover(risk.customs_duty, "customs_duty", inputs)
     inputs.cpm_selected, inputs.cpm_sum_insured = _cover(risk.cpm, "cpm", inputs)
@@ -68,6 +70,15 @@ def _zone(fact: Fact, inputs: EvaluationInputs) -> str | None:
         return None
     token = re.sub(r"^ZONE\s+", "", fact.value.code.strip().upper())
     return _ZONES.get(token, token)
+
+
+def _flag(fact: Fact, name: str, inputs: EvaluationInputs) -> bool | None:
+    if fact.status is FieldStatus.NOT_PROVIDED:
+        return None
+    if fact.status is not FieldStatus.EXTRACTED or not isinstance(fact.value, YesNo):
+        inputs.blocked[name] = fact.status.value
+        return None
+    return fact.value.value
 
 
 def _identifier(fact: Fact, name: str, inputs: EvaluationInputs) -> str | None:

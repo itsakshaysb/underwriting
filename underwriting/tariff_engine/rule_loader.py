@@ -20,6 +20,11 @@ _METHODS = {
     "fire_protection_excess",
     "schedule_basic_rate",
     "rate_on_limit",
+    "earthquake_excess_discount",
+    "loading_on_basic_premium",
+    "share_of_rule_premium",
+    "per_mille_on_value",
+    "aog_excess",
     "recorded_only",
 }
 _STATUSES = {item.value for item in VerificationStatus}

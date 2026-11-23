@@ -34,6 +34,8 @@ QUESTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("Insured's own surrounding property", ("surrounding_property_limit",), "CAR and EAR"),
     ("Additional Customs Duty", ("customs_duty",), "EAR"),
     ("Air Freight", ("air_freight",), "EAR"),
+    ("Extra charges for Express Freight", ("expediting_limit",), "CAR and EAR"),
+    ("Do you wish to cover earthquake", ("earthquake_cover",), "EAR"),
     ("For any one accident", ("third_party_liability",), "CAR and EAR"),
 )
 MINIMUM_QUESTIONS = 4

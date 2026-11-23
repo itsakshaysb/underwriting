@@ -377,6 +377,8 @@ def test_annex_tiers_match_the_limits_printed_in_both_tariffs():
         "i)": ("10 cr", "25 Cr"),
         "k)": ("10%", "50%"),
         "r)": ("10Cr", "30 Cr"),
+        "d)": ("10%", "50%", "full SI"),
+        "m)": ("30%",),
     }
     for policy in ("CAR", "EAR"):
         rows = {row["letter"]: row for row in _annex()[policy]["rows"]}
