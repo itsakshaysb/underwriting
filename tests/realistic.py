@@ -473,11 +473,32 @@ def _letter_only() -> Submission:
     )
 
 
+_FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def _as_pdf(source: Submission, fixture: str, name: str) -> Submission:
+    """The same proposal form saved as PDF. The fixture was made from the Word form with LibreOffice."""
+    _filename, kind, _data = source.documents[0]
+    return Submission(
+        name=name,
+        policy_type=source.policy_type,
+        documents=(("proposal_form.pdf", kind, (_FIXTURES / fixture).read_bytes()),),
+        expected=source.expected,
+        expected_conflicts=source.expected_conflicts,
+        must_stay_empty=source.must_stay_empty,
+        notes=source.notes,
+    )
+
+
 @lru_cache(maxsize=1)
 def submissions() -> tuple[Submission, ...]:
+    tower = _car_tower()
+    compressors = _ear_compressors()
     return (
-        _car_tower(),
-        _ear_compressors(),
+        tower,
+        compressors,
+        _as_pdf(tower, "car_tower_proposal_form.pdf", "CAR residential tower: the tariff proposal form saved as PDF"),
+        _as_pdf(compressors, "ear_compressor_proposal_form.pdf", "EAR air compressor station: the tariff proposal form saved as PDF"),
         _car_road(),
         _ear_transformers(),
         _car_untidy(),

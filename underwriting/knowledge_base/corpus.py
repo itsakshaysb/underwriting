@@ -78,9 +78,82 @@ def _flag(value: str | None) -> bool:
     return (value or "").strip().lower() in ("yes", "true", "1")
 
 
+_NUMBERED_HEADING = re.compile(r"^(\d+(?:\.\d+){0,3})\.?\s+([A-Z][^.:;]{1,80})$")
+COMPANY_SUFFIXES = (".md", ".txt", ".docx", ".pdf")
+
+
+def _docx_text(path: Path) -> str:
+    """A Word document as marked text: a "Heading N" paragraph becomes N hash marks, a table row one line."""
+    import docx
+
+    document = docx.Document(str(path))
+    lines: list[str] = []
+    for paragraph in document.paragraphs:
+        text = paragraph.text.strip()
+        if not text:
+            lines.append("")
+            continue
+        style = paragraph.style.name if paragraph.style is not None else ""
+        level = re.match(r"Heading (\d)", style)
+        if style == "Title":
+            lines.append(f"# {text}")
+        elif level:
+            lines.append(f"{'#' * (int(level.group(1)) + 1)} {text}")
+        else:
+            lines.append(text)
+    for table in document.tables:
+        for row in table.rows:
+            cells = [" ".join(cell.text.split()) for cell in row.cells]
+            lines.append(" | ".join(dict.fromkeys(cell for cell in cells if cell)))
+    return "\n".join(lines)
+
+
+def _pdf_text(path: Path) -> str:
+    """A PDF as marked text. Numbered headings such as "4.1 Testing period" mark the clauses; without them,
+    each page is one clause."""
+    from pypdf import PdfReader
+
+    pages = [page.extract_text() or "" for page in PdfReader(str(path)).pages]
+    marked: list[str] = []
+    headings = 0
+    for text in pages:
+        for line in text.splitlines():
+            stripped = " ".join(line.split())
+            found = _NUMBERED_HEADING.match(stripped)
+            if found:
+                depth = found.group(1).count(".") + 2
+                marked.append(f"{'#' * depth} {found.group(1)} {found.group(2)}")
+                headings += 1
+            else:
+                marked.append(stripped)
+    if headings:
+        return "\n".join(marked)
+    return "\n".join(f"## Page {number}\n{text}" for number, text in enumerate(pages, start=1))
+
+
+def _catalog(root: Path) -> dict:
+    path = root / "catalog.json"
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def read_company_file(path: Path, root: Path) -> list[Clause]:
-    """Split a Markdown or text file into clauses at its lowest-level headings."""
-    meta, body = _front_matter(path.read_text(encoding="utf-8"))
+    """Split a company document into clauses at its lowest-level headings.
+
+    Markdown and text files may start with a header of title, kind, prefix, policy, and confidential. Word and
+    PDF files take the same settings from catalog.json in the folder, keyed by file name. A document that does
+    not say otherwise is treated as confidential.
+    """
+    suffix = path.suffix.lower()
+    if suffix == ".docx":
+        meta, body = {}, _docx_text(path)
+    elif suffix == ".pdf":
+        meta, body = {}, _pdf_text(path)
+    else:
+        meta, body = _front_matter(path.read_text(encoding="utf-8"))
+    listed = _catalog(root).get(str(path.relative_to(root)), {})
+    meta = {**{key.lower(): str(value) for key, value in listed.items()}, **meta}
     title = meta.get("title", path.stem)
     prefix = meta.get("prefix", re.sub(r"[^A-Z0-9]", "", path.stem.upper())[:6] or "DOC")
     default_policy = meta.get("policy", "BOTH").upper()
@@ -114,7 +187,7 @@ def read_company_file(path: Path, root: Path) -> list[Clause]:
                 text=text,
                 policy=scope,
                 kind=kind,
-                confidential=_flag(meta.get("confidential")),
+                confidential=_flag(meta.get("confidential", "yes")),
                 fictional=_flag(meta.get("fictional")),
             )
         )
@@ -146,7 +219,7 @@ def load_company(folder: Path | None) -> tuple[Clause, ...]:
         return ()
     clauses: list[Clause] = []
     for path in sorted(folder.rglob("*")):
-        if path.suffix.lower() in (".md", ".txt") and path.is_file():
+        if path.suffix.lower() in COMPANY_SUFFIXES and path.is_file():
             clauses.extend(read_company_file(path, folder))
     return tuple(clauses)
 

@@ -3,6 +3,7 @@ from io import BytesIO
 from pypdf import PdfReader
 
 from underwriting.document_intelligence.limits import MAX_PDF_PAGES, MAX_UPLOAD_BYTES
+from underwriting.document_intelligence.pdf_layout import form_tables
 from underwriting.document_intelligence.models import (
     Location,
     PageText,
@@ -55,4 +56,22 @@ def parse_pdf(
             (),
             (),
         )
-    return ParseResult(ParseStatus.PARSED, None, tuple(spans), tuple(pages), (), ())
+    return ParseResult(ParseStatus.PARSED, None, tuple(spans), tuple(pages), tuple(_forms(reader, pages)), ())
+
+
+def _forms(reader: PdfReader, pages: list[PageText]) -> list:
+    """A tariff proposal form saved as PDF, rebuilt from the layout text. Nothing when the pages hold no form."""
+    if not any("proposal" in page.text.casefold() or "insured" in page.text.casefold() for page in pages):
+        return []
+    layout = []
+    for page in pages:
+        if page.text_missing:
+            continue
+        try:
+            layout.append((page.page, reader.pages[page.page - 1].extract_text(extraction_mode="layout") or ""))
+        except Exception:
+            return []
+    try:
+        return form_tables(layout)
+    except Exception:
+        return []

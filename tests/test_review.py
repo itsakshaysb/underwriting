@@ -214,3 +214,36 @@ def test_a_recorded_decision_keeps_its_status_when_the_summary_is_rebuilt_after_
     again = CaseStore(tmp_path / "referred")
     again.run_underwriting(referred_id)
     assert again.get_case(referred_id).status.value == "REFERRED"
+
+
+def test_case_details_are_checked_recorded_and_shown(tmp_path: Path):
+    store, case_id = ear_case(tmp_path)
+    with pytest.raises(RejectedUpload):
+        store.set_details(case_id, {"received_on": "12/11/2026"})
+    store.set_details(
+        case_id,
+        {"project_name": "  Compressor   station ", "broker": "Fictional Brokers", "received_on": "2026-11-12", "assigned_reviewer": "A. Underwriter"},
+    )
+    case = store.get_case(case_id)
+    assert case.details == {
+        "project_name": "Compressor station",
+        "broker": "Fictional Brokers",
+        "received_on": "2026-11-12",
+        "assigned_reviewer": "A. Underwriter",
+    }
+    assert case.history[-1].action == "DETAILS_UPDATED"
+    count = len(case.history)
+    store.set_details(case_id, dict(case.details))
+    assert len(store.get_case(case_id).history) == count
+    assert CaseStore(tmp_path).get_case(case_id).details["assigned_reviewer"] == "A. Underwriter"
+    server, get, post = _serve(store)
+    status, page = post(f"/cases/{case_id}/details", urlencode({"project_name": "Station B", "assigned_reviewer": "B. Reviewer"}).encode())
+    assert status == 200
+    assert 'name="project_name" value="Station B"' in page
+    assert post(f"/cases/{case_id}/details", urlencode({"received_on": "yesterday"}).encode())[0] == 400
+    _status, home = get("/")
+    assert "<td>Station B</td>" in home and "<td>B. Reviewer</td>" in home
+    store.run_underwriting(case_id)
+    _status, report = get(f"/cases/{case_id}/report")
+    assert "<tr><th>Project</th><td>Station B</td></tr>" in report
+    server.shutdown()

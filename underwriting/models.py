@@ -85,3 +85,12 @@ class Case:
     history: list[AuditEvent] = field(default_factory=list)
     decision: Decision | None = None
     headline: dict[str, str] = field(default_factory=dict)
+    details: dict[str, str] = field(default_factory=dict)
+
+
+CASE_DETAILS = (
+    ("project_name", "Project name", 120),
+    ("broker", "Broker or intermediary", 120),
+    ("received_on", "Submission received on (YYYY-MM-DD)", 10),
+    ("assigned_reviewer", "Assigned reviewer", 120),
+)

@@ -197,7 +197,9 @@ def _pincodes_in_locations(found: list[Candidate]) -> list[Candidate]:
 def _from_form(document: Document, table: Table, answers) -> list[Candidate]:
     found: list[Candidate] = []
     for answer in answers:
+        page = re.match(r"page (\d+),", answer.cell.reference)
         location = Location(
+            page=int(page.group(1)) if page else None,
             sheet=table.sheet or answer.cell.sheet,
             cell=answer.cell.reference,
             table=table.reference,

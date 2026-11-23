@@ -10,7 +10,7 @@ from underwriting.document_intelligence.values import format_value
 from underwriting.manual_inputs import FIELDS
 from underwriting.tariff_engine.report import tariff_html
 from underwriting.tariff_engine.schedule import load_schedule, suggest_items
-from underwriting.models import USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
+from underwriting.models import CASE_DETAILS, USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload, accepted_filename
 
 
@@ -211,6 +211,18 @@ def _handler(store: CaseStore):
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
+            if case_id is not None and path == f"/cases/{case_id}/details":
+                fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+                try:
+                    store.set_details(case_id, {name: values[0] for name, values in fields.items()})
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                except RejectedUpload as error:
+                    self._send(400, str(error))
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
             if case_id is not None and path == f"/cases/{case_id}/council":
                 try:
                     store.run_council(case_id)
@@ -317,19 +329,21 @@ def home_page(store: CaseStore) -> str:
         f'<td><a href="/cases/{html.escape(case.case_id)}">{html.escape(case.case_id[:8])}</a></td>'
         f"<td>{case.policy_type.value}</td>"
         f"<td>{case.status.value}</td>"
+        f"<td>{html.escape(case.details.get('project_name', ''))}</td>"
         f"<td>{html.escape(case.headline.get('insured', ''))}</td>"
         f"<td>{html.escape(case.headline.get('principal', ''))}</td>"
         f"<td>{html.escape(case.headline.get('summary_status', ''))}</td>"
         f"<td>{html.escape(case.headline.get('premium_total', ''))}</td>"
         f"<td>{html.escape(case.decision.outcome.value if case.decision else '')}</td>"
+        f"<td>{html.escape(case.details.get('assigned_reviewer', ''))}</td>"
         f"<td>{len(case.documents)}</td>"
         f"<td>{_timestamp(case.updated_at)}</td>"
         "</tr>"
         for case in reversed(cases)
     )
     table = (
-        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Insured</th><th>Principal</th><th>Summary</th>'
-        f"<th>Indicative total</th><th>Decision</th><th>Documents</th><th>Updated</th></tr>{rows}</table>"
+        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Project</th><th>Insured</th><th>Principal</th><th>Summary</th>'
+        f"<th>Indicative total</th><th>Decision</th><th>Reviewer</th><th>Documents</th><th>Updated</th></tr>{rows}</table>"
         if cases
         else '<p id="cases">No cases yet.</p>'
     )
@@ -369,6 +383,18 @@ article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
 #manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
 .field-error { color: #a00000; }
 </style>"""
+
+
+def details_form(case) -> str:
+    fields = "".join(
+        f'<label>{html.escape(label)} <input name="{name}" value="{html.escape(case.details.get(name, ""))}" '
+        f'size="{min(longest, 40)}"></label>'
+        for name, label, longest in CASE_DETAILS
+    )
+    return f"""<form id="case-details" method="post" action="/cases/{html.escape(case.case_id)}/details">
+{fields}
+<button type="submit">Save case details</button>
+</form>"""
 
 
 def manual_form(case, analysis, manual: dict[str, str], errors: dict[str, str]) -> str:
@@ -493,6 +519,8 @@ def case_page(
 <p>Status <span id="case-status">{case.status.value}</span></p>
 <p>Created <span id="created-at">{_timestamp(case.created_at)}</span></p>
 <p>Updated <span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+<h2>Case details</h2>
+{details_form(case)}
 <h2>Documents</h2>
 <ul id="documents">{documents}</ul>
 <form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
@@ -670,6 +698,10 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 <table>
 <tr><th>Case</th><td>{html.escape(case.case_id)}</td></tr>
 <tr><th>Policy type</th><td>{case.policy_type.value}</td></tr>
+<tr><th>Project</th><td>{html.escape(case.details.get("project_name", ""))}</td></tr>
+<tr><th>Broker</th><td>{html.escape(case.details.get("broker", ""))}</td></tr>
+<tr><th>Received on</th><td>{html.escape(case.details.get("received_on", ""))}</td></tr>
+<tr><th>Assigned reviewer</th><td>{html.escape(case.details.get("assigned_reviewer", ""))}</td></tr>
 <tr><th>Insured</th><td>{html.escape(case.headline.get("insured", ""))}</td></tr>
 <tr><th>Principal</th><td>{html.escape(case.headline.get("principal", ""))}</td></tr>
 <tr><th>Case status</th><td>{case.status.value}</td></tr>

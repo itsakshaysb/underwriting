@@ -19,6 +19,7 @@ from underwriting.tariff_engine.models import TariffRun
 from underwriting.document_intelligence.models import FieldStatus
 from underwriting.document_intelligence.values import format_value
 from underwriting.models import (
+    CASE_DETAILS,
     USER_POLICY_TYPES,
     AuditEvent,
     Case,
@@ -191,6 +192,29 @@ class CaseStore:
                 self._withdraw_decision(case, "the entered values changed")
             self._save()
             return errors
+
+    def set_details(self, case_id: str, form: dict[str, str]) -> None:
+        """Record the case's own details: project name, broker, date received, assigned reviewer."""
+        with self._lock:
+            case = self.get_case(case_id)
+            details = {}
+            for name, label, longest in CASE_DETAILS:
+                value = " ".join(form.get(name, "").split())[:longest]
+                if not value:
+                    continue
+                if name == "received_on":
+                    try:
+                        value = datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+                    except ValueError as error:
+                        raise RejectedUpload(f"{label} must be a date written as YYYY-MM-DD") from error
+                details[name] = value
+            changed = sorted(name for name in set(case.details) | set(details) if case.details.get(name) != details.get(name))
+            if not changed:
+                return
+            case.details = details
+            case.updated_at = datetime.now(timezone.utc)
+            self._log(case, "DETAILS_UPDATED", ", ".join(f"{name}={details.get(name, 'cleared')}" for name in changed))
+            self._save()
 
     def take_manual_errors(self, case_id: str) -> dict[str, str]:
         with self._lock:
@@ -391,6 +415,7 @@ class CaseStore:
                     "updated_at": case.updated_at.isoformat(),
                     "manual_inputs": self._manual.get(case.case_id, {}),
                     "headline": case.headline,
+                    "details": case.details,
                     "decision": None
                     if case.decision is None
                     else {
@@ -450,6 +475,7 @@ class CaseStore:
                 ],
             )
             case.headline = dict(raw.get("headline") or {})
+            case.details = dict(raw.get("details") or {})
             case.history = [
                 AuditEvent(datetime.fromisoformat(item["at"]), item["action"], item["detail"])
                 for item in raw.get("history", [])
