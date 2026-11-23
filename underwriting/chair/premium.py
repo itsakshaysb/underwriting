@@ -29,7 +29,7 @@ _LARGE = (
     ("{eq}", "Earthquake (fire and shock)", "earthquake", False),
 )
 _EXCESS_LABELS = {
-    "basic_rate": "Normal and testing or collapse claims (rate schedule)",
+    "basic_rate": "Claims under the rate schedule row",
     "excess": "Acts of God perils",
     "storage": "Storage",
     "air_freight": "Air freight",
@@ -183,7 +183,8 @@ def excess_lines(run: TariffRun) -> tuple[tuple[str, str, str], ...]:
         if outcome.status != "SUCCESS" or not outcome.excess:
             continue
         label = _EXCESS_LABELS.get(outcome.topic, outcome.topic.replace("_", " ").capitalize())
-        found.append((label, outcome.excess, outcome.rule_id))
+        excess = f"Rs {outcome.excess} each claim" if outcome.excess.replace(".", "", 1).isdigit() else outcome.excess
+        found.append((label, excess, outcome.rule_id))
     return tuple(found)
 
 

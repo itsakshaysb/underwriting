@@ -247,3 +247,14 @@ def test_case_details_are_checked_recorded_and_shown(tmp_path: Path):
     _status, report = get(f"/cases/{case_id}/report")
     assert "<tr><th>Project</th><td>Station B</td></tr>" in report
     server.shutdown()
+
+
+def test_amounts_are_grouped_the_indian_way_for_display():
+    from underwriting.ui import indian_amount, short_name
+
+    assert indian_amount("INR 80197000") == "INR 8,01,97,000"
+    assert indian_amount("INR 612250") == "INR 6,12,250"
+    assert indian_amount("INR 999") == "INR 999"
+    assert indian_amount("INR 86927.5") == "INR 86,927.5"
+    assert indian_amount("not given") == "not given"
+    assert short_name("Meridian Power Transmission Ltd, Grid Bhawan, Jamshedpur") == "Meridian Power Transmission Ltd"

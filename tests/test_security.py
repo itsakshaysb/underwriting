@@ -45,14 +45,24 @@ def test_a_post_from_another_site_is_refused_and_changes_nothing(tmp_path: Path)
     assert status == 403
     status, _headers, _text = _call(port, "POST", "/cases", b"policy_type=CAR", {**form, "Origin": "null"})
     assert status == 403
+    # Another port on this machine is another site.
+    status, _headers, _text = _call(port, "POST", "/cases", b"policy_type=CAR", {**form, "Sec-Fetch-Site": "same-site"})
+    assert status == 403
     assert store.list_cases() == []
+    # A browser posting the application's own form may send Origin: null with Sec-Fetch-Site: same-origin.
+    status, _headers, _text = _call(
+        port, "POST", "/cases", b"policy_type=CAR", {**form, "Origin": "null", "Sec-Fetch-Site": "same-origin"}
+    )
+    assert status == 303
+    store_cases = store.list_cases()
+    assert len(store_cases) == 1
     # The application's own page sends its own origin.
     status, _headers, _text = _call(port, "POST", "/cases", b"policy_type=CAR", {**form, "Origin": f"http://127.0.0.1:{port}"})
     assert status == 303
     # A client that sends no origin, such as a script on this machine, is not a browser on another site.
     status, _headers, _text = _call(port, "POST", "/cases", b"policy_type=EAR", form)
     assert status == 303
-    assert [case.policy_type for case in store.list_cases()] == [PolicyType.CAR, PolicyType.EAR]
+    assert [case.policy_type for case in store.list_cases()] == [PolicyType.CAR, PolicyType.CAR, PolicyType.EAR]
     server.shutdown()
 
 

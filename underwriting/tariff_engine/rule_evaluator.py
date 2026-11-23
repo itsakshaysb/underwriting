@@ -917,7 +917,8 @@ def _schedule_excess(item) -> str:
     if "as_printed" in excess:
         return f"as printed in the schedule: {excess['as_printed']}"
     names = [name for name in excess if name != "currency"]
-    parts = ", ".join(f"{name.replace('_', ' ')} minimum {excess[name]}" for name in names)
+    shown = {"aog_major_perils_collapse": "Acts of God, major perils and collapse"}
+    parts = ", ".join(f"{shown.get(name, name.replace('_', ' '))} minimum {excess[name]}" for name in names)
     return f"5% of the claim amount, {parts}"
 
 

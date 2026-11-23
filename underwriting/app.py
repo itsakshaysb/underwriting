@@ -10,6 +10,7 @@ from underwriting.document_intelligence.values import format_value
 from underwriting.manual_inputs import FIELDS
 from underwriting.tariff_engine.report import tariff_html
 from underwriting.tariff_engine.schedule import load_schedule, suggest_items
+from underwriting.ui import STYLE, badge, indian_amount, short_name, topbar
 from underwriting.models import CASE_DETAILS, USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload, accepted_filename
 
@@ -19,7 +20,7 @@ _FORM_OVERHEAD = 256 * 1024
 SECURITY_HEADERS = (
     ("X-Content-Type-Options", "nosniff"),
     ("X-Frame-Options", "DENY"),
-    ("Referrer-Policy", "no-referrer"),
+    ("Referrer-Policy", "same-origin"),
     (
         "Content-Security-Policy",
         "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -34,8 +35,16 @@ def request_limit(store: CaseStore) -> int:
 
 
 def cross_site(headers, host: str | None) -> bool:
-    """True when a browser says the request came from another site. A form on this application sends its own origin."""
-    if (headers.get("Sec-Fetch-Site") or "").strip().lower() == "cross-site":
+    """True when a browser says the request came from another site, or another port on this machine.
+
+    A browser that sends Sec-Fetch-Site is believed: "same-origin" is this application's own form, and "none" is
+    a request the person made directly. Without it, the Origin header must name this host. Some browsers send
+    "Origin: null" for their own form under a strict referrer policy, so Sec-Fetch-Site is checked first.
+    """
+    fetch_site = (headers.get("Sec-Fetch-Site") or "").strip().lower()
+    if fetch_site in ("same-origin", "none"):
+        return False
+    if fetch_site in ("cross-site", "same-site"):
         return True
     origin = (headers.get("Origin") or "").strip()
     if not origin:
@@ -328,16 +337,16 @@ def home_page(store: CaseStore) -> str:
         "<tr>"
         f'<td><a href="/cases/{html.escape(case.case_id)}">{html.escape(case.case_id[:8])}</a></td>'
         f"<td>{case.policy_type.value}</td>"
-        f"<td>{case.status.value}</td>"
+        f"<td>{badge(case.status.value)}</td>"
         f"<td>{html.escape(case.details.get('project_name', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('insured', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('principal', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('summary_status', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('premium_total', ''))}</td>"
+        f"<td>{html.escape(short_name(case.headline.get('insured', '')))}</td>"
+        f"<td>{html.escape(short_name(case.headline.get('principal', '')))}</td>"
+        f"<td>{badge(case.headline['summary_status']) if case.headline.get('summary_status') else ''}</td>"
+        f'<td class="number">{html.escape(indian_amount(case.headline.get("premium_total", "")))}</td>'
         f"<td>{html.escape(case.decision.outcome.value if case.decision else '')}</td>"
         f"<td>{html.escape(case.details.get('assigned_reviewer', ''))}</td>"
         f"<td>{len(case.documents)}</td>"
-        f"<td>{_timestamp(case.updated_at)}</td>"
+        f"<td>{html.escape(case.updated_at.strftime('%Y-%m-%d %H:%M'))}</td>"
         "</tr>"
         for case in reversed(cases)
     )
@@ -351,38 +360,27 @@ def home_page(store: CaseStore) -> str:
 <html>
 <head><title>Underwriting cases</title>{STYLE}</head>
 <body>
+{topbar("cases")}
+<main class="page">
 <h1>CAR / EAR underwriting workbench</h1>
 <div id="dashboard">{tile_html}</div>
+<section class="card">
 <h2>New case</h2>
 <form method="post" action="/cases">
 {options}
 <button type="submit">Create case</button>
 </form>
+</section>
+<section class="card">
 <h2>Cases</h2>
 {table}
+</section>
+</main>
 </body>
 </html>
 """
 
 
-STYLE = """<style>
-body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 84rem; padding: 0 1rem; line-height: 1.45; }
-#cases { display: block; overflow-x: auto; font-size: 0.92rem; }
-h2 { border-top: 1px solid #bbb; padding-top: 1rem; margin-top: 2rem; }
-table { border-collapse: collapse; margin: 0.5rem 0; }
-th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
-blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 0.75rem; }
-article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
-#dashboard { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
-.tile { border: 1px solid #bbb; padding: 0.5rem 1rem; min-width: 7rem; }
-.tile-number { display: block; font-size: 1.6rem; font-weight: 600; }
-#decision-form label { display: block; margin: 0.4rem 0; }
-#decision-form textarea { display: block; width: 100%; max-width: 40rem; height: 5rem; }
-@media print { form, .no-print { display: none; } body { max-width: none; margin: 0; } }
-#manual-inputs label { display: block; margin: 0.3rem 0; }
-#manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
-.field-error { color: #a00000; }
-</style>"""
 
 
 def details_form(case) -> str:
@@ -478,7 +476,7 @@ def proposals_html(case, proposals, enabled: bool) -> str:
         else '<p id="proposals">No proposal was kept.</p>'
     )
     return f"""{run}
-<p>Status <span id="proposals-status">{html.escape(proposals.status)}</span>.
+<p>Status {badge(proposals.status, "proposals-status")}.
 <span id="proposals-note">{html.escape(proposals.note)}</span>
 Discarded because the quote or value could not be checked: <span id="proposals-discarded">{proposals.discarded}</span>.</p>
 {table}"""
@@ -514,13 +512,40 @@ def case_page(
 <html>
 <head><title>Case {html.escape(case.case_id)}</title>{STYLE}</head>
 <body>
-<p>Case <span id="case-id">{html.escape(case.case_id)}</span></p>
-<p>Policy <span id="policy-type">{case.policy_type.value}</span></p>
-<p>Status <span id="case-status">{case.status.value}</span></p>
-<p>Created <span id="created-at">{_timestamp(case.created_at)}</span></p>
-<p>Updated <span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+{topbar()}
+<main class="page layout">
+<nav class="sidenav">
+<a href="#sec-overview">Overview</a>
+<a href="#sec-details">Case details</a>
+<a href="#sec-documents">Documents</a>
+<a href="#sec-analysis">Document analysis</a>
+<a href="#sec-proposals">Proposed from prose</a>
+<a href="#sec-inputs">Underwriter inputs</a>
+<a href="#sec-summary">Underwriting summary</a>
+<a href="#sec-council">Council</a>
+<a href="#sec-decision">Decision</a>
+<a href="#sec-tariff">Tariff rules</a>
+<a href="#sec-history">History</a>
+</nav>
+<div class="content">
+<section class="card" id="sec-overview">
+<h1>{html.escape(case.details.get("project_name") or short_name(case.headline.get("principal", "")) or short_name(case.headline.get("insured", "")) or "Case")}</h1>
+<div class="facts">
+<p><span class="label">Case</span><span id="case-id">{html.escape(case.case_id)}</span></p>
+<p><span class="label">Policy</span>{badge(case.policy_type.value, "policy-type")}</p>
+<p><span class="label">Status</span>{badge(case.status.value, "case-status")}</p>
+<p><span class="label">Summary</span>{badge(case.headline["summary_status"]) if case.headline.get("summary_status") else '<span class="muted">not run</span>'}</p>
+<p><span class="label">Indicative total</span>{html.escape(indian_amount(case.headline.get("premium_total") or "not given"))}</p>
+<p><span class="label">Insured</span>{html.escape(case.headline.get("insured") or "not read")}</p>
+<p><span class="label">Created</span><span id="created-at">{_timestamp(case.created_at)}</span></p>
+<p><span class="label">Updated</span><span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+</div>
+</section>
+<section class="card" id="sec-details">
 <h2>Case details</h2>
 {details_form(case)}
+</section>
+<section class="card" id="sec-documents">
 <h2>Documents</h2>
 <ul id="documents">{documents}</ul>
 <form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
@@ -528,31 +553,50 @@ def case_page(
 <label>Files <input type="file" name="file" multiple required></label>
 <button type="submit">Upload document</button>
 </form>
+</section>
+<section class="card" id="sec-analysis">
 <h2>Document analysis</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/analysis">
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+</section>
+<section class="card" id="sec-proposals">
 <h2>Values proposed from prose</h2>
 {proposals_html(case, proposals, prose_enabled)}
+</section>
+<section class="card" id="sec-inputs">
 <h2>Underwriter inputs</h2>
 {manual_form(case, analysis, manual or {}, manual_errors or {})}
+</section>
+<section class="card" id="sec-summary">
 <h2>Underwriting summary</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/underwriting">
 <button type="submit">Run underwriting</button>
 </form>
 {summary_html(summary)}
+</section>
+<section class="card" id="sec-council">
 <h2>Language-model council</h2>
 {council_html(case, council, council_available, summary)}
+</section>
+<section class="card" id="sec-decision">
 {decision_html(case, summary)}
+</section>
+<section class="card" id="sec-tariff">
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
 <button type="submit">Run tariff evaluation</button>
 </form>
 {tariff_html(tariff)}
+</section>
+<section class="card" id="sec-history">
 <h2>History</h2>
 {history_html(case)}
-<p><a href="/">All cases</a></p>
+</section>
+<p class="no-print"><a href="/">All cases</a></p>
+</div>
+</main>
 </body>
 </html>
 """
@@ -575,7 +619,7 @@ def council_findings_html(council) -> str:
         questions = "".join(f"<li>{html.escape(question)}</li>" for question in report.questions)
         blocks += f"""<section class="council-report" id="council-{report.role.lower()}">
 <h4>{html.escape(report.title)}</h4>
-<p>Status <span class="council-status">{html.escape(report.status)}</span>.
+<p>Status {badge(report.status, extra="council-status")}.
 Dropped because the basis could not be checked: <span class="council-dropped">{report.dropped}</span>.
 {html.escape(report.note)}</p>
 {table if report.status == "OK" else ""}
@@ -597,7 +641,7 @@ Dropped because the basis could not be checked: <span class="council-dropped">{r
             )
         chair_html = f"""<section class="council-report" id="council-chair">
 <h4>Chair</h4>
-<p>Status <span id="chair-status">{html.escape(chair.status)}</span>. {html.escape(chair.note)}</p>
+<p>Status {badge(chair.status, "chair-status")}. {html.escape(chair.note)}</p>
 {warning}
 <p id="chair-summary">{html.escape(chair.summary)}</p>
 {listing("Where the sources agree", chair.agreements)}
@@ -613,7 +657,7 @@ Dropped because the basis could not be checked: <span class="council-dropped">{r
             f'clause(s), {sent["confidential_clauses_sent"]} of them confidential. Replaced with placeholders first: '
             f"{html.escape(replaced)}.</p>"
         )
-    return f"""<p>Council <span id="council-status">{html.escape(council.status)}</span>.
+    return f"""<p>Council {badge(council.status, "council-status")}.
 <span id="council-note">{html.escape(council.note)}</span></p>
 {sent_line}
 {blocks}
@@ -641,7 +685,7 @@ def decision_html(case, summary) -> str:
         decision = case.decision
         total = decision.premium_total or "not given"
         recorded = f"""<div id="decision">
-<p>Decision <span id="decision-outcome">{decision.outcome.value}</span> by
+<p>Decision {badge(decision.outcome.value, "decision-outcome")} by
 <span id="decision-reviewer">{html.escape(decision.reviewer)}</span> at
 <span id="decision-at">{_timestamp(decision.decided_at)}</span>.</p>
 <p>Made on a summary of status {html.escape(decision.summary_status)} with an indicative total of {html.escape(total)}.</p>
@@ -693,6 +737,9 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 <html>
 <head><title>Underwriting report {html.escape(case.case_id)}</title>{STYLE}</head>
 <body id="report">
+{topbar()}
+<main class="page">
+<section class="card">
 <h1>Underwriting report</h1>
 <p class="no-print"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
 <table>
@@ -720,6 +767,8 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 {tariff_html(summary.tariff)}
 <h2>History</h2>
 {history_html(case)}
+</section>
+</main>
 </body>
 </html>
 """
