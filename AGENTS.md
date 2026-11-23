@@ -140,6 +140,9 @@ Built:
 - retrieval over the tariff pages and a company's own documents, on the machine, with sources
 - a company's hard limits as rules, each citing its clause
 - an optional three-role language-model council, off by default, with masking and checked findings
+- proposal forms saved as PDF, company documents in Word and PDF, case details
+- the sixteen planned scenarios with hand-worked expected results (`tests/scenarios.py`)
+- request limits, a cross-site check, and protective headers on every page
 
 Still not allowed unless explicitly requested:
 
@@ -172,7 +175,13 @@ The documents under `underwriting/knowledge_base/sample/` are fictional. Keep th
 
 Retrieval finds and cites clauses. It does not interpret them. A limit that must be applied exactly belongs in `company_rules.json` with the id of the clause that states it.
 
-### 14. Language-model steps
+### 14. Pages
+
+Pages are plain HTML and CSS from `underwriting/ui.py`. The content security policy allows no scripts; keep it that way.
+
+Tests look for element ids and their text. When a status is shown as a badge, keep the class before the id, so that `id="...">VALUE</span>` stays together.
+
+### 15. Language-model steps
 
 Every language-model step is off by default and optional. The rule-based workflow must work without any of them.
 

@@ -64,7 +64,7 @@ python3 -m underwriting
 
 Open http://127.0.0.1:8765.
 
-1. Create a case and select CAR or EAR.
+1. Create a case and select CAR or EAR. Under **Case details**, record the project name, broker, date received, and assigned reviewer.
 2. Upload documents and choose a document type for each.
 3. Choose **Analyze documents**. The page shows each extracted field with its evidence, and lists conflicts and missing fields.
 4. Under **Underwriter inputs**, enter anything the documents do not give, such as the rate schedule row or that the risk is in India. The page suggests schedule rows from the project wording; it never selects one.
@@ -73,7 +73,7 @@ Open http://127.0.0.1:8765.
 7. **Open the printable report** gives one page with the decision, the summary, the facts with their evidence, the tariff rules, and the case history. Use the browser's Print to save it as PDF.
 8. **Run tariff evaluation** shows every tariff rule with its inputs, formula, source page, and excerpt.
 
-The home page is a dashboard: counts of cases by policy type and review state, and a table of cases with insured, summary status, indicative total, and decision.
+The home page is a dashboard: counts of cases by policy type and review state, and a table of cases with project, insured, principal, summary status, indicative total, decision, and reviewer. The case page has a section menu, coloured statuses, and a print layout; it follows the system's dark theme.
 
 Several files can be uploaded in one go. If one of them is refused, none is added.
 
@@ -87,21 +87,50 @@ python3 scripts/seed_demo.py
 
 This fills `data/` with five fictional cases so every screen has something to show: an erection risk with an inspection report, a building with a recorded decision, a case where two documents disagree on the sum insured, a tunnel that crosses the sample treaty limits, and a request letter whose facts are in prose. Add `--reset` to delete `data/` first. Then start the application, open a case, and choose **Run underwriting**.
 
+## Scenarios
+
+```bash
+python3 scripts/run_scenarios.py
+```
+
+The sixteen scenarios of the project plan, each a fictional submission with a known expected result worked out by hand from the tariff, or an expected uncertainty: a conflict kept, a field flagged, a premium not given. `--markdown` prints the table below. Every scenario also checks that no premium line rests on a rule that is not verified.
+
+| ID | Scenario | What it shows | Result |
+| --- | --- | --- | --- |
+| CAR-01 | Simple CAR project | A building rated from the schedule, with the earthquake line and third-party cover | Pass |
+| CAR-02 | Complex CAR infrastructure project | A river bridge above Rs 100 crore: the annex, annex extras, a company referral | Pass |
+| MIX-01 | Ambiguous CAR/EAR project | Opened as EAR with civil works over half the contract: the policy check disagrees | Pass |
+| EAR-01 | Simple EAR machinery erection | The EAR proposal form read question by question | Pass |
+| EAR-02 | Complex EAR industrial installation | A 120 MW gas turbine with extra testing and a company referral | Pass |
+| EAR-03 | EAR testing and maintenance complexity | A testing period in days: flagged, no basic premium made up | Pass |
+| INC-01 | Incomplete submission | Missing items listed, no premium | Pass |
+| CON-01 | Conflicting sum insured | Both values kept, neither chosen | Pass |
+| CON-02 | Conflicting contract value | The policy check cannot be made and says so | Pass |
+| EQ-01 | Missing earthquake zone | The earthquake line is not rated and the gap is listed | Pass |
+| TST-01 | Missing testing period | No EAR premium without it | Pass |
+| ADD-01 | Unsupported extension request | Not-agreed and unlisted covers raise referral reasons | Pass |
+| TAR-01 | Unverified tariff provision | A row with no printed rate, and provisions recorded but not priced | Pass |
+| BIG-01 | Large-value referral case | A tunnel above the sample treaty capacity crosses five company limits | Pass |
+| DOC-01 | Corrupt document | Stored, reported as failed, never read | Pass |
+| DOC-02 | Multiple-document submission | Word form, PDF letter, and Excel bill of quantities on one case | Pass |
+
 ## Tests
 
 ```bash
 python3 -m pytest -q
 ```
 
-No test calls a language model.
+209 tests. No test calls a language model.
 
 ## Documents the application reads
 
-**The tariff proposal forms.** The CAR and EAR tariffs each print a proposal form. A filled-in copy, as a Word table or typed into Excel, is read question by question: parties, description, site, period of insurance, testing and maintenance periods, contract price, sum insured, and the limits for debris removal, surrounding property, third-party liability, plant and machinery, air freight, and additional customs duty. The questions are listed in `underwriting/document_intelligence/proposal_form.py`, each as printed in the tariff.
+**The tariff proposal forms.** The CAR and EAR tariffs each print a proposal form. A filled-in copy, as a Word table, typed into Excel, or saved as PDF, is read question by question: parties, description, site, period of insurance, testing and maintenance periods, contract price, sum insured, and the limits for debris removal, surrounding property, third-party liability, plant and machinery, air freight, express freight, additional customs duty, and, on the EAR form, whether earthquake cover is asked for. The questions are listed in `underwriting/document_intelligence/proposal_form.py`, each as printed in the tariff.
 
 **Labelled lines and tables.** Elsewhere, a field is read from a labelled line such as `Sum insured: INR 20000000`, or from a table whose header or first column is a known label. The labels are listed in `underwriting/document_intelligence/extractor.py`.
 
-**Not read.** Facts written in running prose, such as a request letter that says "the contract price is Rs. 45 Crores", are not taken out of the sentence. A person enters them under Underwriter inputs, or accepts them from the optional language-model reading described below. A proposal form saved as a PDF loses its table and is not read as a form.
+**Not read.** Facts written in running prose, such as a request letter that says "the contract price is Rs. 45 Crores", are not taken out of the sentence. A person enters them under Underwriter inputs, or accepts them from the optional language-model reading described below.
+
+**Proposal forms saved as PDF.** The PDF has no table, so the form is rebuilt from the positions of the text on each page: columns from where text starts, rows from the gaps between lines, and a row carried on when it breaks across a page. It is used only when enough of the printed questions are found, so an ordinary PDF is not read this way. On the fictional set, the PDF forms give the same facts as the Word forms.
 
 **Legacy Word files.** A `.doc` upload is converted with LibreOffice, when it is installed, and then read like a `.docx`. Without LibreOffice it is stored and reported as not parsed.
 
@@ -113,7 +142,7 @@ To see how much of a set of realistic, fictional submissions is read:
 python3 scripts/evaluate_extraction.py
 ```
 
-On the seven submissions in `tests/realistic.py` it reads 65 facts correctly, misreads none, and leaves 8 unread, all of them in a prose-only request letter. These are fictional documents written for the test, so the figures show what the reader handles, not how it will do on real submissions.
+On the nine submissions in `tests/realistic.py` it reads 97 facts correctly, misreads none, and leaves 8 unread, all of them in a prose-only request letter. These are fictional documents written for the test, so the figures show what the reader handles, not how it will do on real submissions.
 
 Labels worth knowing:
 
@@ -173,7 +202,7 @@ UNDERWRITING_COMPANY_KNOWLEDGE=/path/to/folder python3 -m underwriting
 - `UNDERWRITING_COMPANY_KNOWLEDGE=none` uses no company documents.
 - `company-knowledge/` is ignored by git, so real documents are not committed by accident.
 
-**Documents.** Markdown or text files. Each is split into clauses at its headings, and a numbered heading gives the clause its id (`UWG-4.1`). A short header sets the title, the kind (`GUIDELINE`, `TREATY`, `AUTHORITY`), an id prefix, and whether the document is confidential. A heading that ends in `[CAR]` or `[EAR]` limits its clauses to that policy type. See `underwriting/knowledge_base/sample/` for the layout.
+**Documents.** Markdown, text, Word, or PDF files. Each is split into clauses at its headings, and a numbered heading gives the clause its id (`UWG-4.1`). A short header sets the title, the kind (`GUIDELINE`, `TREATY`, `AUTHORITY`), an id prefix, and whether the document is confidential. A heading that ends in `[CAR]` or `[EAR]` limits its clauses to that policy type. See `underwriting/knowledge_base/sample/` for the layout. In a Word file, headings mark the clauses; in a PDF, numbered headings such as `4.1 Testing period` do, or else each page is one clause. Word and PDF files take their title, kind, prefix, and labels from `catalog.json` in the folder. A document that does not say otherwise is treated as confidential.
 
 **Retrieval.** For each topic a case raises (the nature of the project, each exposure, each add-on asked for, authority and capacity), the application runs one search over the tariff pages and the company clauses, filtered by policy type. The search is Okapi BM25, a standard lexical ranking, written in plain Python. The summary lists the clauses found with their source, the topic they were found for, and the score. The application shows them and does not interpret them.
 
@@ -211,6 +240,13 @@ A full evaluation is `SUCCESS` only if every applicable rule succeeds; otherwise
 - **CAR jurisdiction**: India and civil works more than 50% of the contract value. **EAR jurisdiction**: India.
 - **CPM attachment threshold**: the lower of 5% of the sum insured and Rs 25 lakh.
 - **Storage excess**, **EAR fire-protection excess**, **CAR extension claims adjustment**: as stated in the tariff, where the claim-time inputs are given.
+- **Earthquake excess discount**: the same scale, on the earthquake premium alone, for a higher earthquake excess. The CAR clause speaks of Zones I and II, so a CAR case in Zone III or IV is flagged.
+- **Earthquake cover left out**: in Zones I and II, where the tariff makes it optional, no earthquake premium is charged. Elsewhere the line is rated as before, with a warning.
+- **Breakage of glass** (CAR): the CAR rate loaded by 25%. Excess 10% of the sum insured of all glass items.
+- **Cross liability** (EAR): 50% of the third-party premium.
+- **Express freight, overtime, and holiday wages**: the basic rate on the limit selected.
+- **Catalyst during hot testing** (EAR): Rs 20 per mille on its value; excess 5% of the value, minimum Rs 2,50,000.
+- **Excess for Acts of God perils**: CAR, the schedule's column 7 with the Zone I and II minimums; EAR, 10% of the claim, minimum the testing period excess, upper limit Rs 5 crore. The summary lists every excess the rules established.
 
 ### Not calculated
 
@@ -219,7 +255,7 @@ A full evaluation is `SUCCESS` only if every applicable rule succeeds; otherwise
 - Schedule rows that print no rate: those that refer to another item or to the Tariff Advisory Committee.
 - Storage at fabricator’s premises, maintenance cover, EAR extension-period rates, dismantling, and second-hand testing. The tariff states a rate without the amount it applies to.
 - CAR fire protection, and the numeric marine import duty.
-- Annex extra rates for additional covers whose group depends on something the case does not hold: surrounding property with or without FLEXA, automatic reinstatement, and expediting cost. They are listed for a person to settle.
+- Annex extra rates whose group depends on something the case does not hold. Surrounding property, automatic reinstatement, and expediting cost are settled when their underwriter inputs are given; otherwise they are listed for a person.
 - The workbook’s STFI rates.
 
 ### Readings taken
@@ -293,6 +329,13 @@ Sending retrieved clauses to an outside model means their text leaves the machin
 - Retrieval is lexical. It finds a clause by the words it shares with the case, not by meaning, so a clause written in different words can be missed.
 - One user, on one machine, with no sign-in. `data/cases.json` and the uploaded files are plain files.
 - Legacy `.doc` uploads are read only where LibreOffice is installed.
-- A proposal form saved as PDF is not read as a form.
-- Scanned PDFs are not read; OCR is not used.
-- The executive overview deck in the repository root describes an earlier state of the project.
+- A proposal form saved as PDF is read only when its text keeps its columns. A scanned PDF is not read; OCR is not used.
+- The executive overview deck in the repository root is regenerated by `scripts/generate_car_ear_executive_pptx.py`.
+
+## Security
+
+The application is meant to run on one machine and listens on `127.0.0.1` only.
+
+- A form post that a browser marks as coming from another site, or from another port on the machine, is refused.
+- The request body is limited to ten full uploads, checked before it is read. A file is accepted only when its first bytes match its type.
+- Every page is sent with a content security policy that allows no scripts, and with frame and type-sniffing protection.

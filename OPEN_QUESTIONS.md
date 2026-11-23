@@ -2,7 +2,7 @@
 
 Everything here is waiting on the project owner. For each one the list gives the question, what the application does today, and what an answer would change. Nothing on this list was guessed: where a default is in place it is the cautious one, and the result says so.
 
-Last updated: 12 November 2026.
+Last updated: 23 November 2026.
 
 ## A. Tariff readings
 
@@ -57,9 +57,23 @@ These are places where the tariff or the workbook does not say outright how a fi
 
 - **Today:** a row the tariff marks as provisional (for example "All other risks not covered above") is rated, with a warning that the tariff refers the final rate to the Committee, and a referral reason.
 
+### A12. Earthquake cover left out in Zones III and IV
+
+- **Today:** the tariff makes earthquake cover optional in Zones I and II, and a case that leaves it out there is charged no earthquake premium. The tariff charged nil in Zones III and IV, so it says nothing about leaving the cover out there. Under the workbook rates those zones are now charged. A case that leaves the cover out in Zone III or IV is rated as before, with a warning.
+- **Confirm** whether earthquake cover is optional in Zones III and IV.
+
+### A13. The CAR earthquake excess discount in Zones III and IV
+
+- **Today:** the CAR clause grants the discount on the earthquake premium "for risks located in Earthquake Zones I and II". A CAR case in Zone III or IV with a higher earthquake excess is flagged for review. The EAR clause has no such limit and is applied in every zone.
+- **Confirm** whether the CAR discount applies in Zones III and IV now that they are charged.
+
+### A14. The catalyst excess minimum
+
+- **Today:** the EAR tariff prints the minimum as "Rs. 2,50.000/-", which is read as Rs 2,50,000.
+
 ### A11. Rates the tariff states without saying what they apply to
 
-- **Today:** not calculated. They are: storage at the fabricator's premises, maintenance visits and extended maintenance cover, rates for extension beyond the policy period, dismantling, and testing of second-hand machinery.
+- **Today:** not calculated. They are: storage at the fabricator's premises, maintenance visits and extended maintenance cover, rates for extension beyond the policy period, dismantling, testing of second-hand machinery, the open-cycle mode of gas turbines, and trial operation of thermal plants beyond 72 hours.
 - **Needed:** for each, the amount the rate is applied to (the sum insured, the value of the item, or something else).
 
 ## B. Data to correct in `master-files/`
@@ -125,12 +139,9 @@ Three optional steps exist. All are off until switched on, and none has been run
 
 ## D. Not built
 
-- Reading a proposal form saved as PDF. The table is lost in the PDF text. Upload the Word or Excel file, or enter the values.
-- Reading scanned documents. OCR is not used.
-- Annex extra rates for covers whose group depends on something the case does not hold: surrounding property (with or without FLEXA), automatic reinstatement (percentage of sum insured), expediting cost (share of the claim).
+- Reading scanned documents. OCR is not used. A proposal form saved as PDF is read only when its text keeps its columns.
 - Earthquake first-loss cover.
 - Meaning-based (embedding) search, and machine-learning classifiers. See C5.
-- Company documents in Word or PDF. The knowledge folder takes Markdown or text files.
 - Sign-in, more than one user, or a database. Cases are saved in one file.
 - A per-case change to an add-on reference position.
-- The executive overview deck in the repository root describes an earlier state of the project.
+- Dismantling, second-hand testing, open-cycle gas turbine, and extended test runs. The tariff states a rate without the amount it applies to (A11).
