@@ -181,6 +181,8 @@ Pages are plain HTML and CSS from `underwriting/ui.py`. The content security pol
 
 Tests look for element ids and their text. When a status is shown as a badge, keep the class before the id, so that `id="...">VALUE</span>` stays together.
 
+Read `UX_UI_REQUIREMENTS.md` before changing how a page looks. Every page goes through `ui.page()`. After a change, run the tests and `node scripts/audit_pages.js`; the page must not scroll sideways at phone width.
+
 ### 15. Language-model steps
 
 Every language-model step is off by default and optional. The rule-based workflow must work without any of them.

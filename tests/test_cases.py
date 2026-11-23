@@ -153,7 +153,7 @@ def test_unknown_policy_is_rejected(tmp_path: Path):
     )
     assert status == 400
     assert '<p id="error-message">policy type must be CAR or EAR</p>' in body
-    assert '<a href="/">Back to the cases</a>' in body
+    assert '<a class="back" href="/">Back to the cases</a>' in body
     assert store.list_cases() == []
     server.shutdown()
 
@@ -277,7 +277,7 @@ def test_invalid_files_are_rejected(tmp_path: Path):
         status, _location, body = _upload(server, case_id, filename, "OTHER", data)
         assert status == 400
         assert '<p id="error-message">file must be a PDF, DOC, DOCX, or XLSX with a document type</p>' in body
-        assert f'<a href="/cases/{case_id}">Back to the case</a>' in body
+        assert f'<a class="back" href="/cases/{case_id}">Back to the case</a>' in body
     assert store.get_case(case_id).documents == []
     assert [path.name for path in tmp_path.rglob("*")] == ["cases.json"]
     server.shutdown()

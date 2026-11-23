@@ -73,11 +73,11 @@ Open http://127.0.0.1:8765.
 7. **Open the printable report** gives one page with the decision, the summary, the facts with their evidence, the tariff rules, and the case history. Use the browser's Print to save it as PDF.
 8. **Run tariff evaluation** shows every tariff rule with its inputs, formula, source page, and excerpt.
 
-The home page is a dashboard: counts of cases by policy type and review state, and a table of cases with project, insured, principal, summary status, indicative total, decision, and reviewer. The case page has a section menu, coloured statuses, and a print layout; it follows the system's dark theme.
+The home page is a dashboard: counts of cases by policy type and review state, and a table of cases with project, insured, principal, summary status, indicative total, decision, and reviewer. The case page has a sticky bar linking to each section, coloured statuses, and a print layout. The look is light only; `UX_UI_REQUIREMENTS.md` describes it.
 
 Several files can be uploaded in one go. If one of them is refused, none is added.
 
-Cases, their documents, the entered values, the decision, and the history are saved under `data/` and reloaded at the next start. Analyses and summaries are rebuilt when you run them again.
+Cases, their documents, the entered values, the decision, and the history are saved under `data/` and reloaded at the next start. Analyses and summaries are not saved: after a restart they are worked out again from the saved documents and entered values, the first time a case is opened.
 
 ## Demonstration data
 

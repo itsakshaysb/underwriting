@@ -87,8 +87,16 @@ The project owner asked for retrieval because every insurer has its own guidelin
 - Proposal forms saved as PDF, read from the page layout (`document_intelligence/pdf_layout.py`).
 - Company documents in Word and PDF; case details (project, broker, date received, reviewer).
 - The sixteen scenarios of the project plan (`tests/scenarios.py`), each with a hand-worked expected result.
-- A cleaner interface (`ui.py`): cards, section menu, status badges, dark theme, print layout. No scripts.
+- A cleaner interface (`ui.py`): status badges, print layout. No scripts.
 - The executive deck regenerated to describe what is built.
+
+### 8. The restyle from Cursor, merged
+
+- Cursor's Apple-style look is now the one style sheet in `ui.py`, and every page goes through `ui.page()`. It is light only.
+- Fixed from a browser check: sideways scrolling on phones, a missing `lang`, an h1 that said only "EAR", no way to move around the long case page (now a sticky section bar), and links under 24px.
+- `UX_UI_REQUIREMENTS.md` holds the rules for the pages, the ids the tests read, the design in place, and the next improvements. `scripts/audit_pages.js` checks the pages in a browser at desktop and phone widths.
+- After a restart, a case's analysis and summary are worked out again from the saved documents and entered values (`CaseStore._restore`). The history says what had been run. If the result differs from the saved one, the dashboard is updated and the history records it.
+- Errors are pages with a link back.
 
 ## Map of the code
 
@@ -98,7 +106,7 @@ underwriting/
 ├── store.py                   CaseStore: cases, documents, entered values, saved to data/cases.json
 ├── models.py                  Case, Document, PolicyType, CaseStatus, DocumentType
 ├── manual_inputs.py           The fields a person may enter, their checks, how they apply to tariff inputs
-├── ui.py                      Style sheet, top bar, status badges, Indian grouping of amounts
+├── ui.py                      Page shell page(), style sheet, top bar, section bar, status badges, Indian grouping of amounts
 ├── document_intelligence/     Parsers, label-based extraction, facts with evidence, conflict handling
 │   ├── extractor.py           LABELS (label → field) and the merge rules
 │   ├── proposal_form.py       Reads the proposal forms printed in the tariffs, question by question
@@ -186,6 +194,8 @@ These come from `AGENTS.md`. Please keep them when changing anything.
 **Add a tariff rule.** Add an object to `rules/car.json` or `rules/ear.json` with an excerpt copied from the tariff. If it needs new arithmetic, add a method name to `_METHODS` in `rule_loader.py` and a function in `rule_evaluator.py`. Run `scripts/build_knowledge.py` to fill in the page. `test_rule_excerpts_occur_in_the_tariff_files` checks the excerpt is really in the source.
 
 **Add a premium line to the summary.** Add it to `_STANDARD` or `_LARGE` in `chair/premium.py`.
+
+**Change how a page looks.** Read `UX_UI_REQUIREMENTS.md`. Change `STYLE` in `ui.py` rather than the markup where you can, keep every element id with its text, then run the tests and `node scripts/audit_pages.js`.
 
 **Change an add-on position or fix the pincode sheet.** Edit the workbook in `master-files/`, run `scripts/build_knowledge.py`, and run the tests.
 

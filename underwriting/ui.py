@@ -1,4 +1,7 @@
-"""Shared look of the pages: the style sheet, the top bar, and status badges. Plain HTML and CSS; no scripts."""
+"""Shared look of the pages: the page shell, the style sheet, the bars, and status badges. Plain HTML and CSS; no scripts.
+
+The rules for changing it are in UX_UI_REQUIREMENTS.md.
+"""
 
 import html
 
@@ -212,7 +215,7 @@ table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
 #cases .date { white-space: nowrap; }
 #error-message::first-letter { text-transform: uppercase; }
 #cases td:first-child, #cases td.number { white-space: nowrap; }
-#cases a, #summary-json, #report-link { display: inline-block; padding: 4px 0; }
+#cases a, #summary-json, #report-link, a.back { display: inline-block; padding: 4px 0; }
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
 th, td { border: 0; border-bottom: 1px solid #d2d2d7; padding: 14px 10px; text-align: left; vertical-align: top; }
 th { color: #6e6e73; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }

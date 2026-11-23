@@ -335,9 +335,9 @@ _ERROR_HEADINGS = {
 def error_page(status: int, message: str, case_id: str | None) -> str:
     """An error as a page, with the reason and a way back, rather than bare text."""
     back = (
-        f'<a href="/cases/{html.escape(case_id)}">Back to the case</a>'
+        f'<a class="back" href="/cases/{html.escape(case_id)}">Back to the case</a>'
         if case_id
-        else '<a href="/">Back to the cases</a>'
+        else '<a class="back" href="/">Back to the cases</a>'
     )
     return page(
         _ERROR_HEADINGS.get(status, "Something went wrong"),
