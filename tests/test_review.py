@@ -258,3 +258,5 @@ def test_amounts_are_grouped_the_indian_way_for_display():
     assert indian_amount("INR 86927.5") == "INR 86,927.5"
     assert indian_amount("not given") == "not given"
     assert short_name("Meridian Power Transmission Ltd, Grid Bhawan, Jamshedpur") == "Meridian Power Transmission Ltd"
+    assert short_name("Principal, Contractor and Sub-contractors") == "Principal, Contractor and Sub-contractors"
+    assert short_name("Eastbrook Gases Ltd, Plot 4 and 5, Ranchi 835205") == "Eastbrook Gases Ltd"

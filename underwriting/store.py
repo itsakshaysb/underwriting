@@ -74,6 +74,7 @@ class CaseStore:
         self._manual: dict[str, dict[str, str]] = {}
         self._manual_errors: dict[str, dict[str, str]] = {}
         self._summaries: dict[str, UnderwritingSummary] = {}
+        self._to_restore: set[str] = set()
         self._lock = threading.RLock()
         self._load()
 
@@ -135,9 +136,53 @@ class CaseStore:
     def get_case(self, case_id: str) -> Case:
         with self._lock:
             try:
-                return self._cases[case_id]
+                case = self._cases[case_id]
             except KeyError as error:
                 raise CaseNotFound(case_id) from error
+            if case_id in self._to_restore:
+                self._restore(case)
+            return case
+
+    def _restore(self, case: Case) -> None:
+        """After a restart, work out again what had been run before it.
+
+        Analyses and summaries are not saved. The history says what had been run since the last change, and the same
+        documents and entered values give the same result. Nothing is sent to a language model here, so a summary
+        rebuilt this way has no commentary. If the rules have changed since, so that the result differs from the one
+        on the dashboard, the dashboard is updated and the history says so.
+        """
+        self._to_restore.discard(case.case_id)
+        analysed = summarised = False
+        for event in case.history:
+            if event.action == "DOCUMENT_UPLOADED":
+                analysed = summarised = False
+            elif event.action == "DOCUMENTS_ANALYSED":
+                analysed, summarised = True, False
+            elif event.action == "UNDERWRITING_RUN":
+                analysed = summarised = True
+            elif event.action == "INPUTS_ENTERED":
+                summarised = False
+        if not analysed:
+            return
+        analysis = build_analysis(case, self.root)
+        self._analyses[case.case_id] = analysis
+        if not summarised:
+            return
+        summary = build_summary(case, analysis, self._manual.get(case.case_id, {}), None)
+        self._summaries[case.case_id] = summary
+        self._tariffs[case.case_id] = summary.tariff
+        total = summary.premium.total
+        shown = f"{summary.premium.currency} {total}" if total is not None else ""
+        before = (case.headline.get("summary_status", ""), case.headline.get("premium_total", ""))
+        if before != (summary.status, shown):
+            self._log(
+                case,
+                "SUMMARY_RECALCULATED",
+                f"after a restart the rules give {summary.status}; total {shown or 'not given'} "
+                f"(was {before[0] or 'not run'}; total {before[1] or 'not given'})",
+            )
+            case.headline.update(summary_status=summary.status, premium_total=shown)
+            self._save()
 
     def list_cases(self) -> list[Case]:
         with self._lock:
@@ -491,6 +536,7 @@ class CaseStore:
                     decided["premium_total"],
                 )
             self._cases[case.case_id] = case
+            self._to_restore.add(case.case_id)
             if raw.get("manual_inputs"):
                 self._manual[case.case_id] = dict(raw["manual_inputs"])
 
@@ -505,10 +551,14 @@ class CaseStore:
         return case_id
 
 
-def _shown(fact) -> str:
-    if fact.status is FieldStatus.EXTRACTED and fact.value is not None:
-        return format_value(fact.value)[:80]
-    return ""
+def _shown(fact, limit: int = 80) -> str:
+    """A fact for the dashboard line, shortened at a word if it is long."""
+    if fact.status is not FieldStatus.EXTRACTED or fact.value is None:
+        return ""
+    value = format_value(fact.value)
+    if len(value) <= limit:
+        return value
+    return value[: limit - 1].rsplit(" ", 1)[0].rstrip(",.;") + "…"
 
 
 def _limit_label(size: int) -> str:
