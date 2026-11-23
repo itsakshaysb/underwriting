@@ -270,41 +270,122 @@ def home_page(store: CaseStore) -> str:
         if cases
         else '<p id="cases">No cases yet.</p>'
     )
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Underwriting cases</title>{STYLE}</head>
-<body>
+    return _page(
+        "Underwriting cases",
+        f"""<p class="eyebrow">Contractor’s All Risks and Erection All Risks</p>
 <h1>CAR / EAR underwriting workbench</h1>
+<p class="lede">One case file for each submission. The underwriter decides.</p>
 <div id="dashboard">{tile_html}</div>
+<section class="panel">
 <h2>New case</h2>
 <form method="post" action="/cases">
 {options}
 <button type="submit">Create case</button>
 </form>
+</section>
+<section class="panel">
 <h2>Cases</h2>
 {table}
+</section>""",
+    )
+
+
+def _page(title: str, body: str) -> str:
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>{STYLE}</head>
+<body>
+<header class="nav">
+<a class="mark" href="/">Underwriting</a>
+<a href="/">Cases</a>
+</header>
+<main>
+{body}
+</main>
 </body>
 </html>
 """
 
 
 STYLE = """<style>
-body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 84rem; padding: 0 1rem; line-height: 1.45; }
-#cases { display: block; overflow-x: auto; font-size: 0.92rem; }
-h2 { border-top: 1px solid #bbb; padding-top: 1rem; margin-top: 2rem; }
-table { border-collapse: collapse; margin: 0.5rem 0; }
-th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
-blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 0.75rem; }
-article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
-#dashboard { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
-.tile { border: 1px solid #bbb; padding: 0.5rem 1rem; min-width: 7rem; }
-.tile-number { display: block; font-size: 1.6rem; font-weight: 600; }
-#decision-form label { display: block; margin: 0.4rem 0; }
-#decision-form textarea { display: block; width: 100%; max-width: 40rem; height: 5rem; }
-@media print { form, .no-print { display: none; } body { max-width: none; margin: 0; } }
-#manual-inputs label { display: block; margin: 0.3rem 0; }
-#manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
-.field-error { color: #a00000; }
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: #f5f5f7; }
+body {
+  margin: 0; background: #f5f5f7; color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 17px; line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+}
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 22px;
+  background: rgba(251, 251, 253, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.mark { color: #1d1d1f; text-decoration: none; font-weight: 600; letter-spacing: -0.02em; }
+.nav a { color: #1d1d1f; text-decoration: none; font-size: 12px; }
+main { max-width: 1060px; margin: 0 auto; padding: 48px 22px 80px; }
+h1 { font-size: 48px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 8px; }
+h2 { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 16px; border: 0; padding: 0; scroll-margin-top: 72px; }
+h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.015em; margin: 28px 0 8px; }
+h4 { font-size: 17px; font-weight: 600; margin: 20px 0 6px; }
+p { margin: 0.4rem 0 0.8rem; }
+a { color: #0066cc; }
+.eyebrow { margin: 0; color: #6e6e73; font-size: 14px; }
+.lede { margin: 0 0 28px; max-width: 34rem; color: #6e6e73; font-size: 21px; line-height: 1.38; letter-spacing: -0.016em; }
+.panel { background: #fff; border-radius: 18px; padding: 28px 28px 22px; margin: 18px 0; }
+.case-hero { margin-bottom: 8px; }
+.case-hero p { margin: 0 0 6px; color: #6e6e73; font-size: 14px; }
+.case-hero #case-id, .case-hero #policy-type, .case-hero #case-status { color: #1d1d1f; font-weight: 600; }
+#dashboard { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 28px; }
+.tile { background: #fff; border-radius: 18px; padding: 18px 20px 16px; min-width: 132px; }
+.tile-number { display: block; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+.tile span:last-child { display: block; margin-top: 6px; color: #6e6e73; font-size: 14px; }
+button, .nav a.mark { font-family: inherit; }
+button {
+  appearance: none; border: 0; cursor: pointer;
+  background: #0071e3; color: #fff; border-radius: 980px;
+  padding: 8px 18px; font-size: 15px; line-height: 1.2;
+}
+button:hover { background: #0077ed; }
+input, select, textarea {
+  font: inherit; color: #1d1d1f; background: #fff;
+  border: 1px solid #d2d2d7; border-radius: 12px; padding: 8px 12px;
+}
+textarea { width: 100%; max-width: 40rem; min-height: 6rem; }
+label { font-size: 15px; }
+#manual-inputs label, #decision-form label { display: grid; grid-template-columns: minmax(10rem, 16rem) 1fr; gap: 12px; align-items: center; margin: 0; padding: 10px 0; border-bottom: 1px solid #f0f0f2; }
+#decision-form textarea { grid-column: 2; }
+.field-error { color: #bf4800; font-size: 13px; }
+#documents { list-style: none; margin: 0 0 18px; padding: 0; }
+#documents li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #d2d2d7; }
+.document-id, .file-reference { display: none; }
+.filename { font-weight: 600; }
+.document-type, .uploaded-at, .document-status { color: #6e6e73; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
+#cases { display: block; overflow-x: auto; }
+th, td { border: 0; border-bottom: 1px solid #d2d2d7; padding: 14px 10px; text-align: left; vertical-align: top; }
+th { color: #6e6e73; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+article { border: 0; border-bottom: 1px solid #d2d2d7; border-radius: 0; margin: 0; padding: 16px 0; }
+blockquote { margin: 8px 0; padding-left: 14px; border-left: 2px solid #d2d2d7; color: #1d1d1f; }
+details { margin-top: 12px; }
+@media (max-width: 720px) {
+  h1 { font-size: 34px; }
+  #manual-inputs label, #decision-form label { grid-template-columns: 1fr; }
+  #documents li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media print {
+  .nav, form, .no-print { display: none; }
+  html, body { background: #fff; }
+  main { max-width: none; padding: 0; }
+  .panel { padding: 0; margin: 16px 0; }
+}
 </style>"""
 
 
@@ -421,15 +502,16 @@ def case_page(
         "</li>"
         for document in case.documents
     )
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Case {html.escape(case.case_id)}</title>{STYLE}</head>
-<body>
-<p>Case <span id="case-id">{html.escape(case.case_id)}</span></p>
-<p>Policy <span id="policy-type">{case.policy_type.value}</span></p>
+    return _page(
+        f"Case {html.escape(case.case_id)}",
+        f"""<header class="case-hero">
+<p class="eyebrow">Case <span id="case-id">{html.escape(case.case_id)}</span></p>
+<h1><span id="policy-type">{case.policy_type.value}</span></h1>
 <p>Status <span id="case-status">{case.status.value}</span></p>
 <p>Created <span id="created-at">{_timestamp(case.created_at)}</span></p>
 <p>Updated <span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+</header>
+<section class="panel">
 <h2>Documents</h2>
 <ul id="documents">{documents}</ul>
 <form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
@@ -437,34 +519,48 @@ def case_page(
 <label>Files <input type="file" name="file" multiple required></label>
 <button type="submit">Upload document</button>
 </form>
+</section>
+<section class="panel">
 <h2>Document analysis</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/analysis">
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+</section>
+<section class="panel">
 <h2>Values proposed from prose</h2>
 {proposals_html(case, proposals, prose_enabled)}
+</section>
+<section class="panel">
 <h2>Underwriter inputs</h2>
 {manual_form(case, analysis, manual or {}, manual_errors or {})}
+</section>
+<section class="panel">
 <h2>Underwriting summary</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/underwriting">
 <button type="submit">Run underwriting</button>
 </form>
 {summary_html(summary)}
+</section>
+<section class="panel">
 <h2>Language-model council</h2>
 {council_html(case, council, council_available, summary)}
+</section>
+<section class="panel">
 {decision_html(case, summary)}
+</section>
+<section class="panel">
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
 <button type="submit">Run tariff evaluation</button>
 </form>
 {tariff_html(tariff)}
+</section>
+<section class="panel">
 <h2>History</h2>
 {history_html(case)}
-<p><a href="/">All cases</a></p>
-</body>
-</html>
-"""
+</section>""",
+    )
 
 
 def council_findings_html(council) -> str:
@@ -598,12 +694,18 @@ def report_page(case, analysis, summary, council=None) -> str:
         decision = f"""<p id="report-decision">{recorded.outcome.value} by {html.escape(recorded.reviewer)}
 at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
     facts = analysis_html(analysis) if analysis is not None else "<p>Document analysis is not available.</p>"
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Underwriting report {html.escape(case.case_id)}</title>{STYLE}</head>
-<body id="report">
+    council_block = (
+        "<section class=\"panel\"><h2>Language-model council</h2>" + council_findings_html(council) + "</section>"
+        if council is not None and council.status != "DISABLED"
+        else ""
+    )
+    return _page(
+        f"Underwriting report {html.escape(case.case_id)}",
+        f"""<div id="report">
+<p class="eyebrow">Underwriting report</p>
 <h1>Underwriting report</h1>
-<p class="no-print"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
+<p class="no-print lede"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
+<section class="panel">
 <table>
 <tr><th>Case</th><td>{html.escape(case.case_id)}</td></tr>
 <tr><th>Policy type</th><td>{case.policy_type.value}</td></tr>
@@ -612,22 +714,34 @@ at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
 <tr><th>Case status</th><td>{case.status.value}</td></tr>
 <tr><th>Created</th><td>{_timestamp(case.created_at)}</td></tr>
 </table>
+</section>
+<section class="panel">
 <h2>Underwriter's decision</h2>
 {decision}
+</section>
+<section class="panel">
 <h2>Underwriting summary</h2>
 {summary_html(summary)}
-{"<h2>Language-model council</h2>" + council_findings_html(council) if council is not None and council.status != "DISABLED" else ""}
+</section>
+{council_block}
+<section class="panel">
 <h2>Documents</h2>
 <table><tr><th>File</th><th>Type</th><th>Uploaded</th></tr>{documents}</table>
+</section>
+<section class="panel">
 <h2>Facts read from the documents</h2>
 {facts}
+</section>
+<section class="panel">
 <h2>Tariff rules</h2>
 {tariff_html(summary.tariff)}
+</section>
+<section class="panel">
 <h2>History</h2>
 {history_html(case)}
-</body>
-</html>
-"""
+</section>
+</div>""",
+    )
 
 
 def _timestamp(value) -> str:
