@@ -10,8 +10,49 @@ from underwriting.document_intelligence.values import format_value
 from underwriting.manual_inputs import FIELDS
 from underwriting.tariff_engine.report import tariff_html
 from underwriting.tariff_engine.schedule import load_schedule, suggest_items
-from underwriting.models import USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
+from underwriting.ui import badge, indian_amount, local_nav, page, short_name
+from underwriting.models import CASE_DETAILS, USER_POLICY_TYPES, DecisionOutcome, DocumentType, PolicyType
 from underwriting.store import CaseNotFound, CaseStore, FileTooLarge, RejectedUpload, accepted_filename
+
+
+MAX_FILES_PER_REQUEST = 10
+_FORM_OVERHEAD = 256 * 1024
+SECURITY_HEADERS = (
+    ("X-Content-Type-Options", "nosniff"),
+    ("X-Frame-Options", "DENY"),
+    ("Referrer-Policy", "same-origin"),
+    (
+        "Content-Security-Policy",
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    ),
+)
+
+
+def request_limit(store: CaseStore) -> int:
+    """The largest request body accepted: a full upload of the most files allowed, and room for the form."""
+    return store.max_upload_bytes * MAX_FILES_PER_REQUEST + _FORM_OVERHEAD
+
+
+def cross_site(headers, host: str | None) -> bool:
+    """True when a browser says the request came from another site, or another port on this machine.
+
+    A browser that sends Sec-Fetch-Site is believed: "same-origin" is this application's own form, and "none" is
+    a request the person made directly. Without it, the Origin header must name this host. Some browsers send
+    "Origin: null" for their own form under a strict referrer policy, so Sec-Fetch-Site is checked first.
+    """
+    fetch_site = (headers.get("Sec-Fetch-Site") or "").strip().lower()
+    if fetch_site in ("same-origin", "none"):
+        return False
+    if fetch_site in ("cross-site", "same-site"):
+        return True
+    origin = (headers.get("Origin") or "").strip()
+    if not origin:
+        return False
+    if origin == "null" or not host:
+        return True
+    parsed = urlparse(origin)
+    return parsed.netloc.lower() != host.strip().lower()
 
 
 def serve(store: CaseStore, host: str, port: int) -> ThreadingHTTPServer:
@@ -78,7 +119,25 @@ def _handler(store: CaseStore):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            if cross_site(self.headers, self.headers.get("Host")):
+                self.close_connection = True
+                self._send(403, "requests from another site are refused")
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self.close_connection = True
+                self._send(400, "the request length is not a number")
+                return
+            if length < 0:
+                self.close_connection = True
+                self._send(400, "the request length is not a number")
+                return
+            if length > request_limit(store):
+                self.close_connection = True
+                self._send(413, "the request is larger than the upload limit allows")
+                return
+            body = self.rfile.read(length)
             content_type = self.headers.get("Content-Type", "")
             if path == "/cases":
                 fields = parse_qs(body.decode("utf-8", "replace"))
@@ -98,6 +157,8 @@ def _handler(store: CaseStore):
                     document_type = DocumentType(_field(parts, "document_type"))
                     files = _files(parts, "file")
                     store.get_case(case_id)
+                    if len(files) > MAX_FILES_PER_REQUEST:
+                        raise RejectedUpload(f"at most {MAX_FILES_PER_REQUEST} files can be uploaded at once")
                     for filename, data in files:
                         accepted_filename(filename, data)
                         if len(data) > store.max_upload_bytes:
@@ -110,7 +171,13 @@ def _handler(store: CaseStore):
                 except FileTooLarge as error:
                     self._send(400, str(error))
                     return
-                except (ValueError, RejectedUpload, KeyError):
+                except RejectedUpload as error:
+                    message = str(error)
+                    if "at most" not in message:
+                        message = "file must be a PDF, DOC, DOCX, or XLSX with a document type"
+                    self._send(400, message)
+                    return
+                except (ValueError, KeyError):
                     self._send(400, "file must be a PDF, DOC, DOCX, or XLSX with a document type")
                     return
                 self._redirect(f"/cases/{case_id}")
@@ -150,6 +217,18 @@ def _handler(store: CaseStore):
                     return
                 except (ValueError, RejectedUpload) as error:
                     self._send(400, str(error) or "that proposal cannot be accepted")
+                    return
+                self._redirect(f"/cases/{case_id}")
+                return
+            if case_id is not None and path == f"/cases/{case_id}/details":
+                fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+                try:
+                    store.set_details(case_id, {name: values[0] for name, values in fields.items()})
+                except CaseNotFound:
+                    self._send(404, "case not found")
+                    return
+                except RejectedUpload as error:
+                    self._send(400, str(error))
                     return
                 self._redirect(f"/cases/{case_id}")
                 return
@@ -202,11 +281,26 @@ def _handler(store: CaseStore):
         def log_message(self, fmt: str, *args) -> None:
             return
 
+        def end_headers(self) -> None:
+            for name, value in SECURITY_HEADERS:
+                self.send_header(name, value)
+            super().end_headers()
+
         def _redirect(self, location: str) -> None:
             self.send_response(303)
             self.send_header("Location", location)
             self.send_header("Content-Length", "0")
             self.end_headers()
+
+        def _existing_case(self, path: str) -> str | None:
+            case_id = _case_id(path)
+            if case_id is None:
+                return None
+            try:
+                store.get_case(case_id)
+            except CaseNotFound:
+                return None
+            return case_id
 
         def _send_json(self, body: dict) -> None:
             payload = json.dumps(body, indent=2, ensure_ascii=False).encode("utf-8")
@@ -217,6 +311,8 @@ def _handler(store: CaseStore):
             self.wfile.write(payload)
 
         def _send(self, status: int, text: str) -> None:
+            if not text.startswith("<!") and not urlparse(self.path).path.endswith(".json"):
+                text = error_page(status, text, self._existing_case(urlparse(self.path).path))
             payload = text.encode("utf-8")
             self.send_response(status)
             kind = "text/html; charset=utf-8" if text.startswith("<!") else "text/plain; charset=utf-8"
@@ -226,6 +322,32 @@ def _handler(store: CaseStore):
             self.wfile.write(payload)
 
     return Handler
+
+
+_ERROR_HEADINGS = {
+    400: "That was not accepted",
+    403: "Refused",
+    404: "Not found",
+    413: "Too large",
+}
+
+
+def error_page(status: int, message: str, case_id: str | None) -> str:
+    """An error as a page, with the reason and a way back, rather than bare text."""
+    back = (
+        f'<a class="back" href="/cases/{html.escape(case_id)}">Back to the case</a>'
+        if case_id
+        else '<a class="back" href="/">Back to the cases</a>'
+    )
+    return page(
+        _ERROR_HEADINGS.get(status, "Something went wrong"),
+        f"""<p class="eyebrow">Error {status}</p>
+<h1>{_ERROR_HEADINGS.get(status, "Something went wrong")}</h1>
+<section class="panel">
+<p id="error-message">{html.escape(message)}</p>
+<p>{back}</p>
+</section>""",
+    )
 
 
 def home_page(store: CaseStore) -> str:
@@ -253,59 +375,59 @@ def home_page(store: CaseStore) -> str:
         "<tr>"
         f'<td><a href="/cases/{html.escape(case.case_id)}">{html.escape(case.case_id[:8])}</a></td>'
         f"<td>{case.policy_type.value}</td>"
-        f"<td>{case.status.value}</td>"
-        f"<td>{html.escape(case.headline.get('insured', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('principal', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('summary_status', ''))}</td>"
-        f"<td>{html.escape(case.headline.get('premium_total', ''))}</td>"
+        f"<td>{badge(case.status.value)}</td>"
+        f"<td>{html.escape(case.details.get('project_name', ''))}</td>"
+        f"<td>{html.escape(short_name(case.headline.get('insured', '')))}</td>"
+        f"<td>{html.escape(short_name(case.headline.get('principal', '')))}</td>"
+        f"<td>{badge(case.headline['summary_status']) if case.headline.get('summary_status') else ''}</td>"
+        f'<td class="number">{html.escape(indian_amount(case.headline.get("premium_total", "")))}</td>'
         f"<td>{html.escape(case.decision.outcome.value if case.decision else '')}</td>"
+        f"<td>{html.escape(case.details.get('assigned_reviewer', ''))}</td>"
         f"<td>{len(case.documents)}</td>"
-        f"<td>{_timestamp(case.updated_at)}</td>"
+        f'<td><span class="date">{case.updated_at.strftime("%Y-%m-%d")}</span> {case.updated_at.strftime("%H:%M")}</td>'
         "</tr>"
         for case in reversed(cases)
     )
     table = (
-        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Insured</th><th>Principal</th><th>Summary</th>'
-        f"<th>Indicative total</th><th>Decision</th><th>Documents</th><th>Updated</th></tr>{rows}</table>"
+        '<table id="cases"><tr><th>Case</th><th>Policy</th><th>Status</th><th>Project</th><th>Insured</th><th>Principal</th><th>Summary</th>'
+        f"<th>Indicative total</th><th>Decision</th><th>Reviewer</th><th>Files</th><th>Updated</th></tr>{rows}</table>"
         if cases
         else '<p id="cases">No cases yet.</p>'
     )
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Underwriting cases</title>{STYLE}</head>
-<body>
+    return page(
+        "Underwriting cases",
+        f"""<p class="eyebrow">Contractor’s All Risks and Erection All Risks</p>
 <h1>CAR / EAR underwriting workbench</h1>
+<p class="lede">One case file for each submission. The underwriter decides.</p>
 <div id="dashboard">{tile_html}</div>
+<section class="panel">
 <h2>New case</h2>
 <form method="post" action="/cases">
 {options}
 <button type="submit">Create case</button>
 </form>
+</section>
+<section class="panel">
 <h2>Cases</h2>
 {table}
-</body>
-</html>
-"""
+</section>""",
+        current="cases",
+        wide=True,
+    )
 
 
-STYLE = """<style>
-body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 84rem; padding: 0 1rem; line-height: 1.45; }
-#cases { display: block; overflow-x: auto; font-size: 0.92rem; }
-h2 { border-top: 1px solid #bbb; padding-top: 1rem; margin-top: 2rem; }
-table { border-collapse: collapse; margin: 0.5rem 0; }
-th, td { border: 1px solid #bbb; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
-blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 0.75rem; }
-article { border: 1px solid #ccc; padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
-#dashboard { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
-.tile { border: 1px solid #bbb; padding: 0.5rem 1rem; min-width: 7rem; }
-.tile-number { display: block; font-size: 1.6rem; font-weight: 600; }
-#decision-form label { display: block; margin: 0.4rem 0; }
-#decision-form textarea { display: block; width: 100%; max-width: 40rem; height: 5rem; }
-@media print { form, .no-print { display: none; } body { max-width: none; margin: 0; } }
-#manual-inputs label { display: block; margin: 0.3rem 0; }
-#manual-inputs input, #manual-inputs select { margin-left: 0.5rem; }
-.field-error { color: #a00000; }
-</style>"""
+
+
+def details_form(case) -> str:
+    fields = "".join(
+        f'<label>{html.escape(label)} <input name="{name}" value="{html.escape(case.details.get(name, ""))}" '
+        f'size="{min(longest, 40)}"></label>'
+        for name, label, longest in CASE_DETAILS
+    )
+    return f"""<form id="case-details" method="post" action="/cases/{html.escape(case.case_id)}/details">
+{fields}
+<button type="submit">Save case details</button>
+</form>"""
 
 
 def manual_form(case, analysis, manual: dict[str, str], errors: dict[str, str]) -> str:
@@ -389,7 +511,7 @@ def proposals_html(case, proposals, enabled: bool) -> str:
         else '<p id="proposals">No proposal was kept.</p>'
     )
     return f"""{run}
-<p>Status <span id="proposals-status">{html.escape(proposals.status)}</span>.
+<p>Status {badge(proposals.status, "proposals-status")}.
 <span id="proposals-note">{html.escape(proposals.note)}</span>
 Discarded because the quote or value could not be checked: <span id="proposals-discarded">{proposals.discarded}</span>.</p>
 {table}"""
@@ -421,50 +543,96 @@ def case_page(
         "</li>"
         for document in case.documents
     )
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Case {html.escape(case.case_id)}</title>{STYLE}</head>
-<body>
-<p>Case <span id="case-id">{html.escape(case.case_id)}</span></p>
-<p>Policy <span id="policy-type">{case.policy_type.value}</span></p>
-<p>Status <span id="case-status">{case.status.value}</span></p>
-<p>Created <span id="created-at">{_timestamp(case.created_at)}</span></p>
-<p>Updated <span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+    name = (
+        case.details.get("project_name")
+        or short_name(case.headline.get("principal", ""))
+        or short_name(case.headline.get("insured", ""))
+        or f"{case.policy_type.value} case"
+    )
+    sections = [
+        ("sec-overview", "Overview"),
+        ("sec-details", "Details"),
+        ("sec-documents", "Documents"),
+        ("sec-analysis", "Analysis"),
+        ("sec-proposals", "From prose"),
+        ("sec-inputs", "Inputs"),
+        ("sec-summary", "Summary"),
+        ("sec-council", "Council"),
+        ("sec-decision", "Decision"),
+        ("sec-tariff", "Tariff"),
+        ("sec-history", "History"),
+    ]
+    summary_status = case.headline.get("summary_status")
+    return page(
+        f"{name} · {case.policy_type.value} case",
+        f"""<header class="case-hero" id="sec-overview">
+<p class="eyebrow">{badge(case.policy_type.value, "policy-type")} Case <span id="case-id">{html.escape(case.case_id)}</span></p>
+<h1>{html.escape(name)}</h1>
+<div class="facts">
+<p><span class="label">Status</span>{badge(case.status.value, "case-status")}</p>
+<p><span class="label">Summary</span>{badge(summary_status) if summary_status else '<span class="muted">not run</span>'}</p>
+<p><span class="label">Indicative total</span>{html.escape(indian_amount(case.headline.get("premium_total") or "not given"))}</p>
+<p><span class="label">Insured</span>{html.escape(short_name(case.headline.get("insured", "")) or "not read")}</p>
+<p><span class="label">Reviewer</span>{html.escape(case.details.get("assigned_reviewer") or "not assigned")}</p>
+<p><span class="label">Created</span><span id="created-at">{_timestamp(case.created_at)}</span></p>
+<p><span class="label">Updated</span><span id="updated-at">{_timestamp(case.updated_at)}</span></p>
+</div>
+</header>
+<section class="panel" id="sec-details">
+<h2>Case details</h2>
+{details_form(case)}
+</section>
+<section class="panel" id="sec-documents">
 <h2>Documents</h2>
 <ul id="documents">{documents}</ul>
-<form method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
+<form class="upload" method="post" action="/cases/{html.escape(case.case_id)}/documents" enctype="multipart/form-data">
 <label>Document type <select name="document_type">{types}</select></label>
 <label>Files <input type="file" name="file" multiple required></label>
 <button type="submit">Upload document</button>
 </form>
+</section>
+<section class="panel" id="sec-analysis">
 <h2>Document analysis</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/analysis">
 <button type="submit">Analyze documents</button>
 </form>
 {analysis_html(analysis) if analysis is not None else '<p id="analysis-state">Analysis has not been run.</p>'}
+</section>
+<section class="panel" id="sec-proposals">
 <h2>Values proposed from prose</h2>
 {proposals_html(case, proposals, prose_enabled)}
+</section>
+<section class="panel" id="sec-inputs">
 <h2>Underwriter inputs</h2>
 {manual_form(case, analysis, manual or {}, manual_errors or {})}
+</section>
+<section class="panel" id="sec-summary">
 <h2>Underwriting summary</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/underwriting">
 <button type="submit">Run underwriting</button>
 </form>
 {summary_html(summary)}
+</section>
+<section class="panel" id="sec-council">
 <h2>Language-model council</h2>
 {council_html(case, council, council_available, summary)}
+</section>
+<section class="panel" id="sec-decision">
 {decision_html(case, summary)}
+</section>
+<section class="panel" id="sec-tariff">
 <h2>Tariff evaluation</h2>
 <form method="post" action="/cases/{html.escape(case.case_id)}/tariff">
 <button type="submit">Run tariff evaluation</button>
 </form>
 {tariff_html(tariff)}
+</section>
+<section class="panel" id="sec-history">
 <h2>History</h2>
 {history_html(case)}
-<p><a href="/">All cases</a></p>
-</body>
-</html>
-"""
+</section>""",
+        subnav=local_nav(name, sections),
+    )
 
 
 def council_findings_html(council) -> str:
@@ -484,7 +652,7 @@ def council_findings_html(council) -> str:
         questions = "".join(f"<li>{html.escape(question)}</li>" for question in report.questions)
         blocks += f"""<section class="council-report" id="council-{report.role.lower()}">
 <h4>{html.escape(report.title)}</h4>
-<p>Status <span class="council-status">{html.escape(report.status)}</span>.
+<p>Status {badge(report.status, extra="council-status")}.
 Dropped because the basis could not be checked: <span class="council-dropped">{report.dropped}</span>.
 {html.escape(report.note)}</p>
 {table if report.status == "OK" else ""}
@@ -506,7 +674,7 @@ Dropped because the basis could not be checked: <span class="council-dropped">{r
             )
         chair_html = f"""<section class="council-report" id="council-chair">
 <h4>Chair</h4>
-<p>Status <span id="chair-status">{html.escape(chair.status)}</span>. {html.escape(chair.note)}</p>
+<p>Status {badge(chair.status, "chair-status")}. {html.escape(chair.note)}</p>
 {warning}
 <p id="chair-summary">{html.escape(chair.summary)}</p>
 {listing("Where the sources agree", chair.agreements)}
@@ -522,7 +690,7 @@ Dropped because the basis could not be checked: <span class="council-dropped">{r
             f'clause(s), {sent["confidential_clauses_sent"]} of them confidential. Replaced with placeholders first: '
             f"{html.escape(replaced)}.</p>"
         )
-    return f"""<p>Council <span id="council-status">{html.escape(council.status)}</span>.
+    return f"""<p>Council {badge(council.status, "council-status")}.
 <span id="council-note">{html.escape(council.note)}</span></p>
 {sent_line}
 {blocks}
@@ -550,7 +718,7 @@ def decision_html(case, summary) -> str:
         decision = case.decision
         total = decision.premium_total or "not given"
         recorded = f"""<div id="decision">
-<p>Decision <span id="decision-outcome">{decision.outcome.value}</span> by
+<p>Decision {badge(decision.outcome.value, "decision-outcome")} by
 <span id="decision-reviewer">{html.escape(decision.reviewer)}</span> at
 <span id="decision-at">{_timestamp(decision.decided_at)}</span>.</p>
 <p>Made on a summary of status {html.escape(decision.summary_status)} with an indicative total of {html.escape(total)}.</p>
@@ -598,36 +766,59 @@ def report_page(case, analysis, summary, council=None) -> str:
         decision = f"""<p id="report-decision">{recorded.outcome.value} by {html.escape(recorded.reviewer)}
 at {_timestamp(recorded.decided_at)}.</p><p>{html.escape(recorded.notes)}</p>"""
     facts = analysis_html(analysis) if analysis is not None else "<p>Document analysis is not available.</p>"
-    return f"""<!DOCTYPE html>
-<html>
-<head><title>Underwriting report {html.escape(case.case_id)}</title>{STYLE}</head>
-<body id="report">
+    council_block = (
+        '<section class="panel"><h2>Language-model council</h2>' + council_findings_html(council) + "</section>"
+        if council is not None and council.status != "DISABLED"
+        else ""
+    )
+    title = case.details.get("project_name") or short_name(case.headline.get("principal", "")) or case.case_id
+    return page(
+        f"Underwriting report · {title}",
+        f"""<div id="report">
+<p class="eyebrow">{html.escape(title)} · {case.policy_type.value}</p>
 <h1>Underwriting report</h1>
-<p class="no-print"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
+<p class="no-print lede"><a href="/cases/{html.escape(case.case_id)}">Back to the case</a>. Use the browser's Print to save as PDF.</p>
+<section class="panel">
 <table>
 <tr><th>Case</th><td>{html.escape(case.case_id)}</td></tr>
 <tr><th>Policy type</th><td>{case.policy_type.value}</td></tr>
+<tr><th>Project</th><td>{html.escape(case.details.get("project_name", ""))}</td></tr>
+<tr><th>Broker</th><td>{html.escape(case.details.get("broker", ""))}</td></tr>
+<tr><th>Received on</th><td>{html.escape(case.details.get("received_on", ""))}</td></tr>
+<tr><th>Assigned reviewer</th><td>{html.escape(case.details.get("assigned_reviewer", ""))}</td></tr>
 <tr><th>Insured</th><td>{html.escape(case.headline.get("insured", ""))}</td></tr>
 <tr><th>Principal</th><td>{html.escape(case.headline.get("principal", ""))}</td></tr>
 <tr><th>Case status</th><td>{case.status.value}</td></tr>
 <tr><th>Created</th><td>{_timestamp(case.created_at)}</td></tr>
 </table>
+</section>
+<section class="panel">
 <h2>Underwriter's decision</h2>
 {decision}
+</section>
+<section class="panel">
 <h2>Underwriting summary</h2>
 {summary_html(summary)}
-{"<h2>Language-model council</h2>" + council_findings_html(council) if council is not None and council.status != "DISABLED" else ""}
+</section>
+{council_block}
+<section class="panel">
 <h2>Documents</h2>
 <table><tr><th>File</th><th>Type</th><th>Uploaded</th></tr>{documents}</table>
+</section>
+<section class="panel">
 <h2>Facts read from the documents</h2>
 {facts}
+</section>
+<section class="panel">
 <h2>Tariff rules</h2>
 {tariff_html(summary.tariff)}
+</section>
+<section class="panel">
 <h2>History</h2>
 {history_html(case)}
-</body>
-</html>
-"""
+</section>
+</div>""",
+    )
 
 
 def _timestamp(value) -> str:

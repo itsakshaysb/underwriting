@@ -750,5 +750,198 @@
     },
     "verification_status": "NEEDS_REVIEW",
     "review_reason": "The located CAR text is an annex row for a fire-fighting endorsement wording rated Nil in group O. It does not state a fire-protection premium or excess for a project."
+  },
+  {
+    "applicability_conditions": [
+      "A higher earthquake excess is opted for",
+      "Sum insured up to Rs 100 crore under the tariff scope"
+    ],
+    "required_inputs": [
+      "earthquake_excess_multiple"
+    ],
+    "rate_or_factor": null,
+    "limits": {
+      "maximum_sum_insured_inr": "1000000000",
+      "zones": [
+        "I",
+        "II"
+      ]
+    },
+    "excess_conditions": [],
+    "discounts_or_loadings": {
+      "steps": [
+        {
+          "multiple": "2",
+          "discount_percent": "5"
+        },
+        {
+          "multiple": "5",
+          "discount_percent": "10"
+        },
+        {
+          "multiple": "10",
+          "discount_percent": "20"
+        },
+        {
+          "multiple": "20",
+          "discount_percent": "30"
+        },
+        {
+          "multiple": "30",
+          "discount_percent": "35"
+        },
+        {
+          "multiple": "40",
+          "discount_percent": "40"
+        },
+        {
+          "multiple": "50",
+          "discount_percent": "45"
+        },
+        {
+          "multiple": "100",
+          "discount_percent": "50"
+        },
+        {
+          "above_multiple": "100",
+          "discount_percent": "55"
+        }
+      ]
+    },
+    "exceptions": [],
+    "conditions": [
+      "The discount is taken off the earthquake premium alone, not the CAR premium.",
+      "It may be allowed whether or not higher excesses are opted for normal and collapse claims.",
+      "Only the stated multiples apply. Values between the steps are not interpolated."
+    ],
+    "rule_id": "car_earthquake_excess_discount",
+    "policy_type": "CAR",
+    "topic": "discount",
+    "calculation_method": "earthquake_excess_discount",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": 6,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "section": "12. DISCOUNT FOR HIGHER EXCESS & VOLUME DISCOUNT, earthquake premium",
+      "excerpt": "it is permissible to grant discount as per following scale in the Earthquake premium alone",
+      "excerpts": [
+        "These discounts in the Earthquake premium only, can be allowed irrespective of whether the increased Excesses for Normal/Collapse Claims are opted or not for the CAR Cover."
+      ],
+      "version": "Engg/Gen-4/24/2002-23, 30th December, 2002",
+      "page_source": "knowledge/tariff/CAR/pages.json"
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [
+      "Breakage of glass is to be covered"
+    ],
+    "required_inputs": [
+      "glass_breakage",
+      "sum_insured"
+    ],
+    "rate_or_factor": {
+      "selected_input": "glass_breakage",
+      "loading_percent": "25",
+      "excess_text": "10% of the aggregate sum insured of all glass items"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "The CAR rate is loaded by 25%. The additional premium is 25% of the basic premium.",
+      "The excess on glass items is 10% of the aggregate sum insured of all glass items."
+    ],
+    "rule_id": "car_glass_breakage",
+    "policy_type": "CAR",
+    "topic": "glass_breakage",
+    "calculation_method": "loading_on_basic_premium",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": 4,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "section": "7. EXTRA FOR DELETION OF EXCLUSION ON BREAKAGE OF GLASS",
+      "excerpt": "CAR rates so worked out as per tariff provisions should be loaded by 25 %",
+      "excerpts": [
+        "Excess on glass items shall be 10 % of aggregate sum insured of all glass items."
+      ],
+      "page_source": "knowledge/tariff/CAR/pages.json"
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [
+      "expediting_limit",
+      "sum_insured"
+    ],
+    "rate_or_factor": {
+      "factor_of_basic_rate": "1",
+      "limit_input": "expediting_limit",
+      "limit_name": "expediting_limit"
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "The basic CAR rate, without the earthquake extra, is charged on the limit selected."
+    ],
+    "rule_id": "car_express_freight",
+    "policy_type": "CAR",
+    "topic": "express_freight",
+    "calculation_method": "rate_on_limit",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": 9,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "section": "17. ADDITIONAL RATE FOR EXPRESS FREIGHT (AIR FREIGHT EXCLUDED) HOLIDAY AND OVERTIME RATES OF THE WAGES",
+      "excerpt": "will be at the basic CAR Rate (excluding extras for Earthquake, etc.) to be applied on the limit selected.",
+      "page_source": "knowledge/tariff/CAR/pages.json"
+    },
+    "verification_status": "VERIFIED"
+  },
+  {
+    "applicability_conditions": [],
+    "required_inputs": [
+      "tariff_risk_code",
+      "earthquake_zone"
+    ],
+    "rate_or_factor": {
+      "schedule_column": "aog_major_perils_collapse",
+      "zone_minimums_inr": {
+        "I": "25000",
+        "II": "10000"
+      }
+    },
+    "limits": null,
+    "excess_conditions": [],
+    "discounts_or_loadings": null,
+    "exceptions": [],
+    "conditions": [
+      "Zone I: Rs 25,000 per claim. Zone II: Rs 10,000 per claim. Where column 7 of the schedule is higher, the higher applies.",
+      "Zones III and IV, and Zones I and II without earthquake cover: the column 7 excess.",
+      "The excess applies to each incident; an incident ends after seven consecutive days free of the peril."
+    ],
+    "rule_id": "car_aog_excess",
+    "policy_type": "CAR",
+    "topic": "excess",
+    "calculation_method": "aog_excess",
+    "source_reference": {
+      "document": "master-files/CAR.DOC",
+      "page": 5,
+      "pagination": "Page numbers are those of the LibreOffice PDF conversion of the legacy .DOC file. They may differ from the pagination of the original print.",
+      "section": "11. EXCESS FOR CLAIMS ARISING OUT OF 'ACTS OF GOD PERILS'",
+      "excerpt": "For risks situated in Earthquake Zone I and II the minimum excess for claims arising out of AOG perils shall be as under during the entire policy period (including all extensions)",
+      "excerpts": [
+        "(viz. Rs. 25,000/- per claim for Zone I and Rs. 10,000/- per claim for Zone II)",
+        "the higher of the two excesses should be applied in respect of AOG Claims.",
+        "For risks situated in Earthquake Zone III and IV the minimum excess for claims arising out of AOG perils shall be the excess prescribed in Column No. 7 of Rate Schedule.",
+        "where clients do not require the cover for Earthquake Perils, the excess amount applicable for all AOG perils other than Earthquake (Fire and Shock) will be the same as prescribed in Column No. 7 of the Rate Schedule."
+      ],
+      "page_source": "knowledge/tariff/CAR/pages.json"
+    },
+    "verification_status": "VERIFIED"
   }
 ]

@@ -89,6 +89,10 @@ LABELS = {
     "seismic zone": "earthquake_zone",
     "eq zone": "earthquake_zone",
     "earthquake occupancy": "earthquake_occupancy",
+    "earthquake cover": "earthquake_cover",
+    "earthquake cover required": "earthquake_cover",
+    "express freight": "expediting_limit",
+    "express freight limit": "expediting_limit",
     "nature of occupancy": "earthquake_occupancy",
     "occupancy": "earthquake_occupancy",
     "fire protection": "fire_protection",
@@ -138,6 +142,8 @@ _PARSERS = {
     "maintenance_period": parse_duration,
     "earthquake_zone": parse_zone,
     "earthquake_occupancy": parse_occupancy,
+    "earthquake_cover": parse_yes_no,
+    "expediting_limit": parse_money,
     "fire_protection": parse_yes_no,
     "flood_exposure": parse_yes_no,
     "surrounding_property": parse_text,
@@ -191,7 +197,9 @@ def _pincodes_in_locations(found: list[Candidate]) -> list[Candidate]:
 def _from_form(document: Document, table: Table, answers) -> list[Candidate]:
     found: list[Candidate] = []
     for answer in answers:
+        page = re.match(r"page (\d+),", answer.cell.reference)
         location = Location(
+            page=int(page.group(1)) if page else None,
             sheet=table.sheet or answer.cell.sheet,
             cell=answer.cell.reference,
             table=table.reference,

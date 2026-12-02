@@ -34,6 +34,8 @@ QUESTIONS: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("Insured's own surrounding property", ("surrounding_property_limit",), "CAR and EAR"),
     ("Additional Customs Duty", ("customs_duty",), "EAR"),
     ("Air Freight", ("air_freight",), "EAR"),
+    ("Extra charges for Express Freight", ("expediting_limit",), "CAR and EAR"),
+    ("Do you wish to cover earthquake", ("earthquake_cover",), "EAR"),
     ("For any one accident", ("third_party_liability",), "CAR and EAR"),
 )
 MINIMUM_QUESTIONS = 4
@@ -75,6 +77,24 @@ def _question(text: str) -> tuple[str, tuple[str, ...], str, str] | None:
         if opening.startswith(key):
             return question, fields, printed, stripped
     return None
+
+
+def question_prefix(text: str) -> bool:
+    """True when the text is the start of a known question that has not yet been completed."""
+    stripped = text.strip()
+    for _attempt in range(3):
+        shorter = _NUMBERING.sub("", stripped, count=1)
+        if shorter == stripped:
+            break
+        stripped = shorter
+    opening = _letters(stripped)
+    if not opening:
+        return False
+    return any(key.startswith(opening) and key != opening for key, _question, _fields, _printed in _KNOWN)
+
+
+def opens_question(text: str) -> bool:
+    return _question(text) is not None
 
 
 def _is_blank(text: str) -> bool:

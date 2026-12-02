@@ -67,11 +67,13 @@ def seed(root: Path) -> list[tuple[str, str, str]]:
         PolicyType.EAR,
         list(compressors.documents) + [("site_inspection.pdf", "RISK_INSPECTION", build_pdf([INSPECTION]))],
     )
+    store.set_details(case_id, {"project_name": "Air compressor station", "broker": "Fictional Brokers", "received_on": "2026-11-02", "assigned_reviewer": "A. Underwriter"})
     store.set_manual(case_id, {"tariff_risk_code": "010102", "location_in_india": "YES", "earthquake_occupancy": "INDUSTRIAL"})
     made.append((case_id, "EAR air compressor station, with an inspection report", store.run_underwriting(case_id).status))
 
     tower = _submission("residential tower")
     case_id = _open(store, PolicyType.CAR, tower.documents)
+    store.set_details(case_id, {"project_name": "Harmu residential tower", "broker": "Fictional Brokers", "received_on": "2026-11-03", "assigned_reviewer": "Demo Underwriter"})
     store.set_manual(
         case_id,
         {
@@ -88,15 +90,18 @@ def seed(root: Path) -> list[tuple[str, str, str]]:
 
     transformers = _submission("transformers")
     case_id = _open(store, PolicyType.EAR, transformers.documents)
+    store.set_details(case_id, {"project_name": "220 kV substation transformers", "received_on": "2026-11-05", "assigned_reviewer": "A. Underwriter"})
     store.set_manual(case_id, {"tariff_risk_code": "180905", "location_in_india": "YES"})
     made.append((case_id, "EAR transformers, two documents disagree on the sum insured", store.run_underwriting(case_id).status))
 
     case_id = _open(store, PolicyType.CAR, [("contract.pdf", "CONTRACT", build_pdf([TUNNEL]))])
+    store.set_details(case_id, {"project_name": "River crossing tunnel", "broker": "Fictional Brokers", "received_on": "2026-11-06", "assigned_reviewer": "B. Senior Underwriter"})
     store.set_manual(case_id, {"tariff_risk_code": "CAR-059", "location_in_india": "YES", "excess_multiple": "1"})
     made.append((case_id, "CAR tunnel below water, above the sample treaty capacity", store.run_underwriting(case_id).status))
 
     letter = _submission("request letter only")
     case_id = _open(store, PolicyType.EAR, letter.documents)
+    store.set_details(case_id, {"project_name": "Captive gas turbine plant", "received_on": "2026-11-09"})
     made.append((case_id, "EAR request letter only, facts in prose", store.run_underwriting(case_id).status))
     return made
 
@@ -110,7 +115,7 @@ def main() -> None:
     for case_id, what, status in seed(root):
         print(f"{case_id[:8]}  {status:28}  {what}")
     print("\nStart the application with: python3 -m underwriting")
-    print("Open a case and choose Run underwriting to see its summary.")
+    print("Then open http://127.0.0.1:8765 in a browser.")
 
 
 if __name__ == "__main__":

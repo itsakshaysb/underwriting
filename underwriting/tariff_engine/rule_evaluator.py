@@ -62,6 +62,16 @@ def evaluate_rule(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
         return _schedule_rate(rule, inputs)
     if rule.calculation_method == "rate_on_limit":
         return _rate_on_limit(rule, inputs)
+    if rule.calculation_method == "earthquake_excess_discount":
+        return _earthquake_excess_discount(rule, inputs)
+    if rule.calculation_method == "loading_on_basic_premium":
+        return _loading_on_basic(rule, inputs)
+    if rule.calculation_method == "share_of_rule_premium":
+        return evaluate_share(rule, inputs, None)
+    if rule.calculation_method == "per_mille_on_value":
+        return _per_mille_on_value(rule, inputs)
+    if rule.calculation_method == "aog_excess":
+        return _aog_excess(rule, inputs)
     return _recorded(rule, inputs)
 
 
@@ -95,8 +105,22 @@ def _recorded(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     )
 
 
+_OPTIONAL_ZONES = ("I", "II")
+
+
 def _earthquake(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     rates = rule.rate_or_factor or {}
+    zone = (inputs.earthquake_zone or "").strip().upper()
+    if inputs.earthquake_cover is False and zone in _OPTIONAL_ZONES:
+        return _base(
+            rule,
+            "NOT_APPLICABLE",
+            "earthquake cover is not asked for",
+            inputs={"earthquake_cover": "NO", "earthquake_zone": zone},
+            warnings=(
+                f"the tariff makes earthquake cover optional in Zones I and II (section 9); it was not asked for, so no earthquake premium is charged for this Zone {zone} risk",
+            ),
+        )
     found = earthquake_premium(
         inputs.earthquake_zone,
         inputs.sum_insured,
@@ -111,6 +135,10 @@ def _earthquake(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     outcome = _from_calc(rule, found, premium=True)
     if found["status"] == "SUCCESS":
         outcome.warnings = tuple(rule.exceptions) + tuple(found.get("notes", ())) + outcome.warnings
+        if inputs.earthquake_cover is False:
+            outcome.warnings += (
+                f"earthquake cover was marked as not asked for, and the tariff makes it optional only in Zones I and II; this Zone {zone} risk is rated as before",
+            )
     return outcome
 
 
@@ -889,7 +917,8 @@ def _schedule_excess(item) -> str:
     if "as_printed" in excess:
         return f"as printed in the schedule: {excess['as_printed']}"
     names = [name for name in excess if name != "currency"]
-    parts = ", ".join(f"{name.replace('_', ' ')} minimum {excess[name]}" for name in names)
+    shown = {"aog_major_perils_collapse": "Acts of God, major perils and collapse"}
+    parts = ", ".join(f"{shown.get(name, name.replace('_', ' '))} minimum {excess[name]}" for name in names)
     return f"5% of the claim amount, {parts}"
 
 
@@ -935,3 +964,216 @@ def _rate_on_limit(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
     )
     _at_basic_rate(inputs, limit.amount, outcome, factor)
     return outcome
+
+
+def _earthquake_excess_discount(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    """The discount on the earthquake premium alone for a higher earthquake excess."""
+    multiple = inputs.earthquake_excess_multiple
+    if multiple is None:
+        return _base(rule, "NOT_APPLICABLE", "no higher earthquake excess was entered")
+    if inputs.sum_insured is not None and inputs.sum_insured.currency == "INR":
+        if inputs.sum_insured.amount > D((rule.limits or {})["maximum_sum_insured_inr"]):
+            return _base(
+                rule,
+                "NOT_APPLICABLE",
+                "not calculated",
+                review_reasons=(
+                    "sum insured is above Rs 100 crore, where the large-project annex states the order of discounts",
+                ),
+            )
+    zone = (inputs.earthquake_zone or "").strip().upper()
+    allowed = tuple((rule.limits or {}).get("zones") or ())
+    if allowed and zone and zone not in allowed:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            inputs={"earthquake_zone": zone},
+            review_reasons=(
+                f"the {rule.policy_type} clause grants this discount for risks in Zones {' and '.join(allowed)}; it does not say whether it applies to the Zone {zone} rate the workbook now charges",
+            ),
+        )
+    if multiple <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=("an excess multiple must be greater than zero",))
+    percent = _excess_discount(multiple, (rule.discounts_or_loadings or {})["steps"])
+    if percent is None:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            inputs={"earthquake_excess_multiple": text(multiple)},
+            review_reasons=("the multiple is not one of the stated steps, and the tariff does not allow interpolation",),
+        )
+    return _base(
+        rule,
+        "SUCCESS",
+        "discount_percent from the stated multiple, taken off the earthquake premium alone",
+        inputs={"earthquake_excess_multiple": text(multiple), "discount_percent": text(percent)},
+        rate=text(percent),
+        rate_unit="percent_discount",
+    )
+
+
+def _loading_on_basic(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    """A loading on the basic rate for a cover the tariff extends by an extra premium."""
+    rates = rule.rate_or_factor or {}
+    selected = getattr(inputs, rates["selected_input"])
+    if selected is not True:
+        return _base(rule, "NOT_APPLICABLE", "the cover is not asked for", inputs={rates["selected_input"]: "NO" if selected is False else "not entered"})
+    if inputs.sum_insured is None or inputs.basic_rate_per_mille is None:
+        missing = [name for name, value in (("sum_insured", inputs.sum_insured), ("basic_rate", inputs.basic_rate_per_mille)) if value is None]
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=tuple(missing))
+    if inputs.sum_insured.currency != "INR":
+        return _base(rule, "NEEDS_REVIEW", "not calculated", review_reasons=("the sum insured is not in INR and no exchange rate is given",))
+    if inputs.sum_insured.amount > _LARGE_PROJECT:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            review_reasons=(
+                "the loading is stated on the rate worked out under the tariff; above Rs 100 crore the annex sets the rate and does not mention this loading",
+            ),
+        )
+    percent = D(rates["loading_percent"])
+    rate = inputs.basic_rate_per_mille * percent / Decimal(100)
+    premium = inputs.sum_insured.amount * rate / PER_MILLE
+    return _base(
+        rule,
+        "SUCCESS",
+        f"additional premium = sum insured × basic rate × {text(percent)}% / 1000",
+        inputs={
+            "sum_insured": text(inputs.sum_insured.amount),
+            "basic_rate_per_mille": text(inputs.basic_rate_per_mille),
+            "loading_percent": text(percent),
+        },
+        rate=text(rate),
+        rate_unit="per_mille",
+        premium=text(premium),
+        currency="INR",
+        excess=rates.get("excess_text"),
+        rounding=ROUNDING,
+        warnings=(_basic_rate_note(inputs),),
+    )
+
+
+def evaluate_share(rule: Rule, inputs: EvaluationInputs, referenced: RuleOutcome | None) -> RuleOutcome:
+    """A premium stated as a share of the premium of another rule, such as cross liability on third-party cover."""
+    rates = rule.rate_or_factor or {}
+    selected = getattr(inputs, rates["selected_input"])
+    if selected is not True:
+        return _base(rule, "NOT_APPLICABLE", "the cover is not asked for", inputs={rates["selected_input"]: "NO" if selected is False else "not entered"})
+    if referenced is None or referenced.status != "SUCCESS" or referenced.premium is None:
+        return _base(
+            rule,
+            "MISSING_INPUT",
+            "not calculated",
+            missing_inputs=(f"premium of {rates['of_rule']}",),
+            review_reasons=(f"this premium is a share of the {rates['of_rule']} premium, which was not rated",),
+        )
+    share = D(rates["share_percent"])
+    premium = D(referenced.premium) * share / Decimal(100)
+    return _base(
+        rule,
+        "SUCCESS",
+        f"premium = {text(share)}% of the {rates['of_rule']} premium",
+        inputs={f"{rates['of_rule']}_premium": referenced.premium, "share_percent": text(share)},
+        rate=text(share),
+        rate_unit="percent_of_premium",
+        premium=text(premium),
+        currency=referenced.currency or "INR",
+        rounding=ROUNDING,
+    )
+
+
+def _per_mille_on_value(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    """A rate per mille on the value of one item, with a percentage excess subject to a minimum."""
+    rates = rule.rate_or_factor or {}
+    value = getattr(inputs, rates["value_input"])
+    name = rates["value_name"]
+    if value is None:
+        return _base(rule, "NOT_APPLICABLE", f"no {name.replace('_', ' ')} was entered")
+    if value.currency != "INR":
+        return _base(rule, "NEEDS_REVIEW", "not calculated", review_reasons=("the value is not in INR and the tariff states amounts in rupees",))
+    if value.amount <= 0:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=(f"{name} must be greater than zero",))
+    rate = D(rates["rate_per_mille"])
+    premium = value.amount * rate / PER_MILLE
+    percent = D(rates["excess_percent"])
+    minimum = D(rates["excess_minimum_inr"])
+    raw = value.amount * percent / Decimal(100)
+    excess = raw if raw > minimum else minimum
+    return _base(
+        rule,
+        "SUCCESS",
+        f"premium = {name} × {text(rate)} / 1000; excess = max({text(percent)}% of {name}, Rs {text(minimum)})",
+        inputs={name: text(value.amount), "rate_per_mille": text(rate)},
+        rate=text(rate),
+        rate_unit="per_mille",
+        premium=text(premium),
+        currency="INR",
+        excess=f"Rs {text(excess)}, over and above the policy excess",
+        rounding=ROUNDING,
+        intermediates={"percent_of_value": text(raw), "minimum": text(minimum)},
+    )
+
+
+def _aog_excess(rule: Rule, inputs: EvaluationInputs) -> RuleOutcome:
+    """The minimum excess for claims from Acts of God perils, from the schedule row and the zone."""
+    if inputs.tariff_risk_code is None:
+        return _base(rule, "MISSING_INPUT", "not calculated", missing_inputs=("tariff_risk_code",))
+    item, problem = find_item(rule.policy_type, inputs.tariff_risk_code)
+    if item is None:
+        return _base(rule, "INVALID_INPUT", "not calculated", review_reasons=(problem or "schedule row not found",))
+    excess = item.excess or {}
+    rates = rule.rate_or_factor or {}
+    key = rates["schedule_column"]
+    if key not in excess:
+        return _base(
+            rule,
+            "NEEDS_REVIEW",
+            "not calculated",
+            inputs={"schedule_row": item.label},
+            review_reasons=(f"the schedule row does not print the excess as an amount: {excess.get('as_printed', 'nothing printed')}",),
+        )
+    column = D(excess[key])
+    shown = {"schedule_row": item.label, "schedule_minimum": text(column)}
+    if rule.policy_type == "EAR":
+        cap = D(rates["upper_limit_inr"])
+        if column > cap:
+            return _base(
+                rule,
+                "NEEDS_REVIEW",
+                "not calculated",
+                inputs=shown,
+                review_reasons=("the testing period excess is above the stated upper limit, and the clause does not say which bound prevails",),
+            )
+        return _base(
+            rule,
+            "SUCCESS",
+            "10% of the claim amount, minimum the testing period excess, upper limit Rs 5 crore",
+            inputs=shown,
+            excess=f"10% of the claim amount, minimum Rs {text(column)}, upper limit Rs {text(cap)}",
+            currency="INR",
+        )
+    zone = (inputs.earthquake_zone or "").strip().upper()
+    if not zone:
+        return _base(rule, "MISSING_INPUT", "not calculated", inputs=shown, missing_inputs=("earthquake_zone",))
+    zone_minimum = (rates.get("zone_minimums_inr") or {}).get(zone)
+    if zone_minimum is None:
+        minimum = column
+        basis = f"Zone {zone}: the schedule's column 7 excess"
+    elif inputs.earthquake_cover is False:
+        minimum = column
+        basis = f"Zone {zone} without earthquake cover: the schedule's column 7 excess for Acts of God perils other than earthquake"
+    else:
+        floor = D(zone_minimum)
+        minimum = floor if floor > column else column
+        basis = f"Zone {zone}: the higher of Rs {text(floor)} and the schedule's column 7 excess of Rs {text(column)}"
+    return _base(
+        rule,
+        "SUCCESS",
+        basis,
+        inputs={**shown, "earthquake_zone": zone},
+        excess=f"5% of the claim amount, minimum Rs {text(minimum)} per claim, for Acts of God perils and collapse",
+        currency="INR",
+    )

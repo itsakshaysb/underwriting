@@ -1,5 +1,7 @@
 import html
 
+from underwriting.ui import badge
+
 from underwriting.chair.summary import DECISION_NOTE, UnderwritingSummary
 
 
@@ -11,7 +13,7 @@ def summary_html(summary: UnderwritingSummary | None) -> str:
     classification = summary.classification
     share = classification.civil_works_share_percent
     return f"""<section id="summary">
-<p>Summary status <span id="summary-status">{_e(summary.status)}</span></p>
+<p>Summary status {badge(summary.status, "summary-status")}</p>
 <p id="summary-decision-note">{_e(DECISION_NOTE)}</p>
 <p>Generated <span id="summary-generated">{_e(summary.generated_at.isoformat(timespec="seconds"))}</span>.
 <a id="summary-json" href="/cases/{_e(summary.case_id)}/summary.json">Download as JSON</a></p>
@@ -20,18 +22,20 @@ def summary_html(summary: UnderwritingSummary | None) -> str:
 <h3>Policy type</h3>
 <p>Selected <span id="classification-selected">{_e(classification.selected)}</span>,
 tariff indication <span id="classification-indicated">{_e(classification.indicated)}</span>,
-<span id="classification-status">{_e(classification.status)}</span>{f", civil works {_e(share)}% of contract value" if share else ""}.</p>
+{badge(classification.status, "classification-status")}{f", civil works {_e(share)}% of contract value" if share else ""}.</p>
 {_list("classification-reasons", classification.reasons)}
 <h3>Earthquake zone</h3>
 <p>Zone <span id="zone-value">{_e(summary.zone.zone or "not established")}</span>
-(<span id="zone-status">{_e(summary.zone.status)}</span>): <span id="zone-detail">{_e(summary.zone.detail)}</span></p>
+{badge(summary.zone.status, "zone-status")}: <span id="zone-detail">{_e(summary.zone.detail)}</span></p>
 <h3>Exposures</h3>
 {_exposures(summary)}
 <h3>Indicative tariff premium</h3>
-<p>Rating basis <span id="premium-regime">{_e(premium.regime)}</span>.
+<p>Rating basis {badge(premium.regime, "premium-regime")}.
 Total <span id="premium-total">{_e(total)}</span>.</p>
 <p id="premium-statement">{_e(premium.statement)}</p>
 {_premium_lines(summary)}
+<h4>Excesses</h4>
+{_excesses(summary)}
 <h4>Needs attention</h4>
 {_list("premium-attention", premium.attention)}
 <h3>Add-ons</h3>
@@ -49,7 +53,7 @@ Total <span id="premium-total">{_e(total)}</span>.</p>
 <h3>Guidance retrieved</h3>
 {_guidance(summary)}
 <h3>Referral reasons</h3>
-<p>Referral <span id="referral-status">{_e(summary.referral.status)}</span></p>
+<p>Referral {badge(summary.referral.status, "referral-status")}</p>
 {_referral(summary)}
 <h3>Language-model commentary</h3>
 {_commentary(summary)}
@@ -82,6 +86,16 @@ def _premium_lines(summary: UnderwritingSummary) -> str:
         '<table id="premium-lines"><tr><th>Line</th><th>Rule status</th><th>Premium (INR)</th>'
         f"<th>After higher-excess discount</th><th>In total</th><th>Basis</th></tr>{rows}</table>"
     )
+
+
+def _excesses(summary: UnderwritingSummary) -> str:
+    rows = "".join(
+        f'<tr class="excess-line"><td>{_e(label)}</td><td>{_e(excess)}</td><td>{_e(rule_id)}</td></tr>'
+        for label, excess, rule_id in summary.premium.excesses
+    )
+    if not rows:
+        return '<p id="excesses">No excess was established. The rate schedule row is needed for most of them.</p>'
+    return f'<table id="excesses"><tr><th>Applies to</th><th>Excess</th><th>Rule</th></tr>{rows}</table>'
 
 
 def _addons(summary: UnderwritingSummary) -> str:
@@ -120,7 +134,7 @@ def _company(summary: UnderwritingSummary) -> str:
     if company is None:
         return '<p id="company-rules">No company rules are loaded.</p>'
     sample = (
-        '<p id="company-sample-notice"><strong>Fictional sample.</strong> These limits are invented for '
+        '<p class="notice" id="company-sample-notice"><strong>Fictional sample.</strong> These limits are invented for '
         "demonstration. Replace them with your company's own.</p>"
         if company.fictional
         else ""

@@ -7,20 +7,37 @@ from underwriting.addon_engine.engine import AddOnResult
 from underwriting.tariff_engine.decimals import CRORE, PER_MILLE
 from underwriting.tariff_engine.models import EvaluationInputs, RuleOutcome, TariffRun
 
+# (rule, label, which discount applies to the line, hide the line when the cover is not asked for)
+# "basic": the higher-excess discount, which the tariff allows on the basic rate and on the additional covers
+#          charged at it. "earthquake": the discount for a higher earthquake excess, on the earthquake premium alone.
 _STANDARD = (
-    ("{p}_basic_rate_schedule", "Basic premium", True),
-    ("{p}_escalation_chargeable_base", "Escalation", True),
-    ("{eq}", "Earthquake (fire and shock)", False),
-    ("{p}_debris_removal", "Debris removal", True),
-    ("{p}_tpl_limit", "Third-party liability", True),
-    ("{p}_surrounding_property", "Surrounding property", True),
-    ("{p}_air_freight", "Air freight", False),
-    ("{p}_additional_customs_duty", "Additional customs duty", False),
+    ("{p}_basic_rate_schedule", "Basic premium", "basic", False),
+    ("{p}_escalation_chargeable_base", "Escalation", "basic", False),
+    ("{eq}", "Earthquake (fire and shock)", "earthquake", False),
+    ("{p}_debris_removal", "Debris removal", "basic", False),
+    ("{p}_tpl_limit", "Third-party liability", "basic", False),
+    ("ear_cross_liability", "Cross liability (50% of the third-party premium)", "basic", True),
+    ("{p}_surrounding_property", "Surrounding property", "basic", False),
+    ("{p}_express_freight", "Express freight, overtime and holiday wages", "basic", False),
+    ("car_glass_breakage", "Breakage of glass (25% loading)", None, True),
+    ("ear_catalyst_hot_testing", "Catalyst during hot testing", None, True),
+    ("{p}_air_freight", "Air freight", None, False),
+    ("{p}_additional_customs_duty", "Additional customs duty", None, False),
 )
 _LARGE = (
-    ("{p}_large_project_net_rate", "Net rate premium (large-project annex)", False),
-    ("{eq}", "Earthquake (fire and shock)", False),
+    ("{p}_large_project_net_rate", "Net rate premium (large-project annex)", None, False),
+    ("{eq}", "Earthquake (fire and shock)", "earthquake", False),
 )
+_EXCESS_LABELS = {
+    "basic_rate": "Claims under the rate schedule row",
+    "excess": "Acts of God perils",
+    "storage": "Storage",
+    "air_freight": "Air freight",
+    "customs_duty": "Additional customs duty",
+    "fire_protection": "Fire and explosion at an unprotected site",
+    "glass_breakage": "Glass items",
+    "catalyst": "Catalyst during hot testing",
+}
 _EARTHQUAKE = {"CAR": "car_earthquake_additional_rate", "EAR": "ear_earthquake_additional_premium"}
 _BLOCKING = {"NEEDS_REVIEW", "INVALID_INPUT", "INELIGIBLE", "SOURCE_UNCLEAR", "NOT_IMPLEMENTED"}
 
@@ -57,9 +74,13 @@ class PremiumSummary:
     basic_premium_rated: bool
     attention: tuple[str, ...]
     statement: str
+    excesses: tuple[tuple[str, str, str], ...] = ()
+    earthquake_discount_percent: str | None = None
 
     def as_dict(self) -> dict:
         return {
+            "excesses": [{"applies_to": label, "excess": excess, "rule_id": rule_id} for label, excess, rule_id in self.excesses],
+            "earthquake_excess_discount_percent": self.earthquake_discount_percent,
             "regime": self.regime,
             "lines": [line.as_dict() for line in self.lines],
             "higher_excess_discount_percent": self.discount_percent,
@@ -86,16 +107,20 @@ def summarise_premium(run: TariffRun, inputs: EvaluationInputs, addons: AddOnRes
         )
     plan = _STANDARD if regime == "STANDARD" else _LARGE
     discount = _discount(by_id.get(f"{prefix}_higher_excess_discount")) if regime == "STANDARD" else None
+    earthquake_discount = _discount(by_id.get(f"{prefix}_earthquake_excess_discount"))
+    discounts = {"basic": discount, "earthquake": earthquake_discount}
     lines: list[PremiumLine] = []
     attention: list[str] = []
     total = Decimal(0)
     core_rated = False
-    for position, (template, label, at_basic_rate) in enumerate(plan):
+    for position, (template, label, discount_kind, optional) in enumerate(plan):
         rule_id = template.format(p=prefix, eq=_EARTHQUAKE[policy])
         outcome = by_id.get(rule_id)
         if outcome is None:
             continue
-        line = _line(outcome, label, discount if at_basic_rate else None)
+        if optional and outcome.status == "NOT_APPLICABLE":
+            continue
+        line = _line(outcome, label, discounts.get(discount_kind) if discount_kind else None)
         lines.append(line)
         if line.included:
             total += Decimal(line.after_discount or line.premium or "0")
@@ -132,6 +157,8 @@ def summarise_premium(run: TariffRun, inputs: EvaluationInputs, addons: AddOnRes
     else:
         statement = "The basic premium was not rated, so no total is given."
     return PremiumSummary(
+        excesses=excess_lines(run),
+        earthquake_discount_percent=text(earthquake_discount) if earthquake_discount is not None else None,
         regime=regime,
         lines=tuple(lines),
         discount_percent=text(discount) if discount is not None else None,
@@ -147,6 +174,18 @@ def text(value: Decimal) -> str:
     """An exact amount without trailing zeros."""
     shown = format(value.normalize(), "f")
     return shown if shown != "-0" else "0"
+
+
+def excess_lines(run: TariffRun) -> tuple[tuple[str, str, str], ...]:
+    """The excesses the tariff rules established for the case, each with the rule that states it."""
+    found = []
+    for outcome in run.results:
+        if outcome.status != "SUCCESS" or not outcome.excess:
+            continue
+        label = _EXCESS_LABELS.get(outcome.topic, outcome.topic.replace("_", " ").capitalize())
+        excess = f"Rs {outcome.excess} each claim" if outcome.excess.replace(".", "", 1).isdigit() else outcome.excess
+        found.append((label, excess, outcome.rule_id))
+    return tuple(found)
 
 
 def _regime(inputs: EvaluationInputs) -> str:

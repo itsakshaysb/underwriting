@@ -28,14 +28,14 @@ def test_nothing_is_misread_across_the_realistic_submissions():
     counts = tally(results)
     problems = [result for result in results if result.outcome not in (CORRECT, UNREAD)]
     assert problems == []
-    # 65 facts read correctly, or correctly kept as a conflict, a flag, or an empty field.
-    assert counts[CORRECT] == 65
+    # 97 facts read correctly, or correctly kept as a conflict, a flag, or an empty field.
+    assert counts[CORRECT] == 97
     # The request letter states 8 facts in running prose. They are not read; a person enters them.
     assert counts[UNREAD] == 8
 
 
 def test_filled_tariff_forms_are_read_in_full():
-    for fragment in ("residential tower", "air compressor station", "road project", "transformers"):
+    for fragment in ("residential tower", "air compressor station", "road project", "transformers", "saved as PDF"):
         results = evaluate(by_name(fragment))
         assert results
         assert all(result.outcome == CORRECT for result in results), fragment
@@ -150,3 +150,28 @@ def test_a_filled_form_and_a_few_entered_values_give_a_rated_case(tmp_path: Path
     assert summary.zone.zone == "IV"
     assert summary.zone.origin == "pincode list"
     assert summary.missing_information == ()
+
+
+def test_a_form_saved_as_pdf_gives_the_same_facts_as_the_word_form(tmp_path: Path):
+    for word, pdf in (
+        ("residential tower: tariff proposal form (Word)", "residential tower: the tariff proposal form saved as PDF"),
+        ("air compressor station: tariff proposal form (Word)", "air compressor station: the tariff proposal form saved as PDF"),
+    ):
+        _store, _id, from_word = analyse(by_name(word), tmp_path / "word" / word[:6])
+        _store, _id, from_pdf = analyse(by_name(pdf), tmp_path / "pdf" / pdf[:6])
+        for name in by_name(pdf).expected:
+            assert getattr(from_pdf.risk, name).value == getattr(from_word.risk, name).value, (pdf, name)
+        sample = from_pdf.risk.contract_value if word.startswith("residential") else from_pdf.risk.erected_value
+        evidence = sample.evidence[0]
+        assert evidence.page is not None
+        assert evidence.cell.startswith(f"page {evidence.page},")
+        assert "tariff proposal form" in evidence.section
+
+
+def test_an_ordinary_pdf_is_not_read_as_a_form():
+    from samples import build_pdf
+    from underwriting.document_intelligence.pdf_parser import parse_pdf
+
+    text = "Proposal for insurance\nThe insured is a contractor.\nContract Price is agreed.\nLocation of Contract site is Pune."
+    parsed = parse_pdf(build_pdf([text]))
+    assert parsed.tables == ()

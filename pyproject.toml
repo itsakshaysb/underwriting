@@ -10,7 +10,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+# The tests use stand-in replies, never the API, but the client code needs the package to import.
+dev = ["pytest>=8", "anthropic"]
 llm = ["anthropic"]
 
 [tool.setuptools.packages.find]

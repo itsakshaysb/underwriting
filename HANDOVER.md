@@ -2,13 +2,13 @@
 
 This file is for whoever works on the project next, person or coding assistant. It says what was built, where each piece lives, the rules the code keeps, and what is still open. Read `AGENTS.md` for the project rules and `README.md` for how to run it.
 
-Last updated: 12 November 2026.
+Last updated: 23 November 2026.
 
 ## Where the project stands
 
 The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The one language-model step is optional, off by default, and cannot change a result.
 
-All 172 tests pass. `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
+All 209 tests pass, and all 16 planned scenarios pass (`python3 scripts/run_scenarios.py`). `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
 
 ```bash
 python3 -m pip install -e ".[dev]"
@@ -80,6 +80,24 @@ The project owner asked for retrieval because every insurer has its own guidelin
 - `privacy/masking.py` replaces names and contact details with placeholders before anything is sent.
 - `scripts/seed_demo.py` fills `data/` with five fictional cases.
 
+### 7. Finishing the build
+
+- Security: cross-site and oversized requests refused, protective headers on every page.
+- Tariff provisions the source states plainly: the earthquake excess discount and opt-out, breakage of glass, cross liability, express freight, catalyst during hot testing, the excess for Acts of God perils, and three more annex tiers. Each rule quotes its clause.
+- Proposal forms saved as PDF, read from the page layout (`document_intelligence/pdf_layout.py`).
+- Company documents in Word and PDF; case details (project, broker, date received, reviewer).
+- The sixteen scenarios of the project plan (`tests/scenarios.py`), each with a hand-worked expected result.
+- A cleaner interface (`ui.py`): status badges, print layout. No scripts.
+- The executive deck regenerated to describe what is built.
+
+### 8. The restyle from Cursor, merged
+
+- Cursor's Apple-style look is now the one style sheet in `ui.py`, and every page goes through `ui.page()`. It is light only.
+- Fixed from a browser check: sideways scrolling, a missing `lang`, an h1 that said only "EAR", no way to move around the long case page (now a sticky section bar), and links under 24px.
+- `UX_UI_REQUIREMENTS.md` holds the rules for the pages, the ids the tests read, the design in place, and the next improvements. `scripts/audit_pages.js` checks the pages in a browser at 1440px and 1280px. The pages are for desktop screens only; phones are not a target.
+- After a restart, a case's analysis and summary are worked out again from the saved documents and entered values (`CaseStore._restore`). The history says what had been run. If the result differs from the saved one, the dashboard is updated and the history records it.
+- Errors are pages with a link back.
+
 ## Map of the code
 
 ```text
@@ -88,9 +106,11 @@ underwriting/
 ├── store.py                   CaseStore: cases, documents, entered values, saved to data/cases.json
 ├── models.py                  Case, Document, PolicyType, CaseStatus, DocumentType
 ├── manual_inputs.py           The fields a person may enter, their checks, how they apply to tariff inputs
+├── ui.py                      Page shell page(), style sheet, top bar, section bar, status badges, Indian grouping of amounts
 ├── document_intelligence/     Parsers, label-based extraction, facts with evidence, conflict handling
 │   ├── extractor.py           LABELS (label → field) and the merge rules
 │   ├── proposal_form.py       Reads the proposal forms printed in the tariffs, question by question
+│   ├── pdf_layout.py          Rebuilds a proposal form saved as PDF from the page layout text
 │   ├── values.py              Typed values and their parsers
 │   └── models.py              FIELD_LABELS, StructuredRisk, Fact, Evidence
 ├── tariff_engine/
@@ -138,6 +158,9 @@ tests/                         One file per area; test_knowledge.py locks derive
 tests/realistic.py             Fictional submissions on the tariff's own proposal forms, with known answers
 scripts/evaluate_extraction.py Prints what the reader gets right, flags, and leaves unread on those submissions
 scripts/seed_demo.py           Fills data/ with five fictional demonstration cases
+scripts/run_scenarios.py       Runs the sixteen planned scenarios and prints a table
+tests/scenarios.py             The sixteen scenarios, each with its hand-worked expected result
+tests/fixtures/                Two proposal forms saved as PDF, made from the Word forms with LibreOffice
 ```
 
 The entry point for a full run is `CaseStore.run_underwriting(case_id)` in `store.py`, which calls `build_summary()` in `chair/summary.py`. Read that function first; it shows the order of the stages in about thirty lines.
@@ -171,6 +194,8 @@ These come from `AGENTS.md`. Please keep them when changing anything.
 **Add a tariff rule.** Add an object to `rules/car.json` or `rules/ear.json` with an excerpt copied from the tariff. If it needs new arithmetic, add a method name to `_METHODS` in `rule_loader.py` and a function in `rule_evaluator.py`. Run `scripts/build_knowledge.py` to fill in the page. `test_rule_excerpts_occur_in_the_tariff_files` checks the excerpt is really in the source.
 
 **Add a premium line to the summary.** Add it to `_STANDARD` or `_LARGE` in `chair/premium.py`.
+
+**Change how a page looks.** Read `UX_UI_REQUIREMENTS.md`. Change `STYLE` in `ui.py` rather than the markup where you can, keep every element id with its text, then run the tests and `node scripts/audit_pages.js`.
 
 **Change an add-on position or fix the pincode sheet.** Edit the workbook in `master-files/`, run `scripts/build_knowledge.py`, and run the tests.
 
@@ -214,7 +239,7 @@ Not built:
 1. Annex extra rates for covers whose group depends on something the case does not hold: surrounding property (with or without FLEXA), automatic reinstatement, expediting cost. They are listed for a person. The tiers that a limit settles are in `addon_engine.engine.TIERS`.
 2. Rates the tariff states without the amount they apply to: storage at fabricator's premises, maintenance cover, extension-period rates, dismantling, second-hand testing.
 3. Earthquake first-loss cover, and the earthquake higher-excess discount.
-4. Reading a proposal form saved as PDF. The table is lost in the PDF text.
+4. Reading a scanned PDF. OCR is not used. A proposal form saved as PDF is read when its text keeps its columns.
 5. OCR for scanned PDFs.
 6. Sign-in, more than one user, or a database. Cases are one JSON file.
 7. A per-case override of an add-on reference position.

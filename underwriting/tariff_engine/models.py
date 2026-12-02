@@ -89,6 +89,15 @@ class EvaluationInputs:
     testing_unit: str | None = None
     earthquake_zone: str | None = None
     earthquake_occupancy: str | None = None
+    earthquake_cover: bool | None = None
+    earthquake_excess_multiple: Decimal | None = None
+    glass_breakage: bool | None = None
+    cross_liability: bool | None = None
+    expediting_limit: MoneyAmount | None = None
+    catalyst_value: MoneyAmount | None = None
+    surrounding_flexa: bool | None = None
+    reinstatement_percent: Decimal | None = None
+    expediting_claim_percent: Decimal | None = None
     escalation_percent: Decimal | None = None
     escalation_amount: MoneyAmount | None = None
     claim_amount: MoneyAmount | None = None

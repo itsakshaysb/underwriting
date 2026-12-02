@@ -183,3 +183,40 @@ def test_case_page_marks_the_sample_and_cites_each_clause(tmp_path: Path):
     assert "<td>UWG-6.4</td>" in page
     assert "confidential, fictional sample" in page
     assert "does not interpret them" in page
+
+
+def test_company_documents_in_word_and_pdf_split_into_clauses(tmp_path: Path, monkeypatch):
+    from samples import build_pdf, document_bytes
+
+    def fill(document) -> None:
+        document.add_heading("Marine Cargo Appetite", level=0)
+        document.add_heading("1. Projects", level=1)
+        document.add_heading("1.1 Ports", level=2)
+        document.add_paragraph("Port projects within 500 metres of the sea are referred to the Senior Underwriter.")
+        document.add_heading("1.2 Jetties", level=2)
+        document.add_paragraph("Jetty construction is referred to the Head of Engineering Underwriting.")
+
+    folder = tmp_path / "company"
+    folder.mkdir()
+    (folder / "appetite.docx").write_bytes(document_bytes(fill))
+    (folder / "limits.pdf").write_bytes(
+        build_pdf(["2. Limits\n2.1 Capacity\nThe net retention is Rs 40 crore any one risk.\n2.2 Period\nUp to 60 months."])
+    )
+    (folder / "notes.pdf").write_bytes(build_pdf(["Treaty note without numbered headings."]))
+    (folder / "catalog.json").write_text(
+        json.dumps({"appetite.docx": {"prefix": "APP", "kind": "GUIDELINE", "confidential": "no", "policy": "CAR"}}),
+        encoding="utf-8",
+    )
+    clauses = {clause.clause_id: clause for clause in load_company(folder)}
+    assert clauses["APP-1.1"].text.startswith("Port projects within 500 metres")
+    assert clauses["APP-1.2"].section.endswith("1 Projects > 1.2 Jetties")
+    assert clauses["APP-1.1"].policy == "CAR" and clauses["APP-1.1"].confidential is False
+    limits = [clause for clause in clauses.values() if clause.source == "limits.pdf"]
+    assert {clause.section.split(" > ")[-1] for clause in limits} == {"2.1 Capacity", "2.2 Period"}
+    # Not listed in the catalogue, so treated as confidential.
+    assert all(clause.confidential for clause in limits)
+    notes = [clause for clause in clauses.values() if clause.source == "notes.pdf"]
+    assert len(notes) == 1 and notes[0].section == "Page 1"
+    monkeypatch.setenv("UNDERWRITING_COMPANY_KNOWLEDGE", str(folder))
+    hits = Index(corpus()).search("port projects sea", "CAR", COMPANY, 2)
+    assert hits[0].clause.clause_id == "APP-1.1"

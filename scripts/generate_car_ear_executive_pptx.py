@@ -8,8 +8,9 @@ from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE, MSO_CONNECTOR
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
-OUT_PATH = "/workspace/CAR_EAR_Underwriting_Executive_Overview.pptx"
-PDF_PATH = "/workspace/CAR_EAR_Underwriting_Executive_Overview.pdf"
+_ROOT = Path(__file__).resolve().parent.parent
+OUT_PATH = str(_ROOT / "CAR_EAR_Underwriting_Executive_Overview.pptx")
+PDF_PATH = str(_ROOT / "CAR_EAR_Underwriting_Executive_Overview.pdf")
 
 NAVY = RGBColor(0x1B, 0x2A, 0x4A)
 TEAL = RGBColor(0x3D, 0x7A, 0x7A)
@@ -115,47 +116,44 @@ def slide1(prs: Presentation) -> None:
         (
             "1",
             "Submission\nIntake",
-            "Underwriter opens a case and selects CAR or EAR. Upload PDF, DOCX, or XLSX with a document type "
-            "(RFQ, proposal, BOQ, schedule, contract, equipment list, engineering or risk inspection). "
-            "Legacy DOC is stored; parsing is not applied.",
+            "Underwriter opens a case and selects CAR or EAR. Upload PDF, DOCX, XLSX, or legacy DOC, several at "
+            "once, each with a document type. The case records project, broker, date received, and reviewer.",
             True,
         ),
         (
             "2",
             "Document\nIntelligence",
-            "Parser-based reading (no language model): classify documents, extract project facts, and attach "
-            "evidence (document, page or sheet, cell, excerpt). Surface parsing failures and type mismatches.",
+            "Reads the tariff proposal forms question by question, in Word, Excel, or PDF, with no language model. "
+            "Every fact carries its evidence. Optional: a model proposes values from prose, used only when accepted.",
             True,
         ),
         (
             "3",
             "Structured Risk\n& Validation",
-            "Merge extractions into one Structured Risk record with explicit field status "
-            "(extracted, not provided, unknown, conflict, needs review). Contract value and sum insured stay separate.",
+            "One Structured Risk record with explicit field status (extracted, not provided, conflict, needs review). "
+            "Underwriter-entered values kept apart. Earthquake zone from the pincode list.",
             True,
         ),
         (
             "4",
             "Deterministic\nEngines",
-            "Policy-specific CAR/EAR tariff rules grounded in supplied master tariff texts. Only verified "
-            "provisions calculate; each rule shows inputs, formula, and source excerpt. "
-            "Evaluation is SUCCESS, PARTIAL, or MISSING_INPUT — never an accept/decline decision.",
+            "47 CAR and EAR tariff rules, 37 verified: basic premium from the rate schedules, earthquake, covers, "
+            "excesses, discounts, large projects. Each cites its tariff page. Company limits applied as rules.",
             True,
         ),
         (
             "5",
             "AI Underwriting\nCouncil",
-            "Planned: five specialist agents plus an Underwriting Chair analyse the same case, cross-check "
-            "evidence and rule outputs, and highlight disagreements and open questions.",
-            False,
+            "Optional, off by default: engineering and guidelines-and-treaty analysts and a chair comment on the "
+            "summary. Names masked first; each finding checked against its source; no figure changed.",
+            True,
         ),
         (
             "6",
             "Underwriter\nWorkbench\n& Action",
-            "Today: a case review view combines structured risk, issues lists, and tariff results. "
-            "Target: full review pack, clarification workflow, specialist referral, and recorded rationale. "
-            "Authorised underwriter decides.",
-            False,
+            "Dashboard, underwriting summary with retrieved guidance and referral reasons, recorded decision, "
+            "case history, and a printable report. The authorised underwriter decides.",
+            True,
         ),
     ]
 
@@ -229,8 +227,9 @@ def slide1(prs: Presentation) -> None:
             p3.font.bold = True
             p3.font.color.rgb = AMBER
 
+    note_top = row_tops[1] + box_h + Inches(0.18)
     note = rounded_box(
-        slide, Inches(0.35), Inches(4.35), Inches(12.6), Inches(0.48), GREY_BG
+        slide, Inches(0.35), note_top, Inches(12.6), Inches(0.48), GREY_BG
     )
     ntf = note.text_frame
     ntf.clear()
@@ -246,15 +245,14 @@ def slide1(prs: Presentation) -> None:
     text_box(
         slide,
         Inches(0.35),
-        Inches(4.92),
+        note_top + Inches(0.6),
         Inches(12.6),
         Inches(0.85),
         [
             (
-                "Repository today: evidence-backed case workflow from document upload through Structured Risk "
-                "and deterministic tariff evaluation against master CAR/EAR tariff sources. "
-                "Not yet built: exposure engine, add-on engine, automatic policy classification, "
-                "referral workflow, and AI agents.",
+                "Built: the full workflow from upload to a recorded decision, retrieval over the tariffs and the "
+                "company's own guidelines, and an optional AI council. 16 planned scenarios pass with hand-worked "
+                "results. Not built: OCR, machine learning, meaning-based search, multi-user sign-in.",
                 7.5,
                 False,
                 MUTED,
@@ -288,38 +286,38 @@ def slide2(prs: Presentation) -> None:
         (
             "A",
             "Case & Document\nManagement",
-            "Unique case ID, CAR/EAR policy, typed uploads, files under data/",
+            "Cases, typed uploads, case details and history, saved to disk",
             "Built",
         ),
         (
             "B",
             "Document\nIntelligence",
-            "Parsers for PDF/XLSX/DOCX; classification; Structured Risk + evidence",
+            "Tariff proposal forms in Word, Excel, PDF; evidence for every fact",
             "Built",
         ),
         (
             "C",
             "Risk Validation\n& Classification",
-            "Missing, conflict, and needs-review lists; manual CAR/EAR today",
-            "Partial",
+            "Conflicts and gaps; CAR/EAR check against the jurisdiction clause; exposures",
+            "Built",
         ),
         (
             "D",
             "Deterministic\nRule Engines",
-            "Separate CAR & EAR rule sets; verified clauses only; no LLM",
+            "CAR & EAR schedules and provisions; company limits; no LLM",
             "Built",
         ),
         (
             "E",
-            "Evidence & Workflow\nOrchestration",
-            "Case store links documents, analysis, tariff; agents/referrals planned",
-            "Emerging",
+            "Evidence &\nKnowledge Retrieval",
+            "BM25 search of tariffs and company guidelines, on the machine",
+            "Built",
         ),
         (
             "F",
             "Underwriter\nWorkbench",
-            "Local review UI: analyse documents, run tariff, inspect outputs",
-            "Partial",
+            "Dashboard, summary, recorded decision, printable report",
+            "Built",
         ),
     ]
 
@@ -359,8 +357,8 @@ def slide2(prs: Presentation) -> None:
     ctf.clear()
     p = ctf.paragraphs[0]
     p.text = (
-        "Evidence and case state stay on one case: re-running analysis or tariff refreshes linked outputs; "
-        "new uploads clear prior tariff until re-evaluated. Layer B agents are design targets — not in the repo yet."
+        "Evidence and case state stay on one case: a new upload or a changed value clears the summary and any "
+        "recorded decision until they are made again. Layer B is optional and off by default."
     )
     ctf.paragraphs[0].font.size = Pt(9)
     ctf.paragraphs[0].font.color.rgb = NAVY
@@ -373,29 +371,29 @@ def slide2(prs: Presentation) -> None:
         layer_b_top,
         Inches(5.5),
         Inches(0.35),
-        [("Layer B — Specialist AI agents (target; uses LLM interpretation, not tariff math)", 10, True, TEAL)],
+        [("Layer B — Specialist roles (AI roles optional, off by default)", 10, True, TEAL)],
     )
 
     agents = [
         (
-            "Submission Analyst",
-            "Summarise submission; missing fields, contradictions, document gaps; evidence-backed findings.",
+            "Submission check (rules)",
+            "Missing facts, conflicts, and the document checklist, worked out exactly by rules, not a model.",
         ),
         (
-            "Engineering Analyst",
-            "Construction/erection, site, equipment, testing signals; technical questions — no invented facts.",
+            "Engineering Analyst (AI)",
+            "Reads inspection and engineering reports. A finding is kept only if it quotes the report.",
         ),
         (
-            "Tariff Analyst",
-            "Tariff provisions and conditions; explains inputs and rule applicability using engine outputs.",
+            "Tariff & coverage (rules)",
+            "Rates, excesses, covers, and the add-on reference list, by deterministic rules with sources.",
         ),
         (
-            "Coverage Analyst",
-            "Covers, extensions, limits, excesses, gaps; clarification needs — no unauthorised cover promises.",
+            "Guidelines & Treaty Analyst (AI)",
+            "Sets the case against retrieved company clauses. A finding is kept only if it cites one.",
         ),
         (
-            "Underwriting Chair",
-            "Cross-check evidence and rules; consolidate review; conflicts, gaps, referrals, next actions.",
+            "Underwriting Chair (AI)",
+            "Draws checked findings and rule results into one note. A figure not in its material is flagged.",
         ),
     ]
 
@@ -420,7 +418,7 @@ def slide2(prs: Presentation) -> None:
         p2.font.size = Pt(6.5)
         p2.font.color.rgb = BODY
 
-    flow_top = Inches(4.55)
+    flow_top = ay + ah + Inches(0.15)
     flow_steps = [
         "Shared Case Context",
         "Parallel Specialist Analysis",
@@ -443,7 +441,8 @@ def slide2(prs: Presentation) -> None:
         tf.paragraphs[0].alignment = PP_ALIGN.CENTER
         tf.vertical_anchor = MSO_ANCHOR.MIDDLE
 
-    flows = rounded_box(slide, Inches(0.35), Inches(5.15), Inches(6.1), Inches(0.95), WHITE)
+    lower_top = flow_top + Inches(0.6)
+    flows = rounded_box(slide, Inches(0.35), lower_top, Inches(6.1), Inches(0.95), WHITE)
     ftf = flows.text_frame
     ftf.clear()
     p = ftf.paragraphs[0]
@@ -463,7 +462,7 @@ def slide2(prs: Presentation) -> None:
         bp.font.size = Pt(7)
         bp.font.color.rgb = BODY
 
-    principle = rounded_box(slide, Inches(6.6), Inches(5.15), Inches(6.35), Inches(0.95), GREY_BG)
+    principle = rounded_box(slide, Inches(6.6), lower_top, Inches(6.35), Inches(0.95), GREY_BG)
     ptf = principle.text_frame
     ptf.clear()
     p = ptf.paragraphs[0]
@@ -507,8 +506,8 @@ def slide3(prs: Presentation) -> None:
     pack_items = [
         (
             "Structured Risk Profile",
-            "Insured, principal, contractor, location, values, periods, testing, zones, requested covers "
-            "(per-field status on case page today)",
+            "Insured, principal, contractor, location, values, periods, testing, zones, requested covers, "
+            "each with its status",
         ),
         (
             "Evidence Register",
@@ -521,20 +520,19 @@ def slide3(prs: Presentation) -> None:
         ),
         (
             "Parsing & Quality Issues",
-            "Parsing failures, classification discrepancies, missing fields, conflicts, needs review "
-            "(shown today before tariff can run on complete Structured Risk)",
+            "Parsing failures, classification discrepancies, missing fields, conflicts, needs review",
         ),
         (
             "Risk & Coverage Findings",
-            "Target: engineering and coverage analyst outputs on exposures and extensions",
+            "Exposures with their tariff clauses; add-ons against the reference list and the tariff annex",
         ),
         (
             "Agent Consolidation",
-            "Target: Chair summary — aligned findings, conflicts, referral reasons",
+            "Company limits and retrieved guidance with sources; optional council notes",
         ),
         (
             "Next Actions",
-            "Target workflow statuses: ready for review, clarification required, specialist referral",
+            "Referral reasons, summary status, and the underwriter's recorded decision",
         ),
     ]
 
@@ -625,9 +623,8 @@ def slide3(prs: Presentation) -> None:
         "Deterministic tariff engine — no LLM in premium calculation",
         "Explicit NOT_PROVIDED, UNKNOWN, CONFLICT, NEEDS_REVIEW — no silent fill-ins",
         "Unsupported tariff tables/rates marked SOURCE_UNCLEAR or NOT_IMPLEMENTED",
-        "Workbench does not accept, decline, or bind cover",
-        "Reviewable outputs per case (target: persistent history beyond current session)",
-        "Submission files stored with case; confidentiality per organisational policy",
+        "Workbench does not accept, decline, or bind cover; the underwriter's decision is recorded with the case",
+        "Company documents read on the machine; names masked before any text reaches an AI provider",
     ]
     px = col1_x
     py = gov_top + Inches(0.3)
@@ -658,10 +655,9 @@ def slide3(prs: Presentation) -> None:
     )
     values = (
         "Less manual hunting through RFQs, BOQs, and schedules • Consistent handling of verified India CAR/EAR "
-        "tariff clauses already encoded in the workbench • Earlier visibility of missing sum insured, zones, "
-        "and civil-works splits • Clear hand-off when premium is PARTIAL or inputs are missing • "
-        "Explainable rule-by-rule tariff output for audit • Platform to add exposure, add-ons, and AI council "
-        "without replacing deterministic pricing"
+        "tariff clauses • Earlier visibility of missing sum insured, zones, and civil-works splits • "
+        "Clear hand-off when premium is PARTIAL or inputs are missing • Explainable rule-by-rule tariff output "
+        "for audit • Company guidelines and treaty limits checked on every case, with the clause cited"
     )
     vbox = rounded_box(slide, col1_x, val_top + Inches(0.3), Inches(12.6), Inches(0.55), WHITE)
     vtf = vbox.text_frame

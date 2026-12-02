@@ -377,6 +377,8 @@ def test_annex_tiers_match_the_limits_printed_in_both_tariffs():
         "i)": ("10 cr", "25 Cr"),
         "k)": ("10%", "50%"),
         "r)": ("10Cr", "30 Cr"),
+        "d)": ("10%", "50%", "full SI"),
+        "m)": ("30%",),
     }
     for policy in ("CAR", "EAR"):
         rows = {row["letter"]: row for row in _annex()[policy]["rows"]}
@@ -440,3 +442,60 @@ def test_large_project_adds_the_tiered_extras_the_case_settles(tmp_path: Path):
     lines = {line.rule_id: line for line in summary.premium.lines}
     # 0.20 per mille on Rs 200 crore.
     assert lines["annex_additional_cover_extras"].premium == "400000"
+
+
+def test_a_summary_is_worked_out_again_after_a_restart(tmp_path: Path):
+    store, case_id = ear_case(tmp_path)
+    before = store.run_underwriting(case_id).as_dict()
+    history = list(store.get_case(case_id).history)
+    fresh = CaseStore(tmp_path)
+    assert fresh.get_summary(case_id).as_dict() == before
+    assert fresh.get_analysis(case_id) is not None
+    assert fresh.get_tariff(case_id) is not None
+    # Rebuilding records nothing: the result is the one already in the history.
+    assert fresh.get_case(case_id).history == history
+
+
+def test_a_summary_cleared_by_new_inputs_is_not_rebuilt_after_a_restart(tmp_path: Path):
+    store, case_id = ear_case(tmp_path)
+    store.run_underwriting(case_id)
+    store.set_manual(case_id, {"project_months": "24"})
+    fresh = CaseStore(tmp_path)
+    assert fresh.get_summary(case_id) is None
+    assert fresh.get_analysis(case_id) is not None
+
+
+def test_a_changed_result_after_a_restart_is_recorded(tmp_path: Path):
+    store, case_id = ear_case(tmp_path)
+    store.run_underwriting(case_id)
+    case = store.get_case(case_id)
+    case.headline["premium_total"] = "INR 1"
+    store._save()
+    fresh = CaseStore(tmp_path)
+    summary = fresh.get_summary(case_id)
+    reloaded = fresh.get_case(case_id)
+    assert reloaded.headline["premium_total"] == f"INR {summary.premium.total}"
+    assert reloaded.history[-1].action == "SUMMARY_RECALCULATED"
+    assert reloaded.history[-1].detail.endswith(f"(was {summary.status}; total INR 1)")
+
+
+def test_the_civil_works_share_is_shown_to_two_decimals():
+    from underwriting.classifier.policy import shown_percent
+
+    assert shown_percent(Decimal("96.774193548387096774193548839")) == "96.77"
+    assert shown_percent(Decimal("60")) == "60"
+    assert shown_percent(Decimal("62.50")) == "62.50"
+    # Rounding would show 50.00 for a share just above half, so the exact figure stays.
+    assert shown_percent(Decimal("50.004")) == "50.004"
+
+
+def test_a_long_party_name_is_shortened_at_a_word_on_the_dashboard():
+    from types import SimpleNamespace
+
+    from underwriting.document_intelligence.models import FieldStatus
+    from underwriting.store import _shown
+
+    long = "Northvale Housing Development Authority, 12 Civic Centre Road, Ranchi 834001. Housing board."
+    shown = _shown(SimpleNamespace(status=FieldStatus.EXTRACTED, value=long))
+    assert shown == "Northvale Housing Development Authority, 12 Civic Centre Road, Ranchi 834001…"
+    assert len(shown) <= 80

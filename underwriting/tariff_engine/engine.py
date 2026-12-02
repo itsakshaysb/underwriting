@@ -2,7 +2,7 @@ from dataclasses import replace
 from decimal import Decimal
 
 from underwriting.tariff_engine.models import EvaluationInputs, Rule, RuleOutcome, TariffRun
-from underwriting.tariff_engine.rule_evaluator import evaluate_rule, ineligible_copy
+from underwriting.tariff_engine.rule_evaluator import evaluate_rule, evaluate_share, ineligible_copy
 from underwriting.tariff_engine.rule_loader import load_rules
 
 _ELIGIBILITY = {"civil_works_eligibility", "jurisdiction_india"}
@@ -54,12 +54,25 @@ def evaluate(
     eligibility_outcomes = [evaluate_rule(rule, inputs) for rule in eligibility]
     blocker = next((item for item in eligibility_outcomes if item.status == "INELIGIBLE"), None)
     outcomes.extend(eligibility_outcomes)
+    start = len(outcomes)
+    shares: list[tuple[int, Rule]] = []
     for rule in rest:
         if blocker is not None and rule.verification_status.value == "VERIFIED":
             reason = blocker.review_reasons[0] if blocker.review_reasons else "the tariff jurisdiction is not met"
             outcomes.append(ineligible_copy(rule, reason))
+        elif rule.calculation_method == "share_of_rule_premium":
+            shares.append((len(outcomes), rule))
+            outcomes.append(None)
         else:
             outcomes.append(evaluate_rule(rule, inputs))
+    by_id = {item.rule_id: item for item in outcomes[start:] if item is not None}
+    catalogue = {rule.rule_id: rule for rule in loaded}
+    for position, rule in shares:
+        target = (rule.rate_or_factor or {}).get("of_rule")
+        referenced = by_id.get(target)
+        if referenced is None and target in catalogue:
+            referenced = evaluate_rule(catalogue[target], inputs)
+        outcomes[position] = evaluate_share(rule, inputs, referenced)
     return _run(case_id, policy_type, inputs, tuple(outcomes))
 
 
