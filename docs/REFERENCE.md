@@ -19,45 +19,7 @@ For the code itself, see [HANDOVER.md](../HANDOVER.md). For the points waiting o
 
 ## How a case moves
 
-```text
-Documents                      upload PDF, DOCX, XLSX, and DOC where LibreOffice is installed
-    ↓
-Document intelligence          text and tables → facts with evidence
-    ↓
-Structured risk                38 fields, each EXTRACTED / NOT_PROVIDED / CONFLICT / NEEDS_REVIEW
-    ↓
-Underwriter inputs             values a person enters; kept apart from extracted facts
-    ↓
-Earthquake zone                stated zone and pincode list; a disagreement blocks the zone
-    ↓
-Policy type check              against the CAR jurisdiction clause
-    ↓
-Exposure list                  fact, where it came from, the tariff clause it relates to
-    ↓
-Tariff engine                  47 rules: basic rate schedules, earthquake, covers, discounts
-    ↓
-Add-on engine                  reference positions and the tariff annex of additional covers
-    ↓
-Premium summary                adds only the lines the tariff engine rated
-    ↓
-Referral reasons               from recorded states and tariff clauses
-    ↓
-Language-model commentary      optional, off by default, changes nothing
-    ↓
-Company limits                 treaty capacity, authority levels, referred risks; each cites its clause
-    ↓
-Guidance retrieval             the tariff pages and company clauses that bear on the case, with sources
-    ↓
-Underwriting summary           on the case page and as JSON
-    ↓
-Language-model council         optional, off by default: engineering, guidelines and treaty, chair
-    ↓
-Underwriter's decision         recorded with reviewer, notes, and time; never made by the application
-    ↓
-Printable report               decision, summary, facts with evidence, tariff rules, history
-```
-
-No stage calls a language model unless you switch the last one on.
+The flow chart of a case, from upload to printable report, is in the README: [How a case moves](../README.md#how-a-case-moves). The sections below give the detail of each stage.
 
 ## Documents the application reads
 

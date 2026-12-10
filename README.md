@@ -14,6 +14,7 @@ You give it a project's insurance submission: the proposal form, letters, bills 
 - [What it does, and what it does not do](#what-it-does-and-what-it-does-not-do)
 - [Quick start](#quick-start)
 - [Using it, step by step](#using-it-step-by-step)
+- [How a case moves](#how-a-case-moves)
 - [How it decides](#how-it-decides)
 - [What the statuses mean](#what-the-statuses-mean)
 - [Your data stays on your machine](#your-data-stays-on-your-machine)
@@ -92,6 +93,50 @@ No API key is needed. Old Word `.doc` files can be uploaded only if LibreOffice 
 7. **Open the printable report** for a one-page record you can save as PDF.
 
 If a document is added or an input is changed after a decision, the decision is withdrawn automatically. The history says why.
+
+## How a case moves
+
+The whole journey of a case, from upload to report. [How it decides](#how-it-decides) explains each check.
+
+```text
+Documents                      upload PDF, DOCX, XLSX, and DOC where LibreOffice is installed
+    ↓
+Document intelligence          text and tables → facts with evidence
+    ↓
+Structured risk                38 fields, each EXTRACTED / NOT_PROVIDED / CONFLICT / NEEDS_REVIEW
+    ↓
+Underwriter inputs             values a person enters; kept apart from extracted facts
+    ↓
+Earthquake zone                stated zone and pincode list; a disagreement blocks the zone
+    ↓
+Policy type check              against the CAR jurisdiction clause
+    ↓
+Exposure list                  fact, where it came from, the tariff clause it relates to
+    ↓
+Tariff engine                  47 rules: basic rate schedules, earthquake, covers, discounts
+    ↓
+Add-on engine                  reference positions and the tariff annex of additional covers
+    ↓
+Premium summary                adds only the lines the tariff engine rated
+    ↓
+Company limits                 treaty capacity, authority levels, referred risks; each cites its clause
+    ↓
+Guidance retrieval             the tariff pages and company clauses that bear on the case, with sources
+    ↓
+Referral reasons               from recorded states, tariff clauses and company limits
+    ↓
+Language-model commentary      optional, off by default, changes nothing
+    ↓
+Underwriting summary           on the case page and as JSON
+    ↓
+Language-model council         optional, off by default: engineering, guidelines and treaty, chair
+    ↓
+Underwriter's decision         recorded with reviewer, notes, and time; never made by the application
+    ↓
+Printable report               decision, summary, facts with evidence, tariff rules, history
+```
+
+Nothing calls a language model unless you switch it on. The optional steps are described in [Language-model steps](docs/REFERENCE.md#language-model-steps).
 
 ## How it decides
 
