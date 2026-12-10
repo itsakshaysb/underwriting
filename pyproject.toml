@@ -1,7 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "underwriting"
 version = "0.5.0"
 description = "CAR and EAR underwriting workbench"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Akshay S B" }]
 requires-python = ">=3.11"
 dependencies = [
     "pypdf>=5.1",

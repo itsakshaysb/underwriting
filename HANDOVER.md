@@ -1,14 +1,14 @@
 # Handover
 
-This file is for whoever works on the project next, person or coding assistant. It says what was built, where each piece lives, the rules the code keeps, and what is still open. Read `AGENTS.md` for the project rules and `README.md` for how to run it.
+This file is for whoever works on the project next, person or coding assistant. It says what was built, where each piece lives, the rules the code keeps, and what is still open. Read `AGENTS.md` for the project rules, `README.md` for what the project does and how to run it, and `docs/REFERENCE.md` for the full detail of every stage. The project is under the AGPL-3.0 licence (`LICENSE`).
 
 Last updated: 23 November 2026.
 
 ## Where the project stands
 
-The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The one language-model step is optional, off by default, and cannot change a result.
+The full pipeline in `PROJECT_SPEC.md` section 9 is built, from document upload to an underwriting summary. Every stage is deterministic. The three language-model steps are optional, off by default, and cannot change a result.
 
-All 209 tests pass, and all 16 planned scenarios pass (`python3 scripts/run_scenarios.py`). `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
+All 214 tests pass, and all 16 planned scenarios pass (`python3 scripts/run_scenarios.py`). `OPEN_QUESTIONS.md` lists every point waiting on the project owner.
 
 ```bash
 python3 -m pip install -e ".[dev]"
