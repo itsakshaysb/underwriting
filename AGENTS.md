@@ -193,6 +193,14 @@ Check what a model returns before showing it. A value or finding must point to w
 
 A model's output never changes a fact, a rate, a premium, a referral reason, a status, or a decision.
 
+### 16. Licence
+
+The project is under the GNU Affero General Public License, version 3 only (`LICENSE`), so it can be built on only by open-source projects under the same licence.
+
+- Add a library or copy code only if its licence is compatible with AGPL-3.0, such as MIT, BSD, Apache-2.0, LGPL or GPL-3.0. Do not add code under a proprietary, non-commercial or unknown licence.
+- The files in `master-files/`, the data derived from them, and the `.cursor/` folder are not covered by the project's licence. Keep them under their own terms, and do not relabel them.
+- Do not change the licence. That is the project owner's decision.
+
 ## Development philosophy
 
 Build the smallest working version first.
